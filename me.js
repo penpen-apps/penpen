@@ -230,6 +230,50 @@
       '<p class="hint">Separate them with commas. These are just yours: when you say “my baby paid 300”, penpen knows you mean ' + esc(others[0]) + '.</p>' +
       '<div class="btns"><button type="button" class="save" data-a="nicks">Save</button></div><div class="msg" role="status">' + (msg || '') + '</div></div></details>';
   }
+  /* ---- switching guide: "Are you sure?", then the new guide pops up big with confetti and says hello ---- */
+  function gName(id) { return window.ppLook && window.ppLook.name ? window.ppLook.name(id) : id; }
+  function gSvg(id, cls) { var s = window.ppLook && window.ppLook.svg ? window.ppLook.svg(id) : ''; if (!s && window.ppFrontPen) s = window.ppFrontPen(); return '<svg class="' + cls + '" viewBox="-1 -6 122 122" aria-hidden="true">' + s + '</svg>'; }
+  function gStyle() {
+    if (document.getElementById('pp-gsw-css')) return;
+    var st = document.createElement('style'); st.id = 'pp-gsw-css';
+    st.textContent = '.pp-gsw{position:fixed;inset:0;z-index:99997;background:rgba(19,50,74,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}' +
+      '.pp-gsw .c{width:100%;max-width:420px;background:var(--card,#FFFDF8);color:var(--ink,#13324A);border-radius:26px;padding:20px 18px calc(18px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}' +
+      '.pp-gsw .pair{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}.pp-gsw .pair svg{width:84px;height:84px}.pp-gsw .pair .old{opacity:.5;width:60px;height:60px}.pp-gsw .pair b{font-size:26px;color:#237566}' +
+      '.pp-gsw h3{margin:4px 0 4px;font:600 22px Fredoka,Nunito,sans-serif}.pp-gsw p{margin:0 0 16px;color:var(--muted,#4F6475);font-weight:700}' +
+      '.pp-gsw .r{display:flex;gap:10px}.pp-gsw .r button{flex:1;min-height:52px;border-radius:16px;font:800 16px Nunito,sans-serif;border:1.5px solid #237566;background:transparent;color:#237566}.pp-gsw .r button.y{background:#237566;color:#fff}' +
+      '.pp-wel{position:fixed;inset:0;z-index:99998;background:radial-gradient(circle at 50% 40%,#FFF8EE,#F6EEDF 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;overflow:hidden;color:#13324A}' +
+      '.pp-wel .bub{position:relative;max-width:320px;background:#fff;border-radius:22px;padding:14px 18px;font:700 18px/1.35 Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.1);opacity:0;animation:ppBub .4s .55s ease-out forwards}' +
+      '.pp-wel .bub:after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#fff}' +
+      '.pp-wel .big{width:min(62vw,260px);height:min(62vw,260px);animation:ppPop .7s cubic-bezier(.2,1.6,.4,1) both}' +
+      '.pp-wel h2{margin:0;font:600 30px Fredoka,Nunito,sans-serif}.pp-wel small{font-weight:800;color:#4F6475}' +
+      '.pp-wel button{margin-top:8px;min-width:220px;min-height:56px;border:0;border-radius:18px;background:#237566;color:#fff;font:800 18px Nunito,sans-serif}' +
+      '.pp-wel i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:ppConf 2.4s linear forwards}' +
+      '@keyframes ppPop{0%{transform:scale(.2) translateY(120px);opacity:0}100%{transform:none;opacity:1}}@keyframes ppBub{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+      '@keyframes ppConf{to{transform:translateY(110vh) rotate(720deg)}}' +
+      '@media (prefers-reduced-motion:reduce){.pp-wel .big,.pp-wel .bub{animation:none;opacity:1}.pp-wel i{display:none}}';
+    document.head.appendChild(st);
+  }
+  function askSwitch(from, to, yes) {
+    gStyle();
+    var o = document.createElement('div'); o.className = 'pp-gsw'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Switch guide?');
+    o.innerHTML = '<div class="c"><div class="pair">' + (from ? gSvg(from, 'old') + '<b aria-hidden="true">→</b>' : '') + gSvg(to, 'new') + '</div>' +
+      '<h3>Switch to ' + esc(gName(to)) + '?</h3><p>' + esc(window.ppLook && window.ppLook.tag ? window.ppLook.tag(to) : '') + (from ? ' · ' + esc(gName(from)) + ' will take a break.' : '') + '</p>' +
+      '<div class="r"><button type="button" data-n="1">Keep ' + esc(from ? gName(from) : 'mine') + '</button><button type="button" class="y" data-y="1">Yes, switch</button></div></div>';
+    document.body.appendChild(o);
+    o.onclick = function (e) { var t = e.target.closest('button'); if (e.target === o || (t && t.dataset.n)) return o.remove(); if (t && t.dataset.y) { o.remove(); yes(); } };
+    o.querySelector('[data-y]').focus();
+  }
+  function welcome(id) {
+    gStyle();
+    var o = document.createElement('div'); o.className = 'pp-wel'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', gName(id) + ' says hi');
+    var conf = '', COL = ['#F4A62A', '#E46F5A', '#237566', '#7C6BB8', '#D6457A', '#5BC8C0'];
+    for (var i = 0; i < 26; i++) conf += '<i style="left:' + Math.round(Math.random() * 100) + '%;background:' + COL[i % COL.length] + ';animation-delay:' + (Math.random() * .6).toFixed(2) + 's"></i>';
+    o.innerHTML = conf + '<div class="bub">' + esc(window.ppGuideLine ? window.ppGuideLine(id) : 'Hi! I’m your new guide.') + '</div>' + gSvg(id, 'big') +
+      '<h2>' + esc(gName(id)) + '</h2><small>is your guide now</small><button type="button">Let’s go!</button>';
+    document.body.appendChild(o);
+    o.querySelector('button').onclick = function () { o.remove(); };
+    o.querySelector('button').focus();
+  }
   function openMe(mode) {
     if (document.getElementById('pp-me')) return;
     var S = mode === 'settings';
@@ -275,8 +319,16 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('back')) return close();
       if (b.dataset.k === 'guide') {
-        [].slice.call(b.parentNode.children).forEach(function (x) { x.classList.toggle('on', x === b); });
-        if (window.ppPickGuide) window.ppPickGuide(b.dataset.v); dress();
+        var now = window.ppGuideNow ? window.ppGuideNow() : '';
+        if (b.dataset.v === now) return;
+        // Kate: ask first, then the new guide pops up big and says hi (like Duolingo)
+        return askSwitch(now, b.dataset.v, function () {
+          [].slice.call(b.parentNode.children).forEach(function (x) { x.classList.toggle('on', x === b); });
+          welcome(b.dataset.v);
+          if (window.ppPickGuide) window.ppPickGuide(b.dataset.v); dress();
+          var gd2 = document.getElementById('pp-gdesc'); if (gd2 && window.ppLook && window.ppLook.tag) gd2.textContent = window.ppLook.name(b.dataset.v) + ' · ' + window.ppLook.tag(b.dataset.v);
+          b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
         var gd = document.getElementById('pp-gdesc'); if (gd && window.ppLook && window.ppLook.tag) gd.textContent = window.ppLook.name(b.dataset.v) + ' · ' + window.ppLook.tag(b.dataset.v);
         b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); return;
       }
