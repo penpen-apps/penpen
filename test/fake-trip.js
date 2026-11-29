@@ -26,7 +26,7 @@ function makeTrip(now = new Date()) {
            { time: '13:00', what: 'Ferry to Bohol', place: 'Pier 1, Cebu City', notes: 'Tickets in Bookings' },
            { time: '18:00', what: 'Dinner by the beach', place: 'Alona Beach, Panglao', notes: '' }],
     '1':  [{ time: '10:00', what: 'Chocolate Hills', place: 'Carmen, Bohol', notes: '' }],
-    '3':  [{ time: '', what: 'Free day', place: 'Panglao, Bohol', notes: '' }],
+    '3':  [{ time: '', what: 'Free day', place: 'Panglao, Bohol', notes: '' }, { time: '', what: 'Beach walk', place: 'Alona Beach, Panglao', notes: '' }, { time: '', what: 'Massage', place: 'Panglao, Bohol', notes: '' }],
     '5':  [{ time: '11:00', what: 'Fly home', place: 'Bohol-Panglao International Airport', notes: '' }],
   })[String(offset)] || [];
 
@@ -87,6 +87,7 @@ function makeTrip(now = new Date()) {
         mine: { budget: 20000, spent: 6100, pct: 0.305, pace: 'On track — day 3 of 8' } },
       mine: { total: 6100, personal: 900, share: 5200, covered: 0, cats: [{ cat: 'Food & Drinks', amt: 2600 }, { cat: 'Transportation', amt: 1900 }, { cat: 'Activities & Tours', amt: 1600 }], hidden: false },
     }),
+    penpenMoveStops: (day, order) => { const d = days.find((x) => x.day === day); d.stops = order.map((r) => d.stops.find((s) => s.row === r)); return { plan: { days, today: ymd(today), start: ymd(start), end: ymd(end), open: ymd(today), country: place.name, place } }; },
     penpenPlan: () => ({ days, today: ymd(today), start: ymd(start), end: ymd(end), open: ymd(today), country: place.name, place }),
     penpenDayExtras: () => ({ start: null, end: { name: 'Harbor View Hotel', place: 'Cebu City', moving: false, back: false }, legs: [] }),
     penpenSafety: () => ({ me, here: 'Cebu City', during: true, contacts, live: people.map((n) => ({ name: n, link: '', me: n === me })) }),

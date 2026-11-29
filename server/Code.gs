@@ -16,7 +16,7 @@ var SRV_FN = {
   read:  ['penpenToday', 'penpenVoice', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos',
           'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenReceipt', 'penpenReceiptPdf', 'penpenPlan', 'penpenAudit', 'penpenExpenseList', 'penpenDiaryBook'],
   write: ['penpenAsk', 'penpenReadBooking', 'penpenFindNumber', 'penpenChat', 'penpenLiveStart', 'penpenLiveAction', 'penpenConfirm', 'addExpenseForm', 'penpenDiaryAdd', 'penpenDiaryRemoveVideo', 'penpenSaveProfile',
-          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript', 'penpenExpenseAsk', 'penpenSaveNicknames', 'penpenDiaryEdit'],
+          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript', 'penpenExpenseAsk', 'penpenSaveNicknames', 'penpenDiaryEdit', 'penpenMoveStops'],
   admin: ['penpenLiveModels', 'penpenSetBudget', 'penpenQuickFix', 'penpenSetLiveLink']
 };
 var __PP_EMAIL = '';
@@ -3862,6 +3862,26 @@ function penpenAddStop(a) {
   if ((trip.start && day < trip.start) || (trip.end && day > trip.end)) throw new Error('Pick a day during the trip.');
   const r = ppPlanAdd_(ss, {date: day, time: time, what: what, place: ppFormText_(a.place, 120), notes: ppFormText_(a.notes, 300)});
   return {msg: r.text, plan: ppPlanData_(ss)};
+}
+// Itinerary: hold a stop and drag it (Kate, Nov 30). order = that day's stop rows (from penpenPlan) in the new order.
+// Stops with a time stay in time order (the app checks first); stops without one keep the place they were dragged to.
+function penpenMoveStops(day, order) {
+  day = String(day || '').trim(); order = (order || []).map(Number);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error('Pick a day first.');
+  const ss = ss_(), sh = ss.getSheetByName(ITIN), tz = ppTz_(ss), lock = ppLock_(); lock.waitLock(25000);
+  try {
+    const n = Math.max(sh.getLastRow() - 1, 0);
+    if (!n) throw new Error('There are no stops to move.');
+    const all = sh.getRange(2, 1, n, PL_LAST).getValues();
+    const dayOf = r => r[0] instanceof Date ? ppDay_(r[0], tz) : String(r[0] || '').trim();
+    const slots = all.map((r, i) => i).filter(i => dayOf(all[i]) === day && (String(all[i][2]).trim() || String(all[i][3]).trim()));
+    const want = order.map(r => r - 2);
+    if (want.length !== slots.length || want.slice().sort((a, b) => a - b).join() !== slots.join()) throw new Error('The plan changed on another phone. Pull down to refresh, then try again.');
+    const moved = want.map(i => all[i]);
+    slots.forEach((slot, k) => { all[slot] = moved[k]; });
+    ppPlanWrite_(ss, all.filter(r => r.slice(0, 5).some(c => c !== '')));
+    return {plan: ppPlanData_(ss)};
+  } finally { lock.releaseLock(); }
 }
 function penpenAddContact(a) {
   a = a || {};

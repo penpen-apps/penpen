@@ -173,6 +173,7 @@ nav .pen{width:70px;height:70px;margin-top:-32px;border-radius:999px;background:
 #map{height:270px;border-radius:20px;overflow:hidden;margin-bottom:10px;background:var(--chip);z-index:0}
 .pin{width:28px;height:28px;border-radius:50%;background:#0B7F8C;color:#fff;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:600 13px Nunito,sans-serif}
 .stop{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+#stops .stop{transition:transform .15s}#stops .stop.pp-lift{transition:none;position:relative;z-index:2;background:var(--card);box-shadow:0 8px 24px rgba(19,50,74,.2);border-radius:14px}#stops.pp-moving{user-select:none;-webkit-user-select:none}.pp-movehint{color:var(--muted);font-size:13px;font-weight:700;padding:0 0 4px}
 .stop:last-child{border-bottom:none}
 .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accentInk);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
 .num.off{background:var(--chip);color:var(--muted)}
@@ -1022,6 +1023,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
       if (all && x.label !== lastLabel) { lastLabel = x.label; var h = el('div', 'kick', x.label.toUpperCase()); h.style.marginTop = '10px'; box.appendChild(h); }
       if (hasMap) n++;
       var row = el('div', 'stop'), num = el('div', 'num' + (hasMap ? '' : ' off'), hasMap ? String(n) : '·');
+      if (s.row) row.dataset.row = s.row; row.dataset.t = mins(s.time);
       num.setAttribute('aria-hidden', 'true'); row.appendChild(num);
       var b = el('div', 'b');
       b.appendChild(el('div', 'w', (s.time ? s.time + ' · ' : '') + s.what));
@@ -1031,6 +1033,8 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
       row.appendChild(b); box.appendChild(row);
     });
     if (isToday) markNow(box, stops.map(function (x) { return x.s; }));
+    box.ppDay = all ? '' : day;
+    if (!all && stops.length > 1 && localStorage.getItem('pp_role') !== '"viewer"') { var fs = box.querySelector('.stop[data-row]'); box.insertBefore(el('div', 'pp-movehint', '✋ Hold a stop, then drag it up or down'), fs); if (!box.ppMove) { box.ppMove = 1; moveStops(box); } }
     if (!all && !(isToday && !stops.length)) loadExtras(day, stops.map(function (x) { return x.s; }));   // an empty Today keeps its message
     // map
     if (!window.L) return;
@@ -1056,6 +1060,59 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
     }, 60);
   }
   $('plan-ask').onclick = function () { askPenpen('Add to the plan: '); };
+  // Kate, Nov 30: hold a stop, then drag it up or down. A stop with a time stays in time order (change its time to move it past one).
+  function mins(t) { var m = String(t || '').match(/(\d{1,2}):(\d{2})\s*([ap])?/i); return m ? (m[3] ? (+m[1] % 12) + (/p/i.test(m[3]) ? 12 : 0) : +m[1]) * 60 + +m[2] : ''; }
+  function moveToast(t) { var d = el('div', 'pp-ptoast', t); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 4200); }
+  function moveStops(box) {
+    var drag = null, timer = null, sx = 0, sy = 0, justMoved = 0;
+    function rows() { return [].slice.call(box.querySelectorAll('.stop[data-row]')); }
+    function pt(e) { var t = e.touches ? e.touches[0] || e.changedTouches[0] : e; return { x: t.clientX, y: t.clientY }; }
+    function down(e) {
+      var row = e.target.closest('.stop[data-row]'); if (!row || !box.ppDay || !box.querySelector('.pp-movehint') || e.target.closest('a') || (e.button && e.button !== 0)) return;
+      var p = pt(e); sx = p.x; sy = p.y; clearTimeout(timer);
+      timer = setTimeout(function () { start(row); }, 420);
+    }
+    function start(row) {
+      var r = row.getBoundingClientRect(), list = rows();
+      drag = { row: row, top: r.top, h: r.height, y0: sy, order: list, from: list.indexOf(row), to: list.indexOf(row), mids: list.map(function (x) { var b = x.getBoundingClientRect(); return b.top + b.height / 2; }) };
+      row.classList.add('pp-lift'); box.classList.add('pp-moving');
+      try { navigator.vibrate && navigator.vibrate(12); } catch (x) {}
+    }
+    function move(e) {
+      var p = pt(e);
+      if (!drag) { if (timer && (Math.abs(p.x - sx) > 8 || Math.abs(p.y - sy) > 8)) { clearTimeout(timer); timer = null; } return; }
+      if (e.cancelable) e.preventDefault();
+      var dy = p.y - drag.y0, c = drag.mids[drag.from] + dy, to = 0;
+      drag.mids.forEach(function (m, i) { if (i !== drag.from && c > m) to++; });
+      drag.to = to;
+      drag.row.style.transform = 'translateY(' + dy + 'px)';
+      drag.order.forEach(function (x, i) {
+        if (x === drag.row) return;
+        var shift = drag.from < to && i > drag.from && i <= to ? -drag.h : drag.from > to && i < drag.from && i >= to ? drag.h : 0;
+        x.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+      });
+    }
+    function up() {
+      clearTimeout(timer); timer = null;
+      if (!drag) return;
+      var d = drag; drag = null; justMoved = Date.now();
+      d.order.forEach(function (x) { x.style.transform = ''; }); d.row.classList.remove('pp-lift'); box.classList.remove('pp-moving');
+      if (d.to === d.from) return;
+      var list = d.order.slice(); list.splice(d.from, 1); list.splice(d.to, 0, d.row);
+      var ts = list.map(function (x) { return x.dataset.t; }).filter(function (t) { return t !== ''; }).map(Number);
+      for (var i = 1; i < ts.length; i++) if (ts[i] < ts[i - 1]) { moveToast('That stop has a time, so it stays in time order. Change its time to move it.'); return; }
+      var anchor = d.order[d.order.length - 1].nextSibling; list.forEach(function (x) { box.insertBefore(x, anchor); });
+      var order = list.map(function (x) { return +x.dataset.row; });
+      google.script.run.withSuccessHandler(function (r) { if (r && r.plan) { P = r.plan; keep('penpenPlan', r.plan); todayStale = true; showDay(DAY); } })
+        .withFailureHandler(function (e) { moveToast('⚠️ ' + e.message); loadPlan(); }).penpenMoveStops(box.ppDay, order);
+    }
+    box.addEventListener('touchstart', down, { passive: true });
+    box.addEventListener('touchmove', move, { passive: false });
+    box.addEventListener('touchend', up); box.addEventListener('touchcancel', up);
+    box.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+    box.addEventListener('contextmenu', function (e) { if (drag || timer) e.preventDefault(); });
+    box.addEventListener('click', function (e) { if (Date.now() - justMoved < 400) { e.stopPropagation(); e.preventDefault(); } }, true);   // a drop isn't a tap
+  }
   // the Today view: what's on today, what's done and what's next
   function todayHead(box, n) {
     var d = new Date(P.today + 'T12:00:00'), first = P.days[0], last = P.days[P.days.length - 1];
