@@ -61,6 +61,7 @@ function makeTrip(now = new Date()) {
     '<tr><td><b>Jo</b></td><td>₱5,400</td><td>₱6,200</td><td class="neg">−₱800</td></tr></table>' +
     '<div class="muted small">+ gets money back · − owes</div></div>';
 
+  const nicks = {};
   const fns = {
     penpenToday: () => ({
       setup: null,
@@ -82,7 +83,9 @@ function makeTrip(now = new Date()) {
     penpenPlan: () => ({ days, today: ymd(today), start: ymd(start), end: ymd(end), open: ymd(today), country: place.name, place }),
     penpenDayExtras: () => ({ start: null, end: { name: 'Harbor View Hotel', place: 'Cebu City', moving: false, back: false }, legs: [] }),
     penpenSafety: () => ({ me, here: 'Cebu City', during: true, contacts, live: people.map((n) => ({ name: n, link: '', me: n === me })) }),
-    penpenProfiles: () => ({ me, tripType: 'friends', people: profiles, url: '', trip: tripCard }),
+    penpenProfiles: () => ({ me, tripType: 'friends', people: profiles, url: '', trip: tripCard, myNicks: Object.assign({}, nicks) }),
+    // what the signed-in traveler calls the others (server keeps them per person)
+    penpenSaveNicknames: (m) => { Object.keys(nicks).forEach(k => delete nicks[k]); Object.keys(m || {}).forEach(k => { if (m[k]) nicks[k] = String(m[k]); }); return fns.penpenProfiles(); },
     penpenFormData: () => ({ people, curs: ['PHP', 'USD'], defCur: 'PHP', cats: ['Accommodation', 'Activities & Tours', 'Transportation', 'Food & Drinks', 'Shopping & Other'], today: ymd(today), me }),
     penpenMoneyCats: () => ({ cats: { 'Accommodation': { PHP: 9000 }, 'Food & Drinks': { PHP: 4200 }, 'Transportation': { PHP: 3100 }, 'Activities & Tours': { PHP: 2100 } }, rate: 57.5 }),
     settleWeb: () => settleHtml,
