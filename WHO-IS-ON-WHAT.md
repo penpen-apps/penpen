@@ -37,10 +37,13 @@ Add your name and move it to Claimed before you start.
 - Diary: looks like a book or scrapbook.
 - Diary: +, flip back and edit, add photo or video, talk to add.
 - Translate: learn from Google Translate and Gemini.
-- Finish the guide voices.
 
 ## Done
 
+- #80 (Kate's Claude, Nov 29, 3:48 PM): guide voices: 8 guides' hellos are recorded sound files (audio/guides/), so choosing a guide plays at once, even offline. Sunny Side and Mr. Frosty didn't record (Google's voice service refused) and still use the server.
+- #79 (Kate's Claude, Nov 29, 3:48 PM): Edit expense's Date box can't run into Paid? on iPhone: penpen's own date box with the phone's picker on top; other two-box rows clip instead of spilling.
+- #78 (Kate's Claude, Nov 29, 3:48 PM): no blue, teal or green guides, so none blend into the scenes or the penpen circle.
+- #77: this file: guide voices claimed and done.
 - #81 (Brad's Claude, Nov 29, on Brad's "Talk2 A"): Talk is tap once to start, tap again to stop, for Talk and Translate's Me / Them. A tap while penpen talks (the hello too) stops it and listens straight away. The mic stops by itself after 90 seconds if nobody taps. App only (talk.js, plus Translate wording in more.js and polish.js).
 - #58 (Brad's Claude Code, Nov 29): Bookings: "📍 Map" is now "📍 Directions", and "🔎 Number" is now "🔎 Contact info" (its Google search looks for the phone and website). App only.
 - #57 (Brad's Claude Code, Nov 29): the "Good morning" banner shows only on Home (and on Talk, which keeps it). Other pages start at their own title. App only.
