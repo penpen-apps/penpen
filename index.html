@@ -161,6 +161,7 @@ nav .pen{width:70px;height:70px;margin-top:-32px;border-radius:999px;background:
 .fix{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
 .fix.p{background:var(--accent);border-color:var(--accent);color:var(--accentInk)}
 .back{display:flex;align-items:center;gap:6px;border:none;background:none;min-height:44px;font-size:15px;font-weight:600;color:var(--accentText);padding:0;margin-bottom:6px}
+.ptop{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ptop .back{margin-bottom:0;flex:0 0 auto}.ptop .fred{font-size:22px}
 /* plan */
 .days{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
@@ -475,12 +476,11 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     </section>
 
     <section class="pane" id="p-audit" aria-label="Audit">
-      <div class="scroll"><button class="back" type="button" data-back="p-money">‹ Money</button>
-        <div class="fred" style="font-size:22px;margin-bottom:8px">penpen’s audit</div><div id="audit" class="muted">Checking every number…</div></div>
+      <div class="scroll"><div class="ptop"><button class="back" type="button" data-back="p-money" aria-label="Back to Expenses">‹</button><div class="fred">Check the numbers</div></div><div id="audit" class="muted">Checking every number…</div></div>
     </section>
 
     <section class="pane" id="p-rcpt" aria-label="Group expense receipt">
-      <div class="scroll"><button class="back" type="button" data-back="p-money">‹ Money</button>
+      <div class="scroll"><button class="back" type="button" data-back="p-money" aria-label="Back to Expenses">‹</button>
         <div id="rcpt-box"><div class="muted">Making the receipt…</div></div>
         <div class="row2" style="margin-bottom:8px"><button class="btn p" type="button" id="r-print">🖨 Print</button><button class="btn" type="button" id="r-pdf">Save PDF</button></div>
         <button class="btn" type="button" id="r-mail" style="width:100%">📧 Email the PDF to everyone</button>

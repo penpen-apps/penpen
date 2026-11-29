@@ -75,9 +75,8 @@
     // translate, front and centre on penpen's chat page
     var ch = document.getElementById('p-chat'), tb = document.getElementById('pp-tr-chip'), dock = ch && ch.querySelector('.dock');
     if (tb && dock && !document.getElementById('pp-trbig')) { var big = document.createElement('button'); big.type = 'button'; big.id = 'pp-trbig'; big.innerHTML = '<span>🌐</span><b>Translate<small>Bisaya · Tagalog ⇄ English — hold & talk</small></b><i>›</i>'; big.onclick = function () { tb.click(); }; dock.insertBefore(big, dock.firstChild); }
-    // page titles and back buttons follow the new names
+    // page titles follow the new names
     $$('#p-plan *').forEach(function (e) { if (!e.children.length && e.textContent.trim() === 'Plan') e.textContent = 'Itinerary'; });
-    $$('#p-audit button, #p-rcpt button').forEach(function (b) { if (b.textContent.trim() === '‹ Money') b.textContent = '‹ Expenses'; });
   }
   function closeMenu() { var m = document.getElementById('pp-moremenu'); if (m) m.remove(); }
   function openMenu(btn) {

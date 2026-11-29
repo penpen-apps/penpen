@@ -15,6 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
+- **Brad's Claude:** the back button on Check the numbers is out of line (PR #66, waiting on Brad's yes).
 - **Brad's Claude:** speed, the rest of it: pages are slow to load, and typed chat replies lag. (Talk connecting faster is done, see #61.)
 
 ## Claimed
@@ -24,7 +25,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 - **Kate's Claude (PR #64):** Expenses: take Who paid what and Who owes who off the main page (what you owe goes on your Profile, the full breakdown in the Group receipt).
 - **Kate's Claude (PR #64):** Expenses: tap an expense for details; swipe for Edit and Delete.
 - **Kate's Claude (PR #64):** Expenses: make Check the numbers and Group receipt easy to find.
-- **Brad's Claude:** the back button on Check the numbers is out of line.
 - **Brad's Claude:** when penpen swims sideways, the water tilts too. Keep the water level.
 - **Brad's Claude Code:** v1-before-philippines tag.
 - **Brad's Claude Code:** rename Today to Home.
