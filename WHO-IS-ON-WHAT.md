@@ -19,7 +19,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
-- **Brad's Claude Code, claimed Nov 29:** Talking: make "Tap me to talk" clear and fun.
 
 ## Free to pick
 
@@ -36,6 +35,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #90 (Brad's Claude Code, Nov 29): on the penpen screen (middle button), the tiny "Tap penpen to talk" line is now a big teal "🎙️ Tap me to talk!" speech bubble that opens Talk, with a small hop (off for reduce motion). On short phones penpen shrinks and stays round, so the button stays above the chat box. App only (polish.js).
 - #89 (Brad's Claude, Nov 29, on Brad's "Guide A"): Settings is a clear list, in this order: Help and support, Trips, Choose your guide (was "penpen and voice"; who shows you around, and read replies out loud), Look. All start folded; penpen remembers which you opened. The More menu's Settings row says the same. App only (me.js Settings list, one line in more.js).
 - #87 (Kate's Claude, Nov 29, 3:57 PM): phones get updates again. Since #68 the offline copy searched every saved version and the oldest won, so phones that had penpen before kept old files forever. Now a new version deletes the old copies. **Anyone touching sw.js:** keep the activate clean-up and the caches.open(V) lookups.
 - #86 (Brad's Claude, Nov 29, on Brad's "Buddy A"): Travel buddies: tap a buddy (list or penguin huddle) to see their card with Call, Message, flight and phone; tap again to close. Your own row opens My profile. Viewers see the card without phone, flight, Call or Message (hidden on screen only; the server still sends them, a Kate item). App only (index.html, one line each in me.js and ui.js).
