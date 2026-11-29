@@ -1,4 +1,4 @@
-/* penpen: bottom bar (Today · Itinerary · penpen · Expenses · More), scene colours,
+/* penpen: bottom bar (Home · Itinerary · penpen · Expenses · More), scene colours,
    the expenses-by-category dashboard, trip role in the penguin editor, and fun moves when you tap yourself. */
 (function () {
   var F = 'Nunito,-apple-system,BlinkMacSystemFont,sans-serif';
@@ -45,7 +45,7 @@
   /* ---------- bottom bar ---------- */
   var MORE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   var pass = false;
-  var TABS = { Today: 'p-today', Plan: 'p-plan', Itinerary: 'p-plan', Money: 'p-money', Expenses: 'p-money', Crew: 'p-safety', More: 'p-safety' };
+  var TABS = { Home: 'p-today', Today: 'p-today', Plan: 'p-plan', Itinerary: 'p-plan', Money: 'p-money', Expenses: 'p-money', Crew: 'p-safety', More: 'p-safety' };
   window.ppGoTab = function (label) {
     if ((label === 'Garden' || label === 'Play') && window.ppOpenPlay) { window.ppOpenPlay(); return true; }
     if (label === 'Diary') { var dd = document.getElementById('to-diary'); if (dd) dd.click(); return true; }
