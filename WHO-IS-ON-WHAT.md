@@ -19,6 +19,16 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
+- **Kate's Claude (claimed Nov 29, 11:58 PM), Kate's list from the evening:**
+  - Translate: Me / Them tap buttons are the default again (hands-free confused people).
+  - "Good evening, Kate" shouldn't show on the Talk to penpen screen.
+  - Travel buddies: tapping a person opens their details right under them.
+  - Expenses: choose which currency shows biggest.
+  - My profile: "My nicknames" (what people call you, for logging expenses by voice), shown in Travel buddies; "What you call people" goes.
+  - Opening the app: a cute penpen loading screen, and no flash of the old design after an update.
+  - Choose your guide: "Are you sure?", then the new guide pops up big and says hi.
+  - Location: ask once, not every time.
+  - Diary: full-screen book: cover, contents page with "Write a new entry" on top, blank page to write, flip back for older entries; group and just me.
 
 ## Free to pick
 

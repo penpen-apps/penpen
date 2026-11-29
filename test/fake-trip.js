@@ -46,7 +46,7 @@ function makeTrip(now = new Date()) {
   ];
 
   const profiles = people.map((n, i) => ({ name: n, role: ['Partner', 'Partner', 'Friend'][i], job: ['Planner', 'Money', 'Photos'][i], avatar: null,
-    flight: i === 0 ? 'PR 1845' : '', phone: '+1 555 010' + i, saved: true, isMe: n === me }));
+    flight: i === 0 ? 'PR 1845' : '', phone: '+1 555 010' + i, saved: true, isMe: n === me, nicks: i === 1 ? 'Sammy, babe' : '' }));
 
   const look = [{ row: 7, what: 'Taxi from airport', date: ymd(start), status: '⚠ Who paid?', entry: '', amt: 650, cur: 'PHP', by: '', forr: 'Shared', kind: 'payer' }];
 
@@ -110,6 +110,7 @@ function makeTrip(now = new Date()) {
       if (!e || !e.mine) throw new Error('You can only change your own entries.');
       e.text = String(text || '').trim(); return fns.penpenDiaryBook(kind, days.indexOf(d));
     },
+    penpenSaveProfile: (x) => { const p = profiles.find(q => q.name === me); x = x || {}; ['flight', 'phone', 'role', 'job', 'nicks'].forEach(k => { if (x[k] != null) p[k] = String(x[k]); }); if (x.avatar) p.avatar = x.avatar; return fns.penpenProfiles(); },
     penpenSaveNicknames: (m) => { Object.keys(nicks).forEach(k => delete nicks[k]); Object.keys(m || {}).forEach(k => { if (m[k]) nicks[k] = String(m[k]); }); return fns.penpenProfiles(); },
     penpenFormData: () => ({ people, curs: ['PHP', 'USD'], defCur: 'PHP', cats: ['Accommodation', 'Activities & Tours', 'Transportation', 'Food & Drinks', 'Shopping & Other'], today: ymd(today), me }),
     penpenMoneyCats: () => ({ cats: { 'Accommodation': { PHP: 9000 }, 'Food & Drinks': { PHP: 4200 }, 'Transportation': { PHP: 3100 }, 'Activities & Tours': { PHP: 2100 } }, rate: 57.5 }),

@@ -3,6 +3,7 @@ const V = 'penpen-v60';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'place.js', 'boot.js', 'voice.js', 'talk.js', 'ui.js', 'simple.js', 'expenses.js', 'pull.js', 'diary.js', 'story.js', 'me.js', 'guides.js', 'more.js', 'polish.js', 'games.js', 'play.js', 'icon.svg', 'icon-192.png',
   'audio/guides/bubbly.m4a', 'audio/guides/sweet.m4a', 'audio/guides/hyper.m4a', 'audio/guides/buddy.m4a', 'audio/guides/goofydad.m4a', 'audio/guides/trailer.m4a', 'audio/guides/surfer.m4a', 'audio/guides/grandma.m4a',
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
+self.addEventListener('message', e => { if (e.data && e.data.type === 'pp-skip') self.skipWaiting(); });
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 // throw away older saved copies, or caches.match() keeps finding the oldest one and phones never see updates
 self.addEventListener('activate', e => {
@@ -17,10 +18,15 @@ const same = (a, b) => {
   if (ea && eb) return Promise.resolve(ea === eb);
   return Promise.all([a.clone().text(), b.clone().text()]).then(([x, y]) => x === y);
 };
+let quiet = null;
 const settle = () => {
-  if (--checking > 0 || !changed) return;
+  if (--checking > 0) return;
+  if (!changed) {   // every file checked and nothing new: tell the opening screen it can go
+    clearTimeout(quiet); quiet = setTimeout(() => self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => c.postMessage({ type: 'pp-same' }))), 200);
+    return;
+  }
   clearTimeout(tell);   // wait a moment so one note covers every file that changed
-  tell = setTimeout(() => { changed = false; self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => c.postMessage({ type: 'pp-update' }))); }, 1500);
+  tell = setTimeout(() => { changed = false; self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => c.postMessage({ type: 'pp-update' }))); }, 300);
 };
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);

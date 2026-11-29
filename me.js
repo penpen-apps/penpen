@@ -25,7 +25,7 @@
     '#pp-me .edit input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:17px ' + F + ';background:var(--bg);color:var(--ink)}' +
     '#pp-me .edit .btns{display:flex;gap:10px;margin-top:12px}#pp-me .edit .btns button{flex:1;min-height:50px;border-radius:14px;font:800 16px ' + F + ';cursor:pointer;border:1.5px solid var(--accent);background:none;color:var(--accentText)}' +
     '#pp-me .edit .btns .save{background:var(--accent);color:#fff;border-color:var(--accent)}#pp-me .edit .msg{text-align:center;color:var(--muted);font-size:14px;margin-top:8px;min-height:18px}' +
-    '#pp-me details.nick{margin-top:10px}#pp-me .nk{margin-top:0;border-radius:0;border-top:1px solid var(--line)}#pp-me .nk input{margin-bottom:12px}#pp-me .nk .hint{color:var(--muted);font-size:14px;margin:0 2px}' +
+    '#pp-me details.nick{margin-top:10px}#pp-me .nk{margin-top:0;border-radius:0;border-top:1px solid var(--line)}#pp-me .nk input{margin-bottom:12px}#pp-me .nk .hint{color:var(--muted);font-size:14px;margin:0 2px 10px;line-height:1.45}#pp-me .nk .hint b{color:var(--ink,#13324A)}' +
     '#pp-me h3{font:900 13px ' + F + ';letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}' +
     '#pp-me .rows{background:var(--card);border-radius:20px;overflow:hidden}' +
     '#pp-me details.grp{background:var(--card);border-radius:20px;margin-bottom:10px;overflow:hidden}#pp-me details.grp summary{display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer;list-style:none;font:800 16px ' + F + ';color:var(--ink)}#pp-me details.grp summary::-webkit-details-marker{display:none}' +
@@ -217,18 +217,62 @@
           '<b>' + esc(t.name) + '</b><small>' + (t.s ? fmtD(t.s) + (t.e ? ' – ' + fmtD(t.e) : '') + ', ' + t.s.getFullYear() : (t.where || '')) + when(t) + '</small></button>';
       }).join('') + '<button type="button" class="pol add" data-a="newtrip"><div class="ph"><span class="big">＋</span></div><b>New trip</b><small>start planning</small></button></div>';
   }
-  /* what YOU call the others ("my baby" → Brad), so penpen knows who a spoken expense is for. Only the speaker's own. */
+  /* My nicknames: what people call YOU ("Babylove Brad"), so when someone logs an expense by voice, penpen knows it's you.
+     Saved to the trip's Nicknames column; everyone sees them in Travel buddies. */
   function nickBlock(msg, open) {
     var r = null; try { r = JSON.parse(localStorage.getItem('pp_c_penpenProfiles:[]') || 'null'); } catch (e) {}
     if (!r || !r.me || !r.people) return '';
-    var mine = r.myNicks || {}, others = r.people.map(function (p) { return p.name; }).filter(function (n) { return n.toLowerCase() !== r.me.toLowerCase(); });
-    if (!others.length) return '';
-    return '<details class="grp nick"' + (open ? ' open' : '') + '><summary><i>🗣</i><span>What you call people <small>so penpen knows who “my baby” is</small></span><span class="chev">▾</span></summary>' +
-      '<div class="edit nk">' + others.map(function (n, i) {
-        return '<label for="pp-nk-' + i + '">' + esc(n) + '</label><input id="pp-nk-' + i + '" data-n="' + esc(n) + '" autocomplete="off" value="' + esc(mine[n] || '') + '" placeholder="e.g. my baby, babe">';
-      }).join('') +
-      '<p class="hint">Separate them with commas. These are just yours: when you say “my baby paid 300”, penpen knows you mean ' + esc(others[0]) + '.</p>' +
+    var mine = r.people.filter(function (p) { return p.isMe; })[0] || {};
+    return '<details class="grp nick"' + (open ? ' open' : '') + '><summary><i>🏷️</i><span>My nicknames <small>' + (mine.nicks ? esc(mine.nicks) : 'so penpen knows when someone means you') + '</small></span><span class="chev">▾</span></summary>' +
+      '<div class="edit nk"><p class="hint"><b>What do your travel buddies call you?</b> Add your nicknames, like “babe” or “Babylove ' + esc(r.me) + '”. ' +
+      'Then when someone logs an expense by talking or typing, like “I paid for babe’s lunch”, penpen knows it was for you.</p>' +
+      '<label for="pp-nk">Nicknames, separated by commas</label><input id="pp-nk" autocomplete="off" value="' + esc(mine.nicks || '') + '" placeholder="e.g. babe, Babylove ' + esc(r.me) + '">' +
+      '<p class="hint">Everyone on the trip can see these in Travel buddies.</p>' +
       '<div class="btns"><button type="button" class="save" data-a="nicks">Save</button></div><div class="msg" role="status">' + (msg || '') + '</div></div></details>';
+  }
+  /* ---- switching guide: "Are you sure?", then the new guide pops up big with confetti and says hello ---- */
+  function gName(id) { return window.ppLook && window.ppLook.name ? window.ppLook.name(id) : id; }
+  function gSvg(id, cls) { var s = window.ppLook && window.ppLook.svg ? window.ppLook.svg(id) : ''; if (!s && window.ppFrontPen) s = window.ppFrontPen(); return '<svg class="' + cls + '" viewBox="-1 -6 122 122" aria-hidden="true">' + s + '</svg>'; }
+  function gStyle() {
+    if (document.getElementById('pp-gsw-css')) return;
+    var st = document.createElement('style'); st.id = 'pp-gsw-css';
+    st.textContent = '.pp-gsw{position:fixed;inset:0;z-index:99997;background:rgba(19,50,74,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}' +
+      '.pp-gsw .c{width:100%;max-width:420px;background:var(--card,#FFFDF8);color:var(--ink,#13324A);border-radius:26px;padding:20px 18px calc(18px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.2)}' +
+      '.pp-gsw .pair{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:6px}.pp-gsw .pair svg{width:84px;height:84px}.pp-gsw .pair .old{opacity:.5;width:60px;height:60px}.pp-gsw .pair b{font-size:26px;color:#237566}' +
+      '.pp-gsw h3{margin:4px 0 4px;font:600 22px Fredoka,Nunito,sans-serif}.pp-gsw p{margin:0 0 16px;color:var(--muted,#4F6475);font-weight:700}' +
+      '.pp-gsw .r{display:flex;gap:10px}.pp-gsw .r button{flex:1;min-height:52px;border-radius:16px;font:800 16px Nunito,sans-serif;border:1.5px solid #237566;background:transparent;color:#237566}.pp-gsw .r button.y{background:#237566;color:#fff}' +
+      '.pp-wel{position:fixed;inset:0;z-index:99998;background:radial-gradient(circle at 50% 40%,#FFF8EE,#F6EEDF 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;overflow:hidden;color:#13324A}' +
+      '.pp-wel .bub{position:relative;max-width:320px;background:#fff;border-radius:22px;padding:14px 18px;font:700 18px/1.35 Nunito,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.1);opacity:0;animation:ppBub .4s .55s ease-out forwards}' +
+      '.pp-wel .bub:after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#fff}' +
+      '.pp-wel .big{width:min(62vw,260px);height:min(62vw,260px);animation:ppPop .7s cubic-bezier(.2,1.6,.4,1) both}' +
+      '.pp-wel h2{margin:0;font:600 30px Fredoka,Nunito,sans-serif}.pp-wel small{font-weight:800;color:#4F6475}' +
+      '.pp-wel button{margin-top:8px;min-width:220px;min-height:56px;border:0;border-radius:18px;background:#237566;color:#fff;font:800 18px Nunito,sans-serif}' +
+      '.pp-wel i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:ppConf 2.4s linear forwards}' +
+      '@keyframes ppPop{0%{transform:scale(.2) translateY(120px);opacity:0}100%{transform:none;opacity:1}}@keyframes ppBub{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+      '@keyframes ppConf{to{transform:translateY(110vh) rotate(720deg)}}' +
+      '@media (prefers-reduced-motion:reduce){.pp-wel .big,.pp-wel .bub{animation:none;opacity:1}.pp-wel i{display:none}}';
+    document.head.appendChild(st);
+  }
+  function askSwitch(from, to, yes) {
+    gStyle();
+    var o = document.createElement('div'); o.className = 'pp-gsw'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Switch guide?');
+    o.innerHTML = '<div class="c"><div class="pair">' + (from ? gSvg(from, 'old') + '<b aria-hidden="true">→</b>' : '') + gSvg(to, 'new') + '</div>' +
+      '<h3>Switch to ' + esc(gName(to)) + '?</h3><p>' + esc(window.ppLook && window.ppLook.tag ? window.ppLook.tag(to) : '') + (from ? ' · ' + esc(gName(from)) + ' will take a break.' : '') + '</p>' +
+      '<div class="r"><button type="button" data-n="1">Keep ' + esc(from ? gName(from) : 'mine') + '</button><button type="button" class="y" data-y="1">Yes, switch</button></div></div>';
+    document.body.appendChild(o);
+    o.onclick = function (e) { var t = e.target.closest('button'); if (e.target === o || (t && t.dataset.n)) return o.remove(); if (t && t.dataset.y) { o.remove(); yes(); } };
+    o.querySelector('[data-y]').focus();
+  }
+  function welcome(id) {
+    gStyle();
+    var o = document.createElement('div'); o.className = 'pp-wel'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', gName(id) + ' says hi');
+    var conf = '', COL = ['#F4A62A', '#E46F5A', '#237566', '#7C6BB8', '#D6457A', '#5BC8C0'];
+    for (var i = 0; i < 26; i++) conf += '<i style="left:' + Math.round(Math.random() * 100) + '%;background:' + COL[i % COL.length] + ';animation-delay:' + (Math.random() * .6).toFixed(2) + 's"></i>';
+    o.innerHTML = conf + '<div class="bub">' + esc(window.ppGuideLine ? window.ppGuideLine(id) : 'Hi! I’m your new guide.') + '</div>' + gSvg(id, 'big') +
+      '<h2>' + esc(gName(id)) + '</h2><small>is your guide now</small><button type="button">Let’s go!</button>';
+    document.body.appendChild(o);
+    o.querySelector('button').onclick = function () { o.remove(); };
+    o.querySelector('button').focus();
   }
   function openMe(mode) {
     if (document.getElementById('pp-me')) return;
@@ -275,8 +319,16 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('back')) return close();
       if (b.dataset.k === 'guide') {
-        [].slice.call(b.parentNode.children).forEach(function (x) { x.classList.toggle('on', x === b); });
-        if (window.ppPickGuide) window.ppPickGuide(b.dataset.v); dress();
+        var now = window.ppGuideNow ? window.ppGuideNow() : '';
+        if (b.dataset.v === now) return;
+        // Kate: ask first, then the new guide pops up big and says hi (like Duolingo)
+        return askSwitch(now, b.dataset.v, function () {
+          [].slice.call(b.parentNode.children).forEach(function (x) { x.classList.toggle('on', x === b); });
+          welcome(b.dataset.v);
+          if (window.ppPickGuide) window.ppPickGuide(b.dataset.v); dress();
+          var gd2 = document.getElementById('pp-gdesc'); if (gd2 && window.ppLook && window.ppLook.tag) gd2.textContent = window.ppLook.name(b.dataset.v) + ' · ' + window.ppLook.tag(b.dataset.v);
+          b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        });
         var gd = document.getElementById('pp-gdesc'); if (gd && window.ppLook && window.ppLook.tag) gd.textContent = window.ppLook.name(b.dataset.v) + ' · ' + window.ppLook.tag(b.dataset.v);
         b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); return;
       }
@@ -295,13 +347,13 @@
       if (a === 'newtrip') { w.remove(); if (window.ppOpenTrips) window.ppOpenTrips(); return; }
       if (a === 'edit') return paint(true);
       if (a === 'nicks') {
-        var map = {}; [].slice.call(w.querySelectorAll('.nk input')).forEach(function (i) { map[i.dataset.n] = i.value.trim(); });
+        var nk = (w.querySelector('#pp-nk') || {}).value || '';
         b.disabled = true; b.textContent = 'Saving…';
         var nm = w.querySelector('.nk .msg'); if (nm) nm.textContent = '';
-        window.ppCall('penpenSaveNicknames', [map]).then(function (r) {
+        window.ppCall('penpenSaveProfile', [{ nicks: nk.trim() }]).then(function (r) {
           try { if (r && r.people) localStorage.setItem('pp_c_penpenProfiles:[]', JSON.stringify(r)); } catch (e) {}
           if (window.ppCrewStale) window.ppCrewStale();
-          nickMsg = 'Saved ✓ penpen will use these when you talk.'; paint(false); nickMsg = '';
+          nickMsg = 'Saved ✓ penpen will know these mean you.'; paint(false); nickMsg = '';
         }, function (er) {
           b.disabled = false; b.textContent = 'Save';
           if (nm) nm.textContent = (er && er.message) || 'Couldn\u2019t save. Check your connection and try again.';
