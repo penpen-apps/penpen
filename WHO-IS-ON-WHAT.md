@@ -15,7 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Server (Kate):** typed chat replies lag on expenses, because the server makes two AI calls in a row. Brad is sending Kate a note with options; waiting on Kate.
+- **Server (Kate):** paste the #69 chat lag fix into the live Code.gs and redeploy (guide is in the shared doc).
 
 ## Claimed
 
@@ -54,6 +54,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #69: typed money messages skip the chat AI call, so expenses wait on one AI call instead of two. Server only: live once Kate pastes it in.
 - #68: penpen opens instantly from the saved copy, and shows "New version ready. Tap to refresh." when there's an update. Note for #64: both change sw.js; #64 edits lines 2-3 only, #68 edits from line 6 down, so keep both.
 - #67: when penpen swims sideways, the water stays level.
 - #66: the round back button on Check the numbers and Group receipt fits its circle again, in line with the title.
