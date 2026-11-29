@@ -15,13 +15,10 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Kate's Claude (claimed Nov 29, 7:10 PM):** More: My profile on top, Start a new trip at the end. Travel buddies: tapping your own name shows your details (phone, flight, nicknames), not My profile.
 - **Brad's Claude (thread):** v1-before-philippines save point. GitHub won't let Claude push the tag, so Brad makes it in the browser. Until then, main is the rollback point.
 
 ## Claimed
 
-- **Kate's Claude (claimed Nov 29, 5:52 PM):** Home: no trip story days ahead (they repeat the Itinerary).
-- **Kate's Claude (claimed Nov 29, 5:52 PM):** Profile: edit nicknames so penpen knows who a spoken expense is for.
 
 ## Free to pick
 
@@ -36,6 +33,9 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #95 (Kate's Claude, Nov 29, 11:12 PM): More: My profile on top, Start a new trip last. Travel buddies: your own name shows your details read-only (phone, flight, nicknames); everyone's card shows what you call them.
+- #94 (Kate's Claude, Nov 29, 7:00 PM): nicknames per person (My profile › What you call people). Server version 27.
+- #93 (Kate's Claude, Nov 29, 7:00 PM): Home shows one card plus Itinerary and Games buttons, no story days ahead.
 - #90 (Brad's Claude Code, Nov 29): on the penpen screen (middle button), the tiny "Tap penpen to talk" line is now a big teal "🎙️ Tap me to talk!" speech bubble that opens Talk, with a small hop (off for reduce motion). On short phones penpen shrinks and stays round, so the button stays above the chat box. App only (polish.js).
 - #89 (Brad's Claude, Nov 29, on Brad's "Guide A"): Settings is a clear list, in this order: Help and support, Trips, Choose your guide (was "penpen and voice"; who shows you around, and read replies out loud), Look. All start folded; penpen remembers which you opened. The More menu's Settings row says the same. App only (me.js Settings list, one line in more.js).
 - #87 (Kate's Claude, Nov 29, 3:57 PM): phones get updates again. Since #68 the offline copy searched every saved version and the oldest won, so phones that had penpen before kept old files forever. Now a new version deletes the old copies. **Anyone touching sw.js:** keep the activate clean-up and the caches.open(V) lookups.
