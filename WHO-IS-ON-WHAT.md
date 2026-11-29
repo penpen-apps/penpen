@@ -15,15 +15,9 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Kate's Claude (PR #64):** Expenses redesign, waiting for Kate or Brad to merge. Its server half is already live (server version 25).
 
 ## Claimed
 
-- **Kate's Claude (PR #64):** Expenses: the list of latest expenses comes first on the page.
-- **Kate's Claude (PR #64):** Expenses: Total spent and Where the money went, smaller and side by side.
-- **Kate's Claude (PR #64):** Expenses: take Who paid what and Who owes who off the main page (what you owe goes on your Profile, the full breakdown in the Group receipt).
-- **Kate's Claude (PR #64):** Expenses: tap an expense for details; swipe for Edit and Delete.
-- **Kate's Claude (PR #64):** Expenses: make Check the numbers and Group receipt easy to find.
 - **Brad's Claude Code:** v1-before-philippines tag.
 - **Brad's Claude Code:** rename Today to Home.
 - **Brad's Claude Code:** "Good morning" header only on Home.
@@ -54,6 +48,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #64 (Kate's Claude, Nov 29, 2:58 PM): Expenses redesign. Latest expenses first; Total spent and Where it went small, side by side; Check the numbers and Group receipt right there; tap an expense for details, swipe left for Edit and Delete (Yes/No card, Change log, undo); who owes who off the page (Profile shows What you owe, the Group receipt has everyone). Server part live since version 25.
 - Server version 26 (Kate's Claude, Nov 29, 2:55 PM): the #69 chat lag fix is live, along with #64's two Expenses reads. The live server now matches main + #64, apart from the private Sheet IDs.
 - #69: typed money messages skip the chat AI call, so expenses wait on one AI call instead of two. Server only: live once Kate pastes it in.
 - #68: penpen opens instantly from the saved copy, and shows "New version ready. Tap to refresh." when there's an update. Note for #64: both change sw.js; #64 edits lines 2-3 only, #68 edits from line 6 down, so keep both.
