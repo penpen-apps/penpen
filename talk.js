@@ -33,6 +33,9 @@
     '#pp-talk .end{background:#C8553D;color:#fff}' +
     '#pp-talk .ptt{display:flex;gap:12px;width:100%;max-width:440px}#pp-talk .ptt button{flex:1;min-height:96px;border-radius:24px;border:0;font:800 17px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#13324A;box-shadow:0 4px 14px rgba(0,0,0,.1);touch-action:none;user-select:none;-webkit-user-select:none}' +
     '#pp-talk .st:empty{display:none}' +
+    '#pp-talk .ask{width:100%;max-width:440px;background:#fff;color:#13324A;border-radius:20px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.12);margin-bottom:12px}#pp-talk .ask b{display:block;font-size:12px;letter-spacing:.06em;opacity:.75}#pp-talk .ask p{margin:4px 0 10px;font-size:17px;font-weight:700;white-space:pre-line}' +
+    '#pp-talk .ask .r{display:flex;gap:10px}#pp-talk .ask button{flex:1;min-height:52px;border-radius:16px;border:1.5px solid #237566;background:#fff;color:#237566;font:800 16px -apple-system,BlinkMacSystemFont,sans-serif}#pp-talk .ask button.y{background:#237566;color:#fff}#pp-talk .ask button.y.d{background:#C8553D;border-color:#C8553D}' +
+    '#pp-talk .did{font-weight:800;text-align:center;max-width:420px;min-height:0}#pp-talk .did:empty{display:none}' +
     '#pp-talk .langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:12px;max-width:440px}#pp-talk .langs span{font-weight:800;opacity:.7;font-size:15px}' +
     '#pp-talk .langs button{border:1.5px solid #237566;background:rgba(255,255,255,.7);color:#13324A;border-radius:99px;padding:7px 13px;font:800 14px Nunito,-apple-system,sans-serif}#pp-talk .langs button.on{background:#237566;color:#fff}#pp-talk .langs button.me{background:#13324A;color:#fff;border-color:#13324A}#pp-talk .langs button.swap{width:38px;height:38px;padding:0;font-size:18px;transition:transform .3s}#pp-talk .langs button.swap.spin{transform:rotate(180deg)}#pp-talk .ptt.swapped{flex-direction:row-reverse}' +
     '#pp-talk .ptt button.solo{min-height:120px;font-size:21px}#pp-talk .ptt button.on{background:#C8553D;color:#fff;transform:scale(.97)}#pp-talk .ptt small{display:block;font-weight:700;font-size:13px;opacity:.75;margin-top:4px}' +
@@ -61,7 +64,7 @@
     var w = document.createElement('div'); w.id = 'pp-talk'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Talking with penpen');
     w.innerHTML = '<div class="st" id="pp-t-st">Connecting…</div>' +
       '<div class="orb"><div class="ring"></div><div class="ring b"></div>' + myPenguin() + '</div>' +
-      '<div class="cap" id="pp-t-cap"></div>' +
+      '<div class="cap" id="pp-t-cap"></div><div class="did" role="status"></div>' +
       '<div class="bar"><button class="end" id="pp-t-end" aria-label="End">✕</button></div>';
     document.body.appendChild(w);
     S = { el: w, turns: [], inT: '', outT: '', muted: false, model: 0, nextAt: 0, sources: [], mode: opts.mode || 'talk', lang: opts.lang || '' };
@@ -195,7 +198,7 @@
           realtimeInputConfig: { automaticActivityDetection: { disabled: true } },   // we say when someone starts and stops talking
           inputAudioTranscription: {}, outputAudioTranscription: {},
           tools: S.mode === 'translate' ? [] : [{ functionDeclarations: [{ name: 'penpen_action',
-            description: 'Record or change something on the trip, or calculate money: log an expense or payment, split, settle up, undo, who owes who, totals.',
+            description: 'Record, change or delete something on the trip, or calculate money: log, edit or delete an expense or payment, split, settle up, undo, who owes who, totals.',
             parameters: { type: 'OBJECT', properties: { request: { type: 'STRING', description: 'The request in plain words, e.g. "Lunch 450, Kate paid, split with Brad"' } }, required: ['request'] } }] }]
         } }));
       };
@@ -238,12 +241,51 @@
     }
   }
 
+  /* ---------- penpen does something (log, delete, change…): the same money brain as the typed chat ---------- */
+  // a change that needs a yes (delete, edit, new contact…) gets the same Yes / No card as the chat, here on the Talk screen;
+  // a spoken "yes" answers it too. Nothing changes until then.
+  var YES = /^\s*(yes|yeah|yep|yup|sure|ok(ay)?|go ahead|do it|confirm(ed)?|oo|opo)\b[^\d]{0,30}$/i, NO = /^\s*(no|nope|nah|cancel|don'?t|keep it|hindi)\b[^\d]{0,30}$/i;
+  function said(r) { return r && r.replies ? r.replies.map(function (x) { return typeof x === 'string' ? x : (x.text || x.t || ''); }).filter(String).join(' ') : ''; }
+  function did(r) {   // show what penpen did right away, keep it for the chat, and tell the other screens their numbers changed
+    var t = said(r);
+    if (t && S) { var d = S.el.querySelector('.did'); if (d) d.textContent = t; S.turns.push({ who: 'pp', t: t }); }
+    if (r && r.changed && window.ppChanged) window.ppChanged();
+    return t;
+  }
+  function tell(text) { if (S && S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: text }] }], turnComplete: true } })); }
+  function askCard(c) {
+    var old = S.el.querySelector('.ask'); if (old) old.remove();
+    var box = document.createElement('div'); box.className = 'ask'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', c.kicker);
+    box.innerHTML = '<b></b><p></p><div class="r"><button type="button" class="y"></button><button type="button" class="n"></button></div>';
+    box.querySelector('b').textContent = c.kicker;
+    box.querySelector('p').textContent = [c.title].concat((c.lines || []).map(function (l) { return (l.label ? l.label + ': ' : '') + (l.from ? l.from + ' → ' : '') + l.to; })).join('\n');
+    var y = box.querySelector('.y'), n = box.querySelector('.n');
+    y.textContent = c.yes; n.textContent = c.no; if (c.danger) y.classList.add('d');
+    y.onclick = function () { answer(true, true); }; n.onclick = function () { answer(false, true); };
+    S.el.insertBefore(box, S.el.querySelector('.ptt') || S.el.querySelector('.bar'));
+    S.ask = { id: c.id, el: box };
+  }
+  function answer(ok, tapped) {
+    var a = S && S.ask; if (!a) return Promise.resolve('There is no question waiting.');
+    S.ask = null; a.el.remove();
+    return window.ppCall('penpenConfirm', [a.id, ok]).then(function (r) { return did(r) || (ok ? 'Done.' : 'Okay, I left it as it was.'); },
+      function (e) { return 'That did not work: ' + e.message; })
+      .then(function (t) { if (tapped) tell('(They tapped ' + (ok ? 'Yes' : 'No') + ' on the screen. Result: ' + t + ') Tell them the result in one short sentence.'); return t; });
+  }
   function doTools(calls) {
     status('On it…');
     Promise.all(calls.map(function (c) {
-      var req = (c.args && c.args.request) || '';
-      return window.ppCall('penpenLiveAction', [req]).then(function (r) { return { id: c.id, name: c.name, response: { result: r.result } }; },
-        function (e) { return { id: c.id, name: c.name, response: { result: 'That did not work: ' + e.message } }; });
+      var req = String((c.args && c.args.request) || '').trim().slice(0, 500);
+      var reply = function (t) { return { id: c.id, name: c.name, response: { result: t } }; };
+      if (S && S.ask && (YES.test(req) || NO.test(req))) return answer(YES.test(req), false).then(reply);
+      return window.ppCall('penpenAsk', [req, 'talk']).then(function (r) {
+        if (r && r.confirm && S) {
+          askCard(r.confirm);
+          return reply('Not done yet, nothing has changed. A "' + r.confirm.kicker + ' ' + r.confirm.title + '" card is on their screen. Ask them to tap "' + r.confirm.yes + '" or say yes. ' +
+            'When they answer, call penpen_action with the request "yes" or "no".');
+        }
+        return reply(did(r) || 'Done.');
+      }, function (e) { return reply('That did not work: ' + e.message); });
     })).then(function (responses) {
       if (S && S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
     });

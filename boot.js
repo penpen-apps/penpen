@@ -18,6 +18,9 @@
   function stamp(k) { var m = get('pp_c__day', {}); m[k] = day(); set('pp_c__day', m); }
   function fromToday(k) { return get('pp_c__day', {})[k] === day(); }
   window.ppFromToday = function (fn) { return fromToday('pp_c_' + fn + ':[]'); };
+  // after a change (an expense deleted, a stop added) the saved copies are out of date: screens wait for fresh numbers instead of flashing old ones
+  var dirty = {};
+  window.ppFresh = function () { FAST.forEach(function (f) { dirty[f] = true; }); };
 
   var TOKEN = get('pp_tok', null), ROLE = get('pp_role', ''), waiting = [], joinCode = new URLSearchParams(location.search).get('join');
   var SESS = localStorage.getItem('pp_sess') || '';   // 30-day penpen session after one Google sign-in
@@ -62,6 +65,7 @@
         // the trip creator's invite link is fetched alongside the profiles, not after them
         var inv = fn === 'penpenProfiles' && ROLE === 'creator' ? post('invite', {}).catch(function () { return null; }) : null;
         return post('call', { fn: fn, args: args }).then(function (r) {
+          if (isRead) delete dirty[fn];
           if (r && r.place && window.ppPlace) window.ppPlace.save(r.place);   // the trip's country, currency and time zone
           if (fn === 'penpenProfiles' && r) return fixInvite(r, inv).then(function (x) { set(key, x); stamp(key); return x; });
           if (isRead) { set(key, r); stamp(key); }
@@ -99,7 +103,7 @@
         // (an answer saved on an earlier day waits for the fresh one, so the screen shows "Loading…" instead of old numbers)
         if (FAST.indexOf(String(k)) >= 0 && navigator.onLine && o.ok) {
           var ck = 'pp_c_' + k + ':' + JSON.stringify(args).slice(0, 200), c = get(ck, undefined);
-          if (c !== undefined && fromToday(ck)) {
+          if (c !== undefined && fromToday(ck) && !dirty[k]) {
             try { o.ok(c, o.u); } catch (e) {}
             call(String(k), args).then(function (r) { o.ok(r, o.u); }, function () {});   // always redraw with fresh data (the scene etc. need it)
             return;
