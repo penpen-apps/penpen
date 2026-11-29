@@ -77,7 +77,7 @@
     '.ppx-sheet button.b.full{grid-column:1/-1}' +
     '.ppx-sheet label{display:block;font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--muted);margin:12px 0 5px;text-transform:uppercase}' +
     '.ppx-sheet input,.ppx-sheet select,.ppx-sheet textarea{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px}' +
-    '.ppx-sheet .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.ppx-sheet .two>div{min-width:0}' +
+    '.ppx-sheet .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.ppx-sheet .two>div{min-width:0;overflow:hidden;padding:3px;margin:-3px}.ppx-sheet .ppx-date{position:relative;display:flex;align-items:center;gap:6px;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px;overflow:hidden}.ppx-sheet .ppx-date span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ppx-sheet .ppx-date i{font-style:normal;font-size:15px}.ppx-sheet .ppx-date:focus-within{border-color:var(--accent)}.ppx-sheet .ppx-date input{position:absolute;top:0;left:0;width:100%;height:100%;min-height:0;opacity:0;border:0;padding:0;margin:0;cursor:pointer}' +
     '.ppx-sheet .ask{background:var(--card);border:3px solid var(--sun);border-radius:18px;padding:14px;margin:6px 0 12px}' +
     '.ppx-sheet .ask .kk{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted)}' +
     '.ppx-sheet .ask .tt{font-weight:700;margin:4px 0 6px}' +
@@ -249,11 +249,13 @@
         // a value the lists don't know (an old category, a name spelled differently) stays as it is instead of silently changing
         function opt(list, v) { if (v != null && v !== '' && !list.some(function (o) { return String(Array.isArray(o) ? o[0] : o) === String(v); })) list = [v].concat(list); return list.map(function (o) { var val = Array.isArray(o) ? o[0] : o, lab = Array.isArray(o) ? o[1] : o; return '<option value="' + esc(val) + '"' + (String(val) === String(v) ? ' selected' : '') + '>' + esc(lab) + '</option>'; }).join(''); }
         var day = /^\d{4}-\d{2}-\d{2}$/.test(it.key) ? it.key : '';
+        // the date shows in our own box; the phone's date picker sits invisibly on top (iPhone date boxes won't shrink to fit)
+        function dayText(d) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return 'Pick a date'; return new Date(d + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); }
         w.innerHTML = head +
           '<label for="ppx-w">What / place</label><input id="ppx-w" value="' + esc(it.what) + '">' +
           '<div class="two"><div><label for="ppx-a">Amount</label><input id="ppx-a" type="number" inputmode="decimal" step="0.01" min="0" value="' + esc(it.amt) + '"></div>' +
           '<div><label for="ppx-c">Currency</label><select id="ppx-c">' + opt(curs, it.cur) + '</select></div></div>' +
-          '<div class="two"><div><label for="ppx-d">Date</label><input id="ppx-d" type="date" value="' + esc(day) + '"></div>' +
+          '<div class="two"><div><label for="ppx-d">Date</label><div class="ppx-date"><span id="ppx-dt">' + esc(dayText(day)) + '</span><i aria-hidden="true">📅</i><input id="ppx-d" type="date" value="' + esc(day) + '"></div></div>' +
           '<div><label for="ppx-p">Paid?</label><select id="ppx-p">' + opt(PAID, it.paid) + '</select></div></div>' +
           '<label for="ppx-k">Category</label><select id="ppx-k">' + opt(cats, it.cat) + '</select>' +
           '<div class="two"><div><label for="ppx-b">Paid by</label><select id="ppx-b">' + opt([['', 'Not sure yet']].concat(ppl).concat(['Pocket money']), it.by) + '</select></div>' +
@@ -261,6 +263,8 @@
           '<label for="ppx-n">Notes</label><input id="ppx-n" value="' + esc(it.notes) + '">' +
           '<div class="msg" role="alert"></div>' +
           '<div class="ppx-btns" style="margin-top:12px"><button type="button" class="b" data-x="view">Cancel</button><button type="button" class="b p" data-x="save">Check changes</button></div>';
+        $('ppx-d').addEventListener('change', function () { $('ppx-dt').textContent = dayText(this.value); });
+        $('ppx-d').addEventListener('input', function () { $('ppx-dt').textContent = dayText(this.value); });
         $('ppx-w').focus();
       }, function (e) { w.innerHTML = head + '<div class="msg">⚠️ ' + esc(e.message) + '</div><div class="ppx-btns"><button type="button" class="b full" data-x="view">Back</button></div>'; });
     }
