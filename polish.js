@@ -306,7 +306,7 @@
       h = document.createElement('div'); h.id = 'pp-home'; p.insertBefore(h, p.firstChild);
       var I = ideas(), lst = I.concat(I).map(function (x) { return '<button type="button" data-idea="' + esc(x.replace(/[“”]/g, '')) + '">' + esc(x) + '</button>'; }).join('<i>·</i>');
       h.innerHTML = '<div class="hb"><button type="button" class="hh" data-h="hist">🕘 History</button><button type="button" class="ht" data-h="tr">🌐 Translate</button></div>' +
-        '<div class="hm"><div class="hsay" id="pp-hsay"></div><button type="button" class="hpen" data-h="talk" aria-label="Talk to penpen"><span class="r1"></span><span class="r2"></span><span class="hp"></span></button><div class="htip">Tap penpen to talk · or type below</div></div>' +
+        '<div class="hm"><div class="hsay" id="pp-hsay"></div><button type="button" class="hpen" data-h="talk" aria-label="Talk to penpen"><span class="r1"></span><span class="r2"></span><span class="hp"></span></button><button type="button" class="htip" data-h="talk">🎙️ Tap me to talk!</button><div class="hor">or type below</div></div>' +
         '<div class="hidea" aria-label="Things you can ask"><div class="trk">' + lst + '</div></div>';
       h.onclick = function (e) {
         var b = e.target.closest('button'); if (!b) return;
@@ -335,16 +335,24 @@
     '#pp-home .hb{display:flex;justify-content:space-between;align-items:center}#pp-home .hb button{border:0;border-radius:99px;padding:8px 14px;font:800 14px ' + F + ';cursor:pointer}#pp-home .hh{background:transparent;color:var(--muted)}#pp-home .ht{background:rgba(35,117,102,.14);color:#237566}' +
     '#pp-home .hm{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:300px}' +
     '#pp-home .hsay{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:9px 16px;font-weight:800;font-size:16px}' +
-    '#pp-home .hpen{position:relative;width:250px;height:250px;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#pp-home .hpen:active{transform:scale(.97)}' +
+    '#pp-home .hpen{position:relative;flex:0 1 250px;min-height:96px;max-height:250px;aspect-ratio:1;width:auto;height:auto;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#pp-home .hpen:active{transform:scale(.97)}' +
     '#pp-home .hpen .r1,#pp-home .hpen .r2{position:absolute;inset:0;border-radius:50%;background:rgba(35,117,102,.12)}#pp-home .hpen .r2{inset:26px;background:rgba(35,117,102,.18);animation:ppbreath 3s ease-in-out infinite}' +
     '@keyframes ppbreath{50%{transform:scale(1.06)}}#pp-home .hpen .hp{position:absolute;inset:40px;display:flex;align-items:center;justify-content:center}#pp-home .hpen .hp svg{width:100%;height:100%;animation:pphop 2.6s ease-in-out infinite}' +
     '#pp-home .hpen .pp-eyes{transform-box:fill-box;transform-origin:center;animation:ppblink 4.2s infinite}@keyframes ppblink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}' +
-    '#pp-home .htip{color:var(--muted);font-weight:800;font-size:14px}' +
+    '#pp-home .htip{position:relative;margin-top:2px;border:0;border-radius:22px;background:#237566;color:#fff;padding:12px 24px;font:900 21px ' + F + ';cursor:pointer;box-shadow:0 6px 16px rgba(35,117,102,.3);animation:ppnudge 4s ease-in-out infinite;-webkit-tap-highlight-color:transparent}' +
+    '#pp-home .htip::before{content:"";position:absolute;left:50%;top:-9px;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:#237566}' +
+    '#pp-home .htip:active{animation:none;transform:scale(.96)}#pp-home .htip:focus-visible{outline:3px solid var(--ink);outline-offset:3px}' +
+    '@keyframes ppnudge{0%,80%,100%{transform:translateY(0)}86%{transform:translateY(-6px)}92%{transform:translateY(0)}96%{transform:translateY(-3px)}}' +
+    '#pp-home .hor{margin-top:-4px;color:var(--muted);font-weight:700;font-size:14px}' +
+    '@supports not (aspect-ratio:1){#pp-home .hpen{flex:none;width:250px;height:250px}}' +
+    // short phones: penpen shrinks so the Tap me to talk button stays above the chat box
+    '@media (max-height:760px){#pp-home .hm{min-height:0;gap:8px}#pp-home .hpen .r2{inset:10%}#pp-home .hpen .hp{inset:16%}}' +
+    '@media (max-height:620px){#pp-home .hsay,#pp-home .hor{display:none}#pp-home .htip{padding:10px 20px;font-size:19px}}' +
     '#pp-home .hidea{overflow:hidden;white-space:nowrap;margin:6px -14px 8px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}' +
     '#pp-home .trk{display:inline-flex;align-items:center;gap:10px;animation:ppticker 60s linear infinite}#pp-home .hidea:hover .trk,#pp-home .hidea:active .trk{animation-play-state:paused}' +
     '#pp-home .trk button{border:0;background:none;color:var(--muted);opacity:.85;font:700 14px ' + F + ';padding:6px 2px;cursor:pointer}#pp-home .trk i{color:var(--muted);opacity:.5;font-style:normal}@keyframes ppticker{to{transform:translateX(-50%)}}' +
     '#pp-hback{align-self:flex-start;margin:8px 12px 0;border:0;background:var(--card);color:var(--ink);border-radius:99px;padding:7px 14px;font:800 14px ' + F + ';cursor:pointer}' +
-    '@media (prefers-reduced-motion:reduce){#pp-home .trk{animation:none;flex-wrap:wrap;white-space:normal}}' +
+    '@media (prefers-reduced-motion:reduce){#pp-home .trk{animation:none;flex-wrap:wrap;white-space:normal}#pp-home .htip{animation:none}}' +
     '#navpen{overflow:hidden}#navpen svg{width:100%!important;height:100%!important}' +
     '#pp-story-hero{display:none!important}' +
     '#pp-cd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px}#pp-cd .cdn{font:900 30px/1 ' + F + '}#pp-cd .cdl{font:800 15px ' + F + '}' +
