@@ -8,13 +8,13 @@
     bubbly:   { name: 'penpen', tag: 'the original' },
     sweet:    { name: 'Sweet P', tag: 'gentle & caring', body: '#7C6BB8', eyes: 'lashes', blush: 'rosy', hair: 'bow' },
     hyper:    { name: 'Double Shot', tag: 'way too much coffee', body: '#E46F5A', eyes: 'shine', hair: 'spiky', hairC: INK, cup: 1 },
-    buddy:    { name: 'Captain Buddy', tag: 'knows every route', body: '#2C6E8F', eyes: 'dots', bag: 1, map: 1, cap: '#F4F1EA' },
+    buddy:    { name: 'Captain Buddy', tag: 'knows every route', body: '#8C2F39', eyes: 'dots', bag: 1, map: 1, cap: '#F4F1EA' },
     sunny:    { name: 'Sunny Side', tag: 'bright & cheerful', body: '#F4A62A', eyes: 'dots', blush: 'freckles', flower: 1, lei: 1 },
     coolcat:  { name: 'Mr. Frosty', tag: 'smooth, unbothered', body: '#17181C', shades: 1, bowtie: '#E46F5A' },
-    goofydad: { name: 'Goofy Dad', tag: 'dad jokes on tap', body: '#3D7A4B', eyes: 'happy', mustache: '#5A3B2E', phones: 1 },
+    goofydad: { name: 'Goofy Dad', tag: 'dad jokes on tap', body: '#8A5A3C', eyes: 'happy', mustache: '#5A3B2E', phones: 1 },
     trailer:  { name: 'Narrator Noir', tag: '"In a world…"', body: '#3A2F45', eyes: 'dots', detective: 1, coat: '#8B6B4A' },
-    surfer:   { name: 'Surfer Bro', tag: 'totally chill', body: '#1F8FA6', eyes: 'wink', hair: 'wavy', hairC: '#E3B23C', lei: 1 },
-    grandma:  { name: 'Lola Nena', tag: '"have you eaten, dear?"', body: '#5B6B7A', eyes: 'happy', glasses: 1, scarf: '#B86B8B', hair: 'bun', hairC: '#D9D4CC' }
+    surfer:   { name: 'Surfer Bro', tag: 'totally chill', body: '#D6457A', eyes: 'wink', hair: 'wavy', hairC: '#E3B23C', lei: 1 },
+    grandma:  { name: 'Lola Nena', tag: '"have you eaten, dear?"', body: '#9A5C8A', eyes: 'happy', glasses: 1, scarf: '#E9C46A', hair: 'bun', hairC: '#D9D4CC' }
   };
   function arc(x) { return '<path d="M' + (x - 4) + ' 51 Q' + x + ' 45.5 ' + (x + 4) + ' 51" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/>'; }
   function dot(x, r) { return '<circle cx="' + x + '" cy="49" r="' + (r || 3.4) + '" fill="' + INK + '"/><circle cx="' + (x + 1.3) + '" cy="47.7" r="' + (r ? 1.6 : 1.1) + '" fill="#fff"/>'; }

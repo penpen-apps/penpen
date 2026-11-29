@@ -1,4 +1,4 @@
-/* penpen: bottom bar (Today · Itinerary · penpen · Expenses · More), scene colours,
+/* penpen: bottom bar (Home · Itinerary · penpen · Expenses · More), scene colours,
    the expenses-by-category dashboard, trip role in the penguin editor, and fun moves when you tap yourself. */
 (function () {
   var F = 'Nunito,-apple-system,BlinkMacSystemFont,sans-serif';
@@ -45,7 +45,7 @@
   /* ---------- bottom bar ---------- */
   var MORE_ICON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
   var pass = false;
-  var TABS = { Today: 'p-today', Plan: 'p-plan', Itinerary: 'p-plan', Money: 'p-money', Expenses: 'p-money', Crew: 'p-safety', More: 'p-safety' };
+  var TABS = { Home: 'p-today', Today: 'p-today', Plan: 'p-plan', Itinerary: 'p-plan', Money: 'p-money', Expenses: 'p-money', Crew: 'p-safety', More: 'p-safety' };
   window.ppGoTab = function (label) {
     if ((label === 'Garden' || label === 'Play') && window.ppOpenPlay) { window.ppOpenPlay(); return true; }
     if (label === 'Diary') { var dd = document.getElementById('to-diary'); if (dd) dd.click(); return true; }
@@ -74,7 +74,7 @@
     var v = document.body.getAttribute('data-ppv') || 'crew'; if (!document.body.getAttribute('data-ppv')) view('crew'); else view(v);
     // translate, front and centre on penpen's chat page
     var ch = document.getElementById('p-chat'), tb = document.getElementById('pp-tr-chip'), dock = ch && ch.querySelector('.dock');
-    if (tb && dock && !document.getElementById('pp-trbig')) { var big = document.createElement('button'); big.type = 'button'; big.id = 'pp-trbig'; big.innerHTML = '<span>🌐</span><b>Translate<small>Bisaya · Tagalog ⇄ English — hold & talk</small></b><i>›</i>'; big.onclick = function () { tb.click(); }; dock.insertBefore(big, dock.firstChild); }
+    if (tb && dock && !document.getElementById('pp-trbig')) { var big = document.createElement('button'); big.type = 'button'; big.id = 'pp-trbig'; big.innerHTML = '<span>🌐</span><b>Translate<small>Bisaya · Tagalog ⇄ English — tap & talk</small></b><i>›</i>'; big.onclick = function () { tb.click(); }; dock.insertBefore(big, dock.firstChild); }
     // page titles follow the new names
     $$('#p-plan *').forEach(function (e) { if (!e.children.length && e.textContent.trim() === 'Plan') e.textContent = 'Itinerary'; });
   }
@@ -121,7 +121,7 @@
   var HELP = [
     ['🐧', 'Talk to penpen', 'Tap the middle penpen and just talk or type, like texting a friend. He knows your whole trip.', ['“What’s the plan today?”', '“Where can we eat near our hotel?”', '“Give me the top 5 stops for Dec 7 along the way”', '“Call {buddy}”']],
     ['💸', 'Log expenses', 'Say what you paid — penpen writes it down and splits it.', ['“Lunch 450, I paid”', '“{buddy} paid 1,200 for the van, shared”', '“Dinner 3,200, my treat”', '“Who owes who?”', '“Undo”']],
-    ['🌐', 'Translate', 'On penpen’s chat, tap the big Translate bar. Hold your button to speak English, hold theirs for the local language.', []],
+    ['🌐', 'Translate', 'On penpen’s chat, tap the big Translate bar. Tap your button and speak English, or tap theirs for the local language. Tap again when done.', []],
     ['🗺️', 'Itinerary', 'Every day of the trip with times, places and directions. Tell penpen to change it.', ['“Move canyoneering to 9 am”', '“Add dinner on Dec 5 at 7 pm”']],
     ['👥', 'Travel buddies, Safety & Bookings', 'In More: who’s on the trip and the invite QR, SOS and nearby help, and your hotels, tours and transport.', []],
     ['📔', 'Diary', 'Write, talk or add photos. Group diary is shared with everyone; Just me is only for you.', ['“Dear diary, today we…”']],

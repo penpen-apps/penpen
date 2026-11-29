@@ -67,16 +67,16 @@
     '#crew > .pp-prof{display:none}' +
     '';
 
-  /* "No number yet…" → 🔎 Find number + ＋ Add */
+  /* "No number yet…" → 🔎 Contact info (web search for phone + website) + ＋ Add */
   function fixMissing(root) {
     (root.querySelectorAll ? root.querySelectorAll('.ct .missing') : []).forEach(function (m) {
       if (m.dataset.pp) return; m.dataset.pp = '1';
       var ct = m.closest('.ct'), name = (ct.querySelector('.n') || {}).textContent || '';
       name = name.trim();
       if (!name || /emergency|’s |'s /i.test(name)) { m.textContent = 'No number yet'; return; }   // people: no web search
-      var q = 'https://www.google.com/search?q=' + encodeURIComponent(name + ' phone number');
+      var q = 'https://www.google.com/search?q=' + encodeURIComponent(name + ' contact phone website');
       var box = document.createElement('div'); box.className = 'pp-num';
-      box.innerHTML = '<a href="' + q + '" target="_blank" rel="noopener">🔎 Find number</a><button type="button" class="add">＋ Add</button>';
+      box.innerHTML = '<a href="' + q + '" target="_blank" rel="noopener">🔎 Contact info</a><button type="button" class="add">＋ Add</button>';
       m.replaceWith(box);
       box.querySelector('.add').onclick = function () {
         var start = [].slice.call(box.childNodes);   // the 🔎 / ＋ buttons, to put back on Cancel or an empty Save
