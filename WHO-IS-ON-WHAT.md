@@ -15,6 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
+- **Brad's Claude (thread):** Talking: tap once to start and again to stop (Talk and Translate); a tap stops penpen's hello so you can talk straight away. PR open, waits on Brad's yes. Touches talk.js, plus the Translate wording in more.js (lines 77 and 124) and polish.js (line 192).
 - **Brad's Claude (thread):** v1-before-philippines save point. GitHub won't let Claude push the tag, so Brad makes it in the browser. Until then, main is the rollback point.
 
 ## Claimed
@@ -22,7 +23,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 - **Brad's Claude Code:** rename Today to Home.
 - **Brad's Claude Code:** "Good morning" header only on Home.
 - **Brad's Claude Code:** Bookings: rename Map to Directions, and Number to Contact info.
-- **Brad's Claude (thread), claimed Nov 29:** Talking: one way to talk, tap once to start and again to stop; a tap stops the greeting so you can talk straight away. (talk.js only)
 - **Brad's Claude (thread), claimed Nov 29:** Itinerary: a Today view (keeps Directions, Ask penpen and Change this stop).
 - **Brad's Claude (thread), claimed Nov 29:** Travel buddies: tap one to see their details.
 - **Brad's Claude (thread), claimed Nov 29:** Settings: "Choose your guide" in a clear list (Help and support, Trips, Choose your guide).
