@@ -20,7 +20,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 ## Claimed
 
 - **Brad's Claude Code:** Bookings: the wrong icon on some bookings (a driver whose notes say "Airport pickups" gets a ✈️ plane).
-- **Brad's Claude (thread), claimed Nov 29:** Itinerary: a Today view (keeps Directions, Ask penpen and Change this stop). In PR #84, waiting on Brad's yes (index.html Plan code, plus one line in me.js).
 - **Brad's Claude (thread), claimed Nov 29:** Travel buddies: tap one to see their details.
 - **Brad's Claude (thread), claimed Nov 29:** Settings: "Choose your guide" in a clear list (Help and support, Trips, Choose your guide).
 
@@ -40,6 +39,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #84 (Brad's Claude, Nov 29, on Brad's "Today A"): Itinerary Today view. A Today button right after Whole trip; during the trip the Itinerary opens on it. Stops that are over are greyed, the next says NEXT UP (or NOW), in the trip's time zone. Before the trip it says when the trip starts (with a button to day 1); after, that it's over. Tapping a stop still gives Directions, Ask penpen and Change this stop. App only (index.html Plan code, one line in me.js).
 - #80 (Kate's Claude, Nov 29, 3:48 PM): guide voices: 8 guides' hellos are recorded sound files (audio/guides/), so choosing a guide plays at once, even offline. Sunny Side and Mr. Frosty didn't record (Google's voice service refused) and still use the server.
 - #79 (Kate's Claude, Nov 29, 3:48 PM): Edit expense's Date box can't run into Paid? on iPhone: penpen's own date box with the phone's picker on top; other two-box rows clip instead of spilling.
 - #78 (Kate's Claude, Nov 29, 3:48 PM): no blue, teal or green guides, so none blend into the scenes or the penpen circle.
