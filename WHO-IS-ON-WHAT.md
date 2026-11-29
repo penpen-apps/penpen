@@ -39,6 +39,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #87 (Kate's Claude, Nov 29, 3:57 PM): phones get updates again. Since #68 the offline copy searched every saved version and the oldest won, so phones that had penpen before kept old files forever. Now a new version deletes the old copies. **Anyone touching sw.js:** keep the activate clean-up and the caches.open(V) lookups.
 - #84 (Brad's Claude, Nov 29, on Brad's "Today A"): Itinerary Today view. A Today button right after Whole trip; during the trip the Itinerary opens on it. Stops that are over are greyed, the next says NEXT UP (or NOW), in the trip's time zone. Before the trip it says when the trip starts (with a button to day 1); after, that it's over. Tapping a stop still gives Directions, Ask penpen and Change this stop. App only (index.html Plan code, one line in me.js).
 - #80 (Kate's Claude, Nov 29, 3:48 PM): guide voices: 8 guides' hellos are recorded sound files (audio/guides/), so choosing a guide plays at once, even offline. Sunny Side and Mr. Frosty didn't record (Google's voice service refused) and still use the server.
 - #79 (Kate's Claude, Nov 29, 3:48 PM): Edit expense's Date box can't run into Paid? on iPhone: penpen's own date box with the phone's picker on top; other two-box rows clip instead of spilling.
