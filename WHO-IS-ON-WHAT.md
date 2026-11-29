@@ -15,7 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Server (Kate):** typed chat replies lag on expenses, because the server makes two AI calls in a row. Brad is sending Kate a note with options; waiting on Kate.
+- **Brad's Claude:** typed chat replies lag on expenses (two AI calls in a row). Brad picked: plain money messages skip the first call. Change is in server/Code.gs; Kate pastes it into her live script.
 
 ## Claimed
 
