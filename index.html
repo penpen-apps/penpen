@@ -408,29 +408,20 @@ body.pp-viewer #crew .pp-prof:not(.pp-mine) .row2,body.pp-viewer #crew .pp-prof:
 #pp-splash.bye{opacity:0;pointer-events:none}
 #pp-splash .road{position:relative;width:300px;height:180px;overflow:hidden}
 #pp-splash .road:after{content:"";position:absolute;left:0;right:0;bottom:14px;border-bottom:3px dashed rgba(35,117,102,.35)}
-#pp-splash .walker{position:absolute;bottom:16px;left:-150px;width:150px;animation:ppWalkIn 1.6s cubic-bezier(.3,.7,.4,1) forwards}
-#pp-splash .bob{animation:ppBob .36s ease-in-out infinite alternate}
-#pp-splash .fl{transform-origin:46px 104px;animation:ppStep .36s ease-in-out infinite alternate}
-#pp-splash .fr{transform-origin:62px 104px;animation:ppStep .36s ease-in-out infinite alternate-reverse}
+#pp-splash .walker{position:absolute;bottom:16px;left:-160px;width:160px;animation:ppWalkIn 1.6s cubic-bezier(.3,.7,.4,1) forwards}
+#pp-splash .bob{transform-origin:60px 110px;animation:ppWaddle .36s ease-in-out infinite alternate}
 #pp-splash .wheel{transform-origin:100px 108px;animation:ppRoll .5s linear infinite}
 #pp-splash h1{margin:0;font-weight:600;font-size:34px;letter-spacing:.5px}
 #pp-splash p{margin:0;font:700 15px Nunito,-apple-system,sans-serif;color:#4F6475;min-height:20px}
-@keyframes ppWalkIn{to{left:75px}}@keyframes ppBob{to{transform:translateY(-4px)}}@keyframes ppStep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}@keyframes ppRoll{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#pp-splash .walker{animation:none;left:75px}#pp-splash .bob,#pp-splash .fl,#pp-splash .fr,#pp-splash .wheel{animation:none}}
+@keyframes ppWalkIn{to{left:70px}}@keyframes ppWaddle{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-3px)}}@keyframes ppRoll{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#pp-splash .walker{animation:none;left:70px}#pp-splash .bob,#pp-splash .wheel{animation:none}}
 body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
 </style>
 <div id="pp-splash" role="status" aria-label="penpen is opening">
-  <div class="road"><svg class="walker" viewBox="0 0 120 120" aria-hidden="true">
-    <g class="wheel"><circle cx="100" cy="108" r="4" fill="#13324A"/></g>
-    <rect x="86" y="74" width="28" height="32" rx="6" fill="#E46F5A"/><rect x="86" y="86" width="28" height="4" fill="#F4C46A"/><path d="M93 74 V66 H107 V74" fill="none" stroke="#13324A" stroke-width="3" stroke-linecap="round"/>
-    <g class="bob">
-      <ellipse class="fl" cx="46" cy="106" rx="9" ry="4.5" fill="#F4A62A"/><ellipse class="fr" cx="62" cy="106" rx="9" ry="4.5" fill="#F4A62A"/>
-      <ellipse cx="52" cy="66" rx="30" ry="38" fill="#13324A"/><ellipse cx="58" cy="74" rx="19" ry="27" fill="#FFF8EE"/>
-      <path d="M74 62 q16 4 18 10" fill="none" stroke="#13324A" stroke-width="9" stroke-linecap="round"/>
-      <circle cx="66" cy="52" r="5.5" fill="#13324A"/><circle cx="67.5" cy="50.5" r="1.8" fill="#fff"/>
-      <ellipse cx="62" cy="62" rx="5" ry="3" fill="#F2A4A0"/><path d="M78 54 L90 57 L78 61 Z" fill="#F4A62A"/>
-      <path d="M30 30 Q52 16 74 30 L80 32 L24 32 Z" fill="#F4C46A"/><rect x="34" y="27" width="36" height="4" rx="2" fill="#E46F5A"/>
-    </g>
+  <div class="road"><svg class="walker" viewBox="-6 -4 156 124" aria-hidden="true">
+    <g class="wheel"><circle cx="133" cy="111" r="4.5" fill="#13324A"/></g>
+    <rect x="112" y="70" width="34" height="38" rx="7" fill="#E46F5A"/><rect x="112" y="84" width="34" height="5" fill="#F4C46A"/><path d="M121 70 V61 H137 V70" fill="none" stroke="#13324A" stroke-width="3.5" stroke-linecap="round"/>
+    <g class="bob"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#13324A" opacity="0.12"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2.5;0 0" dur="2.2s" repeatCount="indefinite"/><g><defs><radialGradient id="ppsp1" cx="38%" cy="22%" r="85%"><stop offset="0" stop-color="#626b80"/><stop offset="0.55" stop-color="#1E2B4A"/><stop offset="1" stop-color="#19233d"/></radialGradient><radialGradient id="ppsp2" cx="45%" cy="28%" r="80%"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#EFE2D2"/></radialGradient></defs><ellipse cx="24" cy="75" rx="7.5" ry="18" fill="url(#ppsp1)" transform="rotate(20 24 75)"/><ellipse cx="96" cy="75" rx="7.5" ry="18" fill="url(#ppsp1)" transform="rotate(-20 96 75)"/><ellipse cx="60" cy="66" rx="37" ry="44" fill="url(#ppsp1)"/><ellipse cx="60" cy="86" rx="26" ry="21" fill="url(#ppsp2)"/><circle cx="48.5" cy="48" r="13" fill="#FFF9F2"/><circle cx="71.5" cy="48" r="13" fill="#FFF9F2"/><ellipse cx="60" cy="58" rx="21" ry="11" fill="#FFF9F2"/><ellipse cx="48" cy="107" rx="11" ry="5" fill="#F0953A"/><ellipse cx="72" cy="107" rx="11" ry="5" fill="#F0953A"/><ellipse cx="47" cy="105.4" rx="7" ry="2.2" fill="#F7B26A"/><ellipse cx="71" cy="105.4" rx="7" ry="2.2" fill="#F7B26A"/><ellipse cx="42.5" cy="58.5" rx="5" ry="2.8" fill="#F4A3A0" opacity="0.7"/><ellipse cx="77.5" cy="58.5" rx="5" ry="2.8" fill="#F4A3A0" opacity="0.7"/><circle cx="48.5" cy="50" r="5.8" fill="#16181C"/><circle cx="50.3" cy="48" r="2" fill="#FFFFFF"/><circle cx="46.9" cy="52.4" r="0.8" fill="#FFFFFF" opacity="0.8"/><circle cx="71.5" cy="50" r="5.8" fill="#16181C"/><circle cx="73.3" cy="48" r="2" fill="#FFFFFF"/><circle cx="69.9" cy="52.4" r="0.8" fill="#FFFFFF" opacity="0.8"/><path d="M54.5 57 Q60 53.5 65.5 57 Q64 62 60 63 Q56 62 54.5 57 Z" fill="#F29A3A"/><ellipse cx="60" cy="56.4" rx="3.2" ry="1.1" fill="#F8C27D" opacity="0.8"/></g></g></g>
   </svg></div>
   <h1>penpen</h1><p id="pp-splash-t">Packing your trip…</p>
 </div>

@@ -27,7 +27,7 @@
     var cd = $('#pp-cd', hello);
     if (!cd) { cd = document.createElement('div'); cd.id = 'pp-cd'; hello.appendChild(cd); }
     var html = '<span class="cdn">' + esc(n ? n.textContent.trim() : '') + '</span><span class="cdl">' + esc(l ? l.textContent.trim() : '') + '</span>' +
-      (trip ? '<button type="button" class="cdt">' + esc(trip.textContent.trim()) + '</button>' : '');
+      (trip ? '<i class="cdb"></i><button type="button" class="cdt">' + esc(trip.textContent.trim()) + '</button>' : '');
     if (cd.getAttribute('data-h') !== html) { cd.innerHTML = html; cd.setAttribute('data-h', html); var b = $('.cdt', cd); if (b) b.onclick = function () { trip.click(); }; }
     var bg = $('#pp-scene svg.pp-bg'); if (bg && bg.getAttribute('preserveAspectRatio') !== 'xMidYMid slice') bg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
   }
@@ -358,7 +358,8 @@
     '#navpen{overflow:hidden}#navpen svg{width:100%!important;height:100%!important}' +
     '#pp-story-hero{display:none!important}' +
     '#pp-cd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:6px}#pp-cd .cdn{font:900 30px/1 ' + F + '}#pp-cd .cdl{font:800 15px ' + F + '}' +
-    '#pp-cd .cdt{flex-basis:100%;width:max-content;max-width:100%;border:0;background:rgba(255,255,255,.55);color:inherit;border-radius:99px;padding:5px 12px;font:800 13px ' + F + ';text-align:left;cursor:pointer;margin-top:2px}' +
+    '#today #pp-story-crew{margin-top:0!important}#pp-story .go2{margin-top:2px}'+
+    '#pp-cd .cdb{flex-basis:100%;height:0}#pp-cd .cdt{flex:0 1 auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;background:rgba(255,255,255,.55);color:inherit;border-radius:99px;padding:5px 12px;font:800 13px ' + F + ';text-align:left;cursor:pointer;margin-top:2px}' +
     '#pp-scene:not([data-big]){min-height:210px}#pp-scene:not([data-big]) .pp-stage{padding-top:70px}' +
     '#pp-daily{display:block!important;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;margin:12px 0;font-family:' + F + ';color:var(--ink)}' +
     '#pp-daily .dh{display:flex;align-items:center;gap:10px;margin-bottom:10px}#pp-daily .dh b{display:block;font-size:16px;font-weight:900}#pp-daily small{display:block;color:var(--muted);font-weight:700;font-size:12.5px}' +

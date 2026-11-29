@@ -22,7 +22,7 @@
     '#pp-x .ppx-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;margin-bottom:10px}' +
     '#pp-x .ppx-top>.card{margin:0;padding:12px 14px;min-width:0}' +
     '#pp-x .k{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}' +
-    '#pp-x .ppx-swap{float:right;margin:-6px -6px 0 0;min-width:44px;min-height:32px;border:0;border-radius:99px;background:rgba(35,117,102,.12);color:#1D5E52;font:800 12px Nunito,sans-serif}#pp-x .ppx-v{font-family:Fredoka,Nunito,sans-serif;font-weight:500;font-size:26px;line-height:1.15;margin:4px 0 0;overflow-wrap:anywhere}' +
+    '#pp-x .ppx-swap{float:right;margin:-6px -6px 0 0;min-width:44px;min-height:32px;border:0;border-radius:99px;background:rgba(35,117,102,.12);color:#1D5E52;font:800 12px Nunito,sans-serif}#pp-x .ppx-v{font-family:Fredoka,Nunito,sans-serif;font-weight:500;font-size:26px;line-height:1.15;margin:4px 0 0;white-space:nowrap;overflow:hidden;clear:both}' +
     '#pp-x .ppx-sub{font-size:13px;color:var(--muted)}' +
     '#pp-x .ppx-mini{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.5}' +
     '#pp-x .ppx-mini b{color:var(--ink);font-weight:700}' +
@@ -150,6 +150,16 @@
         : '<div class="ppx-empty">No expenses yet.<br>Tap ➕ Add, or tell penpen “Lunch 450, I paid.”</div>') + '</div>' +
       '<p class="ppx-tip">Or just tell penpen: “Lunch 450, I paid.”</p>';
     pane.classList.add('ppx-on');
+    fitTotal();
+  }
+  // Total spent always fits on one line (Kate, Nov 30: ₱17,178.17 broke in two): the number shrinks until it fits
+  var fitRO = window.ResizeObserver ? new ResizeObserver(function () { fitTotal(); }) : null;
+  function fitTotal() {
+    var v = document.querySelector('#pp-x .ppx-v'); if (!v) return;
+    if (fitRO && !v.ppFit) { v.ppFit = 1; fitRO.observe(v); }
+    if (!v.clientWidth) return;   // the page is hidden: fits when it shows
+    var f = 26; v.style.fontSize = f + 'px';
+    while (v.scrollWidth > v.clientWidth + 1 && f > 13) v.style.fontSize = (--f) + 'px';
   }
   function row(it, i) {
     return '<div class="ppx-row" data-i="' + i + '"><div class="ppx-sw" aria-hidden="true"><button type="button" class="e" data-a="edit" tabindex="-1">✏️<span>Edit</span></button><button type="button" class="d" data-a="del" tabindex="-1">🗑<span>Delete</span></button></div>' +

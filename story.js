@@ -97,7 +97,24 @@
       else phase = 'after';
     }
     if (days.length && today > days[days.length - 1].day) phase = 'after';
+    // the countdown is yours: the trip may start earlier for someone else (Brad flies from LA two days before Kate joins in Manila)
+    var mine = myStart({ T: T, me: me, people: people, days: days });
+    if (mine && today < mine) { phase = 'before'; dayNo = null; left = Math.round((new Date(mine) - new Date(today)) / 864e5); }
     return { T: T, P: P, me: me, people: people, days: days, phase: phase, left: left, dayNo: dayNo, trip: h.trip || localStorage.getItem('pp_trip_name') || 'My trip', line: h.line || '' };
+  }
+  // your first day: the first plan day with a stop that's yours, or an earlier booking of yours
+  // (a flight is yours when the plan's stop with the same flight number names you, or names nobody else)
+  function myStart(I) {
+    var first = null;
+    I.days.some(function (d) { if (d.stops.some(function (s) { return isMine(I, s.what); })) { first = d.day; return true; } return false; });
+    var nx = I.T && I.T.next;
+    if (nx && nx.at) {
+      var txt = String(nx.title || '') + ' ' + String(nx.sub || ''), code = txt.match(/\b([A-Z]{2}|[A-Z]\d|\d[A-Z])\s?(\d{1,4})\b/), link = null, norm = function (x) { return String(x).replace(/\s+/g, ''); };
+      if (code) I.days.some(function (d) { return d.stops.some(function (s) { if (norm(s.what).indexOf(norm(code[0])) >= 0) { link = s; return true; } return false; }); });
+      var nd = ymd(new Date(nx.at));
+      if (isMine(I, link ? link.what : txt) && (!first || nd < first)) first = nd;
+    }
+    return first;
   }
   function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function others(I) { return I.people.filter(function (p) { return p && p !== I.me; }); }
@@ -187,8 +204,8 @@
         chapters += ch(cls, cls === 'done' ? '✓' : icon(hl.what), 'Chapter ' + (i + 1) + ' · ' + d.label + (cls === 'now' ? ' · today' : ''), clean(hl.what), rest);
       });
       if (I.phase === 'after') chapters = ch('done', '🎉', 'The end · ' + I.days.length + ' days', 'Trip complete!', 'Your memories are in the Diary');
-      html = (chapters ? '<h3>' + (I.phase === 'during' ? 'Today 📖' : I.phase === 'after' ? 'The story 📖' : 'Right now 📖') + '</h3>' + chapters : '') +
-        '<div class="go2"><button type="button" class="all" data-go="Plan">📅 Itinerary ›</button><button type="button" class="all" data-go="Play">🎮 Games ›</button></div>';
+      // Kate, Nov 30: Home is just the essentials; no Prologue or day chapter, and the plan lives in Itinerary
+      html = '<div class="go2"><button type="button" class="all" data-go="Play">🎮 Games ›</button></div>';
     }
     var st = put(t, 'pp-story', 'div', html, null);
     st.onclick = function (e) { var b = e.target.closest('button'); if (b) nav(b.dataset.go || (I.phase === 'after' ? 'Diary' : 'Plan')); };
