@@ -4672,18 +4672,32 @@ function penpenProfiles() {
   const people = names.map(function (n) {
     const p = byName[n.toLowerCase()] || {name: n, role: '', job: '', avatar: null, flight: '', phone: '', saved: false};
     p.isMe = !!me && n.toLowerCase() === me.toLowerCase();
+    const cp = ctx.people.find(function (x) { return x.name.toLowerCase() === n.toLowerCase(); });
+    p.nicks = cp ? String(cp.nicks || '').trim() : '';   // what people call them (Trip Details' Nicknames column), shown in Travel buddies
     return p;
   });
   let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) {}
   return {me: me, tripType: PropertiesService.getScriptProperties().getProperty(ppK_('pp_trip_type')) || '', people: people, url: url, trip: ppTripCard_(ss), myNicks: ppMyNicks_(ctx.people)};
 }
 
-/** Saves the signed-in traveler's own profile only. p = {tripType, role, job, avatar, flight, phone} (any subset). */
+/** Saves the signed-in traveler's own profile only. p = {tripType, role, job, avatar, flight, phone, nicks} (any subset).
+ *  nicks = what people call you ("Babylove Brad, bradley"), saved to Trip Details' Nicknames column so penpen knows who a spoken expense is for. */
 function penpenSaveProfile(p) {
   const ss = ss_(), ctx = getCtx(ss), me = getSpeaker(ctx, ppEmail_());
   if (!me) throw new Error('I don\u2019t know who you are yet \u2014 add your Google email on Trip Details.');
   p = p || {};
   if (p.tripType) PropertiesService.getScriptProperties().setProperty(ppK_('pp_trip_type'), String(p.tripType).slice(0, 30));
+  if (p.nicks !== undefined && p.nicks !== null) {
+    const d = ss.getSheetByName(DET), rows = d.getRange(D_FIRST, 2, MAXP, 1).getValues();
+    const i = rows.findIndex(function (r) { return String(r[0]).trim().toLowerCase() === me.toLowerCase(); });
+    if (i >= 0) {
+      const others = ctx.names.filter(function (n) { return n.toLowerCase() !== me.toLowerCase(); }).map(function (n) { return n.toLowerCase(); });
+      const nk = String(p.nicks).replace(/[\r\n]+/g, ' ').split(/[,;\/]+/).map(function (x) { return x.trim(); })
+        .filter(function (x) { return x && others.indexOf(x.toLowerCase()) < 0 && !/^(i|me)$/i.test(x); }).join(', ').slice(0, 200);   // someone else's name can't be your nickname
+      d.getRange(D_FIRST + i, 4).setValue(ppCellText_(nk));
+    }
+    if (Object.keys(p).length === 1) return penpenProfiles();
+  }
   const sh = ppProfSheet_(ss), last = sh.getLastRow();
   const names = last > 1 ? sh.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return String(r[0] || '').trim().toLowerCase(); }) : [];
   let row = names.indexOf(me.toLowerCase()); row = row >= 0 ? row + 2 : last + 1;

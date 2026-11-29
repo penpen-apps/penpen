@@ -181,8 +181,9 @@ nav .pen{width:70px;height:70px;margin-top:-32px;border-radius:999px;background:
 .stop .m{font-size:13px;color:var(--muted)}
 .stop a{font-size:14px;font-weight:600;color:var(--accentText);min-height:32px;display:inline-flex;align-items:center}
 .tip{font-size:13px;color:var(--muted);line-height:1.45}
-/* the greeting banner is for Home (and penpen's chat) only; other pages start right at their own title */
+/* the greeting banner is for Home only; other pages start right at their own title */
 .hero.mini{display:none}
+.pp-drop{padding:2px 0 10px}.pp-drop>.card{margin:0;box-shadow:none;border:1.5px solid var(--line)}
 .hero.mini~main{padding-top:env(safe-area-inset-top)}
 /* safety */
 .sos{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border:none;border-radius:24px;background:#C62828;color:#fff;font-family:Fredoka,Nunito,sans-serif;font-size:26px;font-weight:500;margin-bottom:10px}
@@ -795,7 +796,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
   function go(id) {
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (x) { var on = x.getAttribute('data-p') === id; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.classList.toggle('on', p.id === id); });
-    document.querySelector('.hero').classList.toggle('mini', id !== 'p-today' && id !== 'p-chat');
+    document.querySelector('.hero').classList.toggle('mini', id !== 'p-today');   // the greeting is for Home only (Kate: not on Talk to penpen)
     if (id === 'p-add' || id === 'p-audit' || id === 'p-rcpt') Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (x) { x.classList.toggle('on', x.getAttribute('data-p') === 'p-money'); });
     if (id === 'p-money' && moneyStale) loadMoney();
     if (id === 'p-add' && !formReady) loadForm();
@@ -1601,8 +1602,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
   function renderCrew() {
     var box = $('crew'); if (!box || !PROFS) return;
     var ps = PROFS.people, h = '<div class="kick">YOUR TRAVEL BUDDIES</div>' + crewHuddle();
-    h += '<div class="card pp-list">' + ps.map(function (p, i) { return '<button type="button" class="pp-li" data-who="' + i + '" aria-expanded="' + (CREW_SEL === i) + '">' + avatar(p.avatar, 48, 'face') + '<span><b>' + esc(p.name) + (p.isMe ? ' \u00b7 you' : '') + '</b><small>' + esc(subLine(p.role, p.job) || (p.saved ? 'Traveler' : 'Hasn\u2019t made a penguin yet')) + '</small></span></button>'; }).join('') + '</div>';
-    if (CREW_SEL > -1 && ps[CREW_SEL]) h += profileCard(ps[CREW_SEL]);
+    h += '<div class="card pp-list">' + ps.map(function (p, i) { return '<button type="button" class="pp-li" data-who="' + i + '" aria-expanded="' + (CREW_SEL === i) + '">' + avatar(p.avatar, 48, 'face') + '<span><b>' + esc(p.name) + (p.isMe ? ' \u00b7 you' : '') + '</b><small>' + esc(subLine(p.role, p.job) || (p.saved ? 'Traveler' : 'Hasn\u2019t made a penguin yet')) + '</small></span></button>' + (CREW_SEL === i ? '<div class="pp-drop">' + profileCard(p) + '</div>' : ''); }).join('') + '</div>';   // details open right under the person (Kate, Nov 29)
     h += inviteCard() + addCard();
     var f0 = $('pp-add'), keep = f0 && f0.elements && f0.elements.email ? { name: f0.elements.name.value, email: f0.elements.email.value, role: f0.elements.role.value, busy: f0.querySelector('[type=submit]').disabled } : null;
     box.innerHTML = h;
@@ -1612,16 +1612,14 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
   }
   var CREW_RO = false;
   window.ppCrewStale = function () { crewStale = true; };   // My profile saved something the buddies page shows
-  function nickLine(p) {   // what YOU call this person (from My profile → What you call people)
-    var n = PROFS && PROFS.myNicks && PROFS.myNicks[p.name];
-    return n ? '<br><b>You call ' + (p.isMe ? 'yourself' : 'them') + ':</b> ' + esc(n) : '';
+  function nickLine(p) {   // what people call them (My profile → My nicknames), so everyone knows who "babe" is
+    return p.nicks ? '<br><b>Nicknames:</b> ' + esc(p.nicks) : '';
   }
   function profileCard(p) {
     var h = '<div class="card pp-prof' + (p.isMe ? (CREW_RO ? ' pp-mine-ro' : ' pp-mine') : '') + '"><div class="pp-ph">' + avatar(p.avatar, 84, 'full', true) + '<div><div class="kick">' + (p.isMe ? 'YOUR PROFILE \u00b7 WHAT EVERYONE SEES' : 'WHAT EVERYONE SEES') + '</div><div class="fred pp-h2">' + esc(p.name) + '</div><div class="pp-sub">' + esc(subLine(p.role, p.job)) + '</div></div></div>';
     if (p.isMe && CREW_RO) {
-      var mn = PROFS && PROFS.myNicks ? Object.keys(PROFS.myNicks).map(function (k) { return esc(k) + ': ' + esc(PROFS.myNicks[k]); }).join('<br>') : '';
       h += '<p class="pp-line"><b>Phone:</b> ' + (p.phone ? esc(p.phone) : 'not added yet') + '<br><b>Flight:</b> ' + (p.flight ? esc(p.flight) : 'not added yet') +
-        (mn ? '<br><b>What you call people:</b><br>' + mn : '') + '</p><p class="pp-note">To change these, go to More \u203a My profile.</p>';
+        '<br><b>Nicknames:</b> ' + (p.nicks ? esc(p.nicks) : 'none yet') + '</p><p class="pp-note">To change these, go to More \u203a My profile.</p>';
     } else if (p.isMe) {
       h += '<label class="f" for="pf-fl">MY FLIGHT</label><input class="in" id="pf-fl" value="' + esc(p.flight) + '" placeholder="e.g. PR 103 \u00b7 Dec 2 \u00b7 seat 62C">'
         + '<label class="f" for="pf-ph">MY PHONE</label><input class="in" id="pf-ph" inputmode="tel" value="' + esc(p.phone) + '" placeholder="e.g. 0917 123 4567">'
