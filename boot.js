@@ -8,9 +8,9 @@
   var CLIENT_ID = '349845707853-pj91mvme1mskhn9dbbgn9gitc6tn06dl.apps.googleusercontent.com';
   var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
   var READS = ['penpenToday', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos',
-    'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenPlan'];
+    'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenPlan', 'penpenExpenseList'];
 
-  var FAST = ['penpenToday', 'penpenMoneyCats', 'settleWeb', 'penpenProfiles', 'penpenSafety', 'penpenPlan', 'penpenDayExtras'];
+  var FAST = ['penpenToday', 'penpenMoneyCats', 'settleWeb', 'penpenExpenseList', 'penpenProfiles', 'penpenSafety', 'penpenPlan', 'penpenDayExtras'];
   function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   // remember which day each saved answer came from, so yesterday's "46 days to go" isn't shown as today's

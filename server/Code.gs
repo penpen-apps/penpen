@@ -14,9 +14,9 @@ var SRV_CAN = {
 // Functions the app may call, and what each needs. Anything not listed is refused.
 var SRV_FN = {
   read:  ['penpenToday', 'penpenVoice', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos',
-          'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenReceipt', 'penpenReceiptPdf', 'penpenPlan', 'penpenAudit'],
+          'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenReceipt', 'penpenReceiptPdf', 'penpenPlan', 'penpenAudit', 'penpenExpenseList'],
   write: ['penpenAsk', 'penpenReadBooking', 'penpenFindNumber', 'penpenChat', 'penpenLiveStart', 'penpenLiveAction', 'penpenConfirm', 'addExpenseForm', 'penpenDiaryAdd', 'penpenDiaryRemoveVideo', 'penpenSaveProfile',
-          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript'],
+          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript', 'penpenExpenseAsk'],
   admin: ['penpenLiveModels', 'penpenSetBudget', 'penpenQuickFix', 'penpenSetLiveLink']
 };
 var __PP_EMAIL = '';
@@ -4456,6 +4456,46 @@ function penpenTestDrive() {
 
 
 /** Money screen: group spending (shared + paid) per category and currency. The app converts to the trip currency with the live rate. */
+/* ---------- Expenses screen: the list of expenses, newest first, plus the small totals (Kate's Claude, Nov 29) ---------- */
+// Read-only. Totals come from the Dashboard, the same numbers the old Money page showed.
+function penpenExpenseList() {
+  const ss = ss_(), bk = ppBook_(ss), me = getSpeaker(bk.ctx, ppEmail_());
+  const sh = ss.getSheetByName(EXP), n = Math.max(nextRow(sh) - FR, 0);
+  const ex = n ? sh.getRange(FR, PX.notes, n, PX.at - PX.notes + 1).getValues() : [];   // Notes .. Added at
+  const items = bk.items.map(function (it) {
+    const e = ex[it.row - FR] || [], at = e[PX.at - PX.notes];
+    return {row: it.row, key: it.key, date: it.date, what: it.what, cat: it.cat, amt: it.amt, cur: it.cur,
+      local: isFinite(it.local) ? Math.round(it.local * 100) / 100 : null, by: it.by, forr: it.forr, paid: it.paid,
+      status: it.status, entry: it.entry, notes: String(e[0] || ''), addedBy: String(e[PX.addedBy - PX.notes] || ''),
+      at: at instanceof Date ? at.getTime() : 0};
+  });
+  // newest first: when it was logged, then its date, then its row
+  items.sort(function (a, b) { return (b.at - a.at) || String(b.key).localeCompare(String(a.key)) || (b.row - a.row); });
+  const db = sh_('Dashboard'), top = db.getRange('B5:I8').getDisplayValues(), pr = ss.getRangeByName('PocketLeft');
+  const cats = {};
+  bk.items.forEach(function (i) { if (i.spend && i.forr === 'Shared' && isFinite(i.local)) cats[i.cat || 'Shopping & Other'] = (cats[i.cat || 'Shopping & Other'] || 0) + i.local; });
+  return {sym: bk.sym, hsym: bk.hsym, local: bk.local, home: bk.home, me: me || '', people: bk.names,
+    total: top[1][0], totalSub: top[2][0], notYet: top[1][2], notYetSub: top[2][2],
+    pocket: pr ? pr.getDisplayValue() : '', hasPocket: bk.pocket.in > 0,
+    cats: Object.keys(cats).map(function (k) { return {name: k, amt: Math.round(cats[k])}; }).sort(function (a, b) { return b.amt - a.amt; }),
+    owe: ppSettlePlan_(bk.people).map(function (x) { return {from: x.from, to: x.to, amt: ppFmt_(bk.sym, x.amt)}; }),
+    needs: bk.items.filter(function (i) { return /^(⚠|⏳|🔁)/.test(i.status); }).length,
+    items: items.slice(0, 300)};
+}
+// Edit or delete one expense from the Expenses screen. Returns the same Yes/No card as the chat;
+// nothing changes until penpenConfirm(id, true), which logs it in the Change log and keeps an undo.
+function penpenExpenseAsk(kind, row, what, changes) {
+  const ss = ss_(), r = ppRowCheck_(ss, row);
+  if (String(r[1]) !== String(what)) throw new Error('That expense changed in the meantime. Pull down to refresh, then try again.');
+  if (kind === 'delete') return ppDeleteAsk_(ss, {row: row});
+  if (kind === 'edit') {
+    const ctx = getCtx(ss), me = getSpeaker(ctx, ppEmail_());
+    const res = ppEditAsk_(ss, ctx, me, {row: row, changes: changes || {}});
+    return res.confirm ? res : {replies: [res.text || 'Nothing to change.']};
+  }
+  throw new Error('I can only edit or delete an expense here.');
+}
+
 function penpenMoneyCats() {
   const out = {};
   (ppExpenseRows_(ss_()) || []).forEach(function (x) {
