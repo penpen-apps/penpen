@@ -16,6 +16,7 @@
 <script src="ui.js" defer></script>
 <script src="simple.js" defer></script>
 <script src="expenses.js" defer></script>
+<script src="pull.js" defer></script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -647,6 +648,13 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
   // something on the trip changed (typed chat, voice or a form): every screen reloads its numbers next time it opens
   function changed() { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh(); if ($('p-money').classList.contains('on')) loadMoney(); if ($('p-audit').classList.contains('on')) loadAudit(); }   // Money already open: show the new numbers now
   window.ppChanged = changed;
+  // pull down to refresh (pull.js): every screen is out of date, and the one you're on reloads from the server now
+  window.ppRefresh = function () {
+    moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh();
+    var cur = document.querySelector('.pane.on'); if (!cur) return false;
+    go(cur.id);
+    return /^p-(money|today|safety|diary|audit|rcpt|plan)$/.test(cur.id);
+  };
   function askCard(c) {
     pending = c.id;
     var box = document.createElement('div'); box.className = 'ask'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', c.kicker);
