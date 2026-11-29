@@ -19,6 +19,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
+- **Brad's Claude Code, claimed Nov 29:** Talking: make "Tap me to talk" clear and fun.
 - **Brad's Claude (thread), claimed Nov 29:** Itinerary: a Today view (keeps Directions, Ask penpen and Change this stop).
 - **Brad's Claude (thread), claimed Nov 29:** Travel buddies: tap one to see their details.
 - **Brad's Claude (thread), claimed Nov 29:** Settings: "Choose your guide" in a clear list (Help and support, Trips, Choose your guide).
@@ -27,7 +28,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 Add your name and move it to Claimed before you start.
 
-- Talking: make "Tap me to talk" clear and fun.
 - Home: no trip story days ahead (they repeat the Itinerary).
 - Itinerary: keep Directions, Ask penpen and Change this stop; changes update fast.
 - Profile: edit nicknames so penpen knows who a spoken expense is for.
