@@ -164,6 +164,12 @@
   // for Settings → Your guide (tiny chips): list, current, choose (+ hear a hello)
   window.ppGuides = VOICES.filter(function (v) { return v.id !== 'phone'; });
   window.ppGuideNow = function () { return pick || 'bubbly'; };
+  // Choose your guide: hear a guide before picking them (their recorded hello, or their live voice)
+  window.ppHearGuide = function (id) {
+    var my = ++sayId; stop(); try { SpeechSynthesis.prototype.cancel.call(window.speechSynthesis); } catch (x) {}
+    var line = LINES[id] || LINES.bubbly;
+    (SAMPLES[id] ? playSample(id, my) : Promise.reject()).catch(function () { if (my === sayId) sayLive(line, id, my); });
+  };
   window.ppGuideLine = function (id) { return LINES[id] || LINES.bubbly; };   // their hello, for the welcome pop-up
   window.ppPickGuide = function (id, done) {
     pick = id; set('pp_voice_pick', pick);

@@ -1778,10 +1778,17 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
       + '<button type="button" class="btn" data-tour="1" style="width:100%;margin-top:4px">Show the quick tour</button>';
   }
   function tourHtml() {
-    var rows = [['Home', 'Your day, your travel buddies, and what\u2019s happening right now.'], ['Itinerary', 'Every stop, your hotels, and drive times between them.'],
-      [guideMine() ? 'Your penguin (middle button)' : 'penpen (middle button)', 'Talk or type: add an expense, change the plan, ask anything.'],
-      ['Expenses', 'Who paid what, and what still needs paying.'], ['More \u2192 Travel buddies', 'Everyone\u2019s profiles and numbers. SOS is in More \u2192 Safety.'],
-      ['\uD83D\uDCD4 Diary (on Home)', 'Write about the day and add photos.'], ['\uD83D\uDD0A Spoken replies', 'Turn them on or off in My profile.']];
+    // Kate, Nov 30: show off everything penpen does, games, diary and guides included
+    var rows = [['\uD83C\uDFE0 Home', 'Your countdown, your travel buddies, what you\u2019ve spent, the diary and games.'],
+      ['\uD83D\uDDFA\uFE0F Itinerary', 'Every stop, your hotels and drive times. Hold a stop and drag it to change the order.'],
+      [guideMine() ? '\uD83D\uDC27 Your penguin (middle button)' : '\uD83D\uDC27 penpen (middle button)', 'Talk or type: add an expense, change the plan, ask anything. Tap \u201cTap me to talk\u201d for a real voice chat.'],
+      ['\uD83C\uDF10 Translate', 'On the penpen screen: tap Me or Them, speak, and penpen says it in the other language.'],
+      ['\uD83D\uDCB8 Expenses', 'Who paid what, and what still needs paying. \u21C4 picks which currency shows big.'],
+      ['\uD83D\uDCD4 Diary', 'A little book for the trip: write, add photos or a video, or just talk. Group or just you.'],
+      ['\uD83C\uDFAE Games', 'On Home: feed and play with penpen, take quizzes, earn coins and shop for outfits.'],
+      ['\uD83C\uDFA8 Choose your guide', 'Settings \u203A Choose your guide: tap one to hear them, then make them yours. Turn spoken replies on or off there too.'],
+      ['\uD83E\uDDD1\u200D\uD83E\uDD1D\u200D\uD83E\uDDD1 Travel buddies', 'In More: everyone\u2019s numbers, flights and nicknames. SOS is in More \u203A Safety.'],
+      ['\u2B07\uFE0F Pull to refresh', 'Pull down at the top of any page to get the newest numbers.']];
     return '<div class="fred pp-h1">Quick tour</div><div class="card pp-tour">' + rows.map(function (x) { return '<div class="pp-trow"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div><p class="pp-sub" style="margin-bottom:6px">Tip: tap your penguin on Home any time to change how you look. Scenes and dark mode are in More \u2192 Settings.</p>';
   }
   function sceneKind() { var s = PREFS.scene || 'auto'; if (s !== 'auto') return s; return CUR_MOOD === 'cold' ? 'mountain' : 'beach'; }

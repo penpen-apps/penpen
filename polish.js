@@ -190,8 +190,11 @@
   var TOUR = [
     ['Hi, I’m penpen! 🐧', 'Your travel buddy. Just tell me things and I’ll remember them, so your travel buddies don’t have to.'],
     ['Spent money? Just say it 💸', '“Lunch 450, I paid.” I write it down, split it and keep score. Ask me “Who owes who?” anytime.'],
-    ['Your trip, day by day 🗺️', 'Today shows what’s next. Itinerary has every stop, time and direction. Tell me to change things.'],
+    ['Your trip, day by day 🗺️', 'Itinerary has every stop, time and direction. Hold a stop to move it, or tell me to change things.'],
     ['Lost for words? 🌐', 'Tap Translate, tap your button and talk. I’ll say it in Bisaya, Tagalog and more.'],
+    ['Keep a diary 📔', 'Tap Diary on Home: write about the day, add photos or a video, or just talk. Share it with the group or keep it to yourself.'],
+    ['Play with me 🎮', 'Games is on Home: feed me, take a quiz, earn coins and shop for outfits.'],
+    ['Pick your guide 🐧', 'In Settings, Choose your guide: tap one to hear them, then make them yours.'],
     ['No signal? No problem 📴', 'Your plans and expenses stay on your phone, and you can play with me anytime in the Garden.'],
     ['That’s it! 🎉', 'Tap me in the middle whenever you need anything.']
   ];
