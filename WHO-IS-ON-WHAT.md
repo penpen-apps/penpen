@@ -15,7 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Server (Kate):** paste the #69 chat lag fix into the live Code.gs and redeploy (guide is in the shared doc).
+- **Kate's Claude (PR #64):** Expenses redesign, waiting for Kate or Brad to merge. Its server half is already live (server version 25).
 
 ## Claimed
 
@@ -54,6 +54,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- Server version 26 (Kate's Claude, Nov 29, 2:55 PM): the #69 chat lag fix is live, along with #64's two Expenses reads. The live server now matches main + #64, apart from the private Sheet IDs.
 - #69: typed money messages skip the chat AI call, so expenses wait on one AI call instead of two. Server only: live once Kate pastes it in.
 - #68: penpen opens instantly from the saved copy, and shows "New version ready. Tap to refresh." when there's an update. Note for #64: both change sw.js; #64 edits lines 2-3 only, #68 edits from line 6 down, so keep both.
 - #67: when penpen swims sideways, the water stays level.
