@@ -31,7 +31,7 @@
     '#pp-talk .bar button{width:68px;height:68px;border-radius:50%;border:0;display:grid;place-items:center;font-size:26px;box-shadow:0 4px 14px rgba(0,0,0,.12)}' +
     '#pp-talk .mute{background:#fff;color:#2B2A28}#pp-talk .mute.on{background:#2B2A28;color:#fff}' +
     '#pp-talk .end{background:#C8553D;color:#fff}' +
-    '#pp-talk .ptt{display:flex;gap:12px;width:100%;max-width:440px}#pp-talk .ptt button{flex:1;min-height:96px;border-radius:24px;border:0;font:800 17px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#13324A;box-shadow:0 4px 14px rgba(0,0,0,.1);touch-action:none;user-select:none;-webkit-user-select:none}' +
+    '#pp-talk .ptt{display:flex;gap:12px;width:100%;max-width:440px}#pp-talk .ptt button{flex:1;min-height:96px;border-radius:24px;border:0;font:800 17px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#13324A;box-shadow:0 4px 14px rgba(0,0,0,.1);touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
     '#pp-talk .st:empty{display:none}' +
     '#pp-talk .ask{width:100%;max-width:440px;background:#fff;color:#13324A;border-radius:20px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.12);margin-bottom:12px}#pp-talk .ask b{display:block;font-size:12px;letter-spacing:.06em;opacity:.75}#pp-talk .ask p{margin:4px 0 10px;font-size:17px;font-weight:700;white-space:pre-line}' +
     '#pp-talk .ask .r{display:flex;gap:10px}#pp-talk .ask button{flex:1;min-height:52px;border-radius:16px;border:1.5px solid #237566;background:#fff;color:#237566;font:800 16px -apple-system,BlinkMacSystemFont,sans-serif}#pp-talk .ask button.y{background:#237566;color:#fff}#pp-talk .ask button.y.d{background:#C8553D;border-color:#C8553D}' +
@@ -140,8 +140,8 @@
   }
 
 
-  /* ---------- hold-to-talk: press, speak, let go (Talk has one button, Translate has Me / Them) ---------- */
-  function idle() { return S && S.mode === 'translate' ? '' : '🎙️ Hold the button and talk'; }
+  /* ---------- tap to talk: tap once to start, tap again when done (Talk has one button, Translate has Me / Them) ---------- */
+  function idle() { return S && S.mode === 'translate' ? '' : '🎙️ Tap the button and talk'; }
   // change language without leaving: reconnect with the new language
   function switchLang(l, force) {
     if (!S || !l) return;
@@ -173,25 +173,34 @@
     if (S.mode === 'translate') {
       var them = S.lang.replace(/ \(.*\)/, '');
       bar.parentNode.insertBefore(langRow(), bar);
-      box.innerHTML = '<button type="button" data-who="me">🙋 Me<small>hold · ' + short(myLang()) + '</small></button><button type="button" data-who="them">🧑 Them<small>hold · ' + them + '</small></button>';
-    } else box.innerHTML = '<button type="button" class="solo" data-who="me">🎙️ Hold to talk<small>let go when you\'re done</small></button>';
+      box.innerHTML = '<button type="button" data-who="me">🙋 Me<small>tap · ' + short(myLang()) + '</small></button><button type="button" data-who="them">🧑 Them<small>tap · ' + them + '</small></button>';
+    } else box.innerHTML = '<button type="button" class="solo" data-who="me">🎙️ Tap to talk<small>tap again when you\'re done</small></button>';
     bar.parentNode.insertBefore(box, bar);
     box.querySelectorAll('button').forEach(function (b) {
       var label = b.innerHTML;
-      var down = function (e) {
-        e.preventDefault(); if (!S || !S.ready || S.ptt) return;
-        stopAudio(); S.ptt = b.dataset.who; b.classList.add('on'); S.el.classList.add('holding');
-        b.innerHTML = '🔴 Listening…<small>let go to send</small>';
-        status(S.mode === 'translate' ? (b.dataset.who === 'me' ? '🙋 Listening to you…' : '🧑 Listening to them…') : '🔴 Listening… let go when done');
+      b.setAttribute('aria-pressed', 'false');
+      var start = function () {
+        // a tap while penpen talks (the hello too) cuts it off and listens straight away
+        stopAudio(); S.el.classList.remove('speaking');
+        if (S.outT.trim()) S.turns.push({ who: 'pp', t: S.outT.trim() });
+        S.outT = '';
+        S.ptt = b.dataset.who; b.classList.add('on'); S.el.classList.add('holding'); b.setAttribute('aria-pressed', 'true');
+        b.innerHTML = '🔴 Listening…<small>tap when you\'re done</small>';
+        status(S.mode === 'translate' ? (b.dataset.who === 'me' ? '🙋 Listening to you…' : '🧑 Listening to them…') : '🔴 Listening… tap when done');
         try { S.ws.send(JSON.stringify({ realtimeInput: { activityStart: {} } })); } catch (x) {}
+        clearTimeout(S.cap); S.cap = setTimeout(function () { if (S && S.ptt === b.dataset.who) stop(); }, 90000);   // forgot to tap? don't keep the mic open
       };
-      var up = function (e) {
-        if (!S || S.ptt !== b.dataset.who) return; e.preventDefault();
-        S.ptt = null; S.turnWho = b.dataset.who; b.classList.remove('on'); S.el.classList.remove('holding'); b.innerHTML = label;
+      var stop = function () {
+        clearTimeout(S.cap);
+        S.ptt = null; S.turnWho = b.dataset.who; b.classList.remove('on'); S.el.classList.remove('holding'); b.setAttribute('aria-pressed', 'false'); b.innerHTML = label;
         status(S.mode === 'translate' ? '🌐 Translating…' : '💭 penpen is thinking…');
         try { S.ws.send(JSON.stringify({ realtimeInput: { activityEnd: {} } })); } catch (x) {}
       };
-      b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+      b.addEventListener('click', function (e) {
+        e.preventDefault(); if (!S || !S.ready) return;
+        if (S.ptt === b.dataset.who) stop();
+        else if (!S.ptt) start();   // the other side is still talking: their tap finishes it first
+      });
       b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     });
   }
@@ -244,6 +253,7 @@
     var sc = j.serverContent; if (!sc) return;
     if (sc.interrupted) { stopAudio(); S.el.classList.remove('speaking'); }
     if (sc.inputTranscription && sc.inputTranscription.text) { S.inT += sc.inputTranscription.text; caption(S.inT); }
+    if (S.ptt) return;   // listening: what's left of a reply that was cut off never plays
     if (sc.modelTurn) sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && p.inlineData.data) play(p.inlineData.data, p.inlineData.mimeType); });
     if (sc.outputTranscription && sc.outputTranscription.text) { S.outT += sc.outputTranscription.text; caption(S.outT); }
     if (sc.turnComplete) {
@@ -251,9 +261,9 @@
       if (S.inT.trim() && S.inT.indexOf('(The user just opened') < 0) S.turns.push(tIn = { who: 'me', t: S.inT.trim() });
       if (S.outT.trim()) S.turns.push(tOut = { who: 'pp', t: S.outT.trim() });
       // Translate: the local-language half also gets its script / English-letters twin (ありがとう + arigatou)
-      if (S.mode === 'translate' && NON_LATIN.test(S.lang)) twin(S.turnWho === 'them' ? tIn : tOut, S.lang);   // who spoke this turn (set when they let go)
+      if (S.mode === 'translate' && NON_LATIN.test(S.lang)) twin(S.turnWho === 'them' ? tIn : tOut, S.lang);   // who spoke this turn (set when they tap to finish)
       S.inT = ''; S.outT = '';
-      setTimeout(function () { if (S && !S.sources.length) { S.el.classList.remove('speaking'); status(idle()); } }, 300);
+      setTimeout(function () { if (S && !S.sources.length && !S.ptt) { S.el.classList.remove('speaking'); status(idle()); } }, 300);
     }
   }
 
@@ -321,7 +331,7 @@
         var lvl = Math.sqrt(sum / n);
         if (ring && !S.el.classList.contains('speaking')) ring.style.setProperty('--lvl', String(1 + Math.min(lvl * 6, 0.35)));
         if (!S.ready || !S.ws || S.ws.readyState !== 1) return;
-        if (!S.ptt) return;   // hold-to-talk: only listen while the button is held
+        if (!S.ptt) return;   // tap to talk: only listen between the two taps
         var bytes = new Uint8Array(out.buffer), bin = '';
         for (var k = 0; k < bytes.length; k += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 0x8000));
         S.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(bin), mimeType: 'audio/pcm;rate=16000' } } }));
@@ -340,11 +350,11 @@
     for (var i = 0; i < n; i++) { var v = (bin.charCodeAt(2 * i + 1) << 8) | bin.charCodeAt(2 * i); if (v & 0x8000) v -= 0x10000; ch[i] = v / 32768; }
     var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
     var at = Math.max(ctx.currentTime + 0.02, S.nextAt); src.start(at); S.nextAt = at + buf.duration;
-    S.sources.push(src); S.el.classList.add('speaking'); status(S.mode === 'translate' ? '🔊 Translation' : '🔊 penpen is talking…');
+    S.sources.push(src); S.el.classList.add('speaking'); status(S.mode === 'translate' ? '🔊 Translation' : '🔊 penpen is talking… tap to cut in');
     src.onended = function () {
       if (!S) return;
       S.sources = S.sources.filter(function (x) { return x !== src; });
-      if (!S.sources.length) { S.el.classList.remove('speaking'); status(idle()); }
+      if (!S.sources.length && !S.ptt) { S.el.classList.remove('speaking'); status(idle()); }   // a cut-off reply ending doesn't hide "Listening"
     };
   }
   function stopAudio() {
