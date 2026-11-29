@@ -164,6 +164,7 @@
   // for Settings → Your guide (tiny chips): list, current, choose (+ hear a hello)
   window.ppGuides = VOICES.filter(function (v) { return v.id !== 'phone'; });
   window.ppGuideNow = function () { return pick || 'bubbly'; };
+  window.ppGuideLine = function (id) { return LINES[id] || LINES.bubbly; };   // their hello, for the welcome pop-up
   window.ppPickGuide = function (id, done) {
     pick = id; set('pp_voice_pick', pick);
     stop(); try { SpeechSynthesis.prototype.cancel.call(window.speechSynthesis); } catch (x) {}
