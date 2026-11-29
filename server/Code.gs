@@ -4127,7 +4127,7 @@ function penpenDiaryBook(kind, page) {
   const pg = days.length ? Math.max(0, Math.min(days.length - 1, page == null || page < 0 ? days.length - 1 : Number(page))) : -1;
   const d = pg >= 0 ? days[pg] : null;
   return {kind: kind, me: me, page: pg, url: 'https://docs.google.com/document/d/' + id + '/edit',
-    days: days.map(x => ({title: x.title, n: x.entries.length})),
+    days: days.map(x => ({title: x.title, n: x.entries.length, who: x.entries.map(e => e.who).filter((w, i, a) => w && a.indexOf(w) === i), photos: x.entries.reduce((n, e) => n + e.photos.length, 0)})),   // for the contents page
     day: d && {title: d.title, entries: d.entries.map(e => ({who: e.who, time: e.time, stamp: e.stamp, text: e.text.join('\n'), caption: e.captions.join(' '),
       mine: !!(e.who && me && e.who.toLowerCase() === me.toLowerCase()),
       photos: e.photos.slice(0, 6).map(ppDiaryImg_).filter(Boolean),

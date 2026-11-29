@@ -96,8 +96,14 @@ function makeTrip(now = new Date()) {
     penpenDiaryBook: (kind, page) => {
       const days = diaryDays[kind === 'me' ? 'me' : 'group'];
       const pg = days.length ? Math.max(0, Math.min(days.length - 1, page == null || page < 0 ? days.length - 1 : page)) : -1;
-      return { kind, me, page: pg, url: 'https://docs.google.com/document/d/fake/edit', days: days.map(d => ({ title: d.title, n: d.entries.length })),
+      return { kind, me, page: pg, url: 'https://docs.google.com/document/d/fake/edit', days: days.map(d => ({ title: d.title, n: d.entries.length, who: [...new Set(d.entries.map(e => e.who))], photos: d.entries.reduce((n, e) => n + e.photos.length, 0) })),
         day: pg < 0 ? null : JSON.parse(JSON.stringify(days[pg])) };
+    },
+    penpenDiaryAdd: (e) => {
+      e = e || {}; const days = diaryDays[e.kind === 'me' ? 'me' : 'group'], title = 'Mon, Nov 30 · Dipolog';
+      let d = days.find(x => x.title === title); if (!d) { d = { title, entries: [] }; days.push(d); }
+      d.entries.push({ who: me, time: '9:15 PM', stamp: me + ' · 9:15 PM', text: String(e.text || ''), caption: String(e.caption || ''), mine: true, photos: e.photo && e.photo.data ? [e.photo.data] : [], videos: [] });
+      return { ok: true, kind: e.kind, url: 'https://docs.google.com/document/d/fake/edit', msg: '📔 Saved to ' + (e.kind === 'me' ? 'your private diary' : 'the group diary') };
     },
     penpenDiaryEdit: (kind, title, stamp, text) => {
       const days = diaryDays[kind === 'me' ? 'me' : 'group'], d = days.find(x => x.title === title), e = d && d.entries.find(x => x.stamp === stamp);
