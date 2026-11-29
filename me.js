@@ -300,6 +300,7 @@
         var nm = w.querySelector('.nk .msg'); if (nm) nm.textContent = '';
         window.ppCall('penpenSaveNicknames', [map]).then(function (r) {
           try { if (r && r.people) localStorage.setItem('pp_c_penpenProfiles:[]', JSON.stringify(r)); } catch (e) {}
+          if (window.ppCrewStale) window.ppCrewStale();
           nickMsg = 'Saved ✓ penpen will use these when you talk.'; paint(false); nickMsg = '';
         }, function (er) {
           b.disabled = false; b.textContent = 'Save';

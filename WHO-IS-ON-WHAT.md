@@ -15,6 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
+- **Kate's Claude (claimed Nov 29, 7:10 PM):** More: My profile on top, Start a new trip at the end. Travel buddies: tapping your own name shows your details (phone, flight, nicknames), not My profile.
 - **Brad's Claude (thread):** v1-before-philippines save point. GitHub won't let Claude push the tag, so Brad makes it in the browser. Until then, main is the rollback point.
 
 ## Claimed
