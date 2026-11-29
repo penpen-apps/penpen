@@ -101,6 +101,16 @@ function makeTrip(now = new Date()) {
         cats: [{ name: 'Accommodation', amt: 9000 }, { name: 'Food & Drinks', amt: 4200 }, { name: 'Transportation', amt: 3100 }, { name: 'Activities & Tours', amt: 2100 }],
         owe: [{ from: 'Sam', to: 'Alex', amt: '₱1,200.00' }, { from: 'Jo', to: 'Alex', amt: '₱800.00' }], needs: 1, items };
     },
+    penpenAudit: () => ({ ok: true, stamp: label(today, { month: 'short', day: 'numeric', year: 'numeric' }) + ' 11:22 AM',
+      checks: [{ ok: true, name: 'Every cost is split exactly', detail: '4 entries, each split to the centavo' }, { ok: true, name: 'Who-owes-who adds up to zero', detail: 'What some get back equals what others owe (difference ₱0.00)' },
+        { ok: true, name: 'Dashboard matches penpen’s own recount', detail: 'Recounted every balance from scratch: same numbers' }, { ok: true, name: 'Pocket money adds up', detail: 'Put in ₱0.00 − spent ₱0.00 = ₱0.00 left' },
+        { ok: true, name: 'Currencies converted', detail: '1 USD entry converted' }],
+      issues: [{ kind: 'dup', row: 5, what: 'Rebooking fee', date: label(at(-2), { weekday: 'short', month: 'short', day: 'numeric' }), detail: 'Same day and amount as “Rebooking fee” — a double entry?' },
+        { kind: 'notyet', row: 5, what: 'Rebooking fee', date: label(at(-2), { weekday: 'short', month: 'short', day: 'numeric' }), detail: 'Not paid yet · ₱427.00 · Sam will pay' }],
+      settle: [{ from: 'Sam', to: 'Alex', amt: '₱1,200.00' }, { from: 'Jo', to: 'Alex', amt: '₱800.00' }],
+      people: [{ name: 'Alex', paid: '₱10,950.00', share: '₱8,950.00', balance: '₱2,000.00', bal: 2000 }, { name: 'Sam', paid: '₱1,200.00', share: '₱2,400.00', balance: '-₱1,200.00', bal: -1200 }, { name: 'Jo', paid: '₱2,100.00', share: '₱2,900.00', balance: '-₱800.00', bal: -800 }],
+      total: '₱18,400.00', log: [{ when: '11/29/2026', who: 'Kate', action: 'Deleted', entry: 'Rebooking fee', details: '427 PHP · Kate paid' }, { when: '11/27/2026', who: 'Sam', action: 'Added', entry: 'Rebooking fee', details: '₱427.00 · Sam will pay' }],
+      summary: 'All 5 checks passed — the math is right.' }),
     penpenExpenseAsk: (kind, row, what, changes) => kind === 'delete'
       ? { confirm: { id: 'fake-del', kicker: 'DELETE THIS?', title: what, lines: [{ label: '', from: '', to: '427.00 PHP · Sam paid' }], yes: 'Yes, delete it', no: 'No, keep it', danger: true } }
       : { confirm: { id: 'fake-edit', kicker: 'CHANGE THIS?', title: what, lines: Object.keys(changes || {}).map((k) => ({ label: k, from: '(before)', to: String(changes[k]) })), yes: 'Yes, change it', no: 'No' } },
