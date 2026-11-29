@@ -15,7 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Brad's Claude:** the back button on Check the numbers is out of line (PR open, waiting on Brad's yes).
+- **Brad's Claude:** the back button on Check the numbers is out of line (PR #66, waiting on Brad's yes).
 - **Brad's Claude:** speed, the rest of it: pages are slow to load, and typed chat replies lag. (Talk connecting faster is done, see #61.)
 
 ## Claimed
