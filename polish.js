@@ -492,13 +492,13 @@
       var n = $('.n', r), t = ((n && n.textContent) || '') + ' ' + (($('.d', r) || {}).textContent || '');
       var ic = /air|flight|plane/i.test(t) ? '✈️' : /ferry|boat|ship|port\b/i.test(t) ? '⛴️' : /hotel|\binn\b|suite|pension|resort|hostel|lodge|room/i.test(t) ? '🏨' : /\btours?\b|wander|island|hopping/i.test(t) ? '🗺️' : /\bvan\b|\bbus\b|\bcar\b|grab|taxi|transfer/i.test(t) ? '🚐' : '📌';
       var i = document.createElement('span'); i.className = 'bki'; i.textContent = ic; r.insertBefore(i, r.firstChild);
-      $$('a', r).forEach(function (a) { if (/^Directions$/.test(a.textContent.trim())) a.textContent = '📍 Map'; if (/Find number/.test(a.textContent)) a.textContent = '🔎 Number'; });
+      $$('a', r).forEach(function (a) { if (/^Directions$/.test(a.textContent.trim())) a.textContent = '📍 Directions'; });
       $$('button.add', r).forEach(function (b) { b.textContent = '＋'; b.title = 'Add a number'; });
       var due = $('.d', r); if (due && /balance|to pay|unpaid/i.test(due.textContent)) r.classList.add('bk-due');
     });
     rows.forEach(function (r) {
       var cb = $('.ctb', r), nb = $('.pp-num', r), ms = $('.missing', r); if (!cb) return;
-      if (nb && nb.parentNode !== cb) { $$('a', nb).forEach(function (x) { if (/Find number/.test(x.textContent)) x.textContent = '🔎 Number'; }); var ad = $('button.add', nb); if (ad) { ad.textContent = '＋'; ad.title = 'Add a number'; } cb.appendChild(nb); }
+      if (nb && nb.parentNode !== cb) { var ad = $('button.add', nb); if (ad) { ad.textContent = '＋'; ad.title = 'Add a number'; } cb.appendChild(nb); }
       if (ms && ms.dataset.pp && /^No number yet$/.test(ms.textContent.trim())) ms.style.display = 'none';
     });
     var empty = $('#pp-bk-empty'), tip = $('#pp-bk-tip');
