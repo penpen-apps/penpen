@@ -15,14 +15,11 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Brad's Claude (thread):** Talking: tap once to start and again to stop (Talk and Translate); a tap stops penpen's hello so you can talk straight away. PR open, waits on Brad's yes. Touches talk.js, plus the Translate wording in more.js (lines 77 and 124) and polish.js (line 192).
 - **Brad's Claude (thread):** v1-before-philippines save point. GitHub won't let Claude push the tag, so Brad makes it in the browser. Until then, main is the rollback point.
 
 ## Claimed
 
-- **Brad's Claude Code:** rename Today to Home.
-- **Brad's Claude Code:** "Good morning" header only on Home.
-- **Brad's Claude Code:** Bookings: rename Map to Directions, and Number to Contact info.
+- **Brad's Claude Code:** Bookings: the wrong icon on some bookings (a driver whose notes say "Airport pickups" gets a ✈️ plane).
 - **Brad's Claude (thread), claimed Nov 29:** Itinerary: a Today view (keeps Directions, Ask penpen and Change this stop).
 - **Brad's Claude (thread), claimed Nov 29:** Travel buddies: tap one to see their details.
 - **Brad's Claude (thread), claimed Nov 29:** Settings: "Choose your guide" in a clear list (Help and support, Trips, Choose your guide).
@@ -44,6 +41,10 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #81 (Brad's Claude, Nov 29, on Brad's "Talk2 A"): Talk is tap once to start, tap again to stop, for Talk and Translate's Me / Them. A tap while penpen talks (the hello too) stops it and listens straight away. The mic stops by itself after 90 seconds if nobody taps. App only (talk.js, plus Translate wording in more.js and polish.js).
+- #58 (Brad's Claude Code, Nov 29): Bookings: "📍 Map" is now "📍 Directions", and "🔎 Number" is now "🔎 Contact info" (its Google search looks for the phone and website). App only.
+- #57 (Brad's Claude Code, Nov 29): the "Good morning" banner shows only on Home (and on Talk, which keeps it). Other pages start at their own title. App only.
+- #55 (Brad's Claude Code, Nov 29): the bottom tab "Today" is now "Home", plus the back button and the Quick tour (which also now says Itinerary and Expenses). penpen's chat can still say "Today". App only.
 - #76 (Kate's Claude, Nov 29, 3:25 PM): no boxes running into each other. On iPhone, date boxes fill exactly their space (the Date box no longer spills into Paid? on Edit expense; same for Add a stop and New trip); on small phones Group receipt isn't cut off and New trip's To date stays on the card. Checked every page and form with an overlap scanner. App only.
 - #75: this file: #73 done, overlap fix claimed.
 - #73 (Kate's Claude, Nov 29, 3:16 PM): Pull down to refresh, on every page. At the top of a page, pull down until it says "Let go to refresh"; the page reloads from the server, and the other pages reload next time you open them. Not on Talk, the map, games or pop-ups.
