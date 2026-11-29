@@ -15,6 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
+- **Kate's Claude (claimed Nov 29, 3:35 PM):** Finish the guide voices: record each guide's hello as a sound file in the app, so choosing a guide plays instantly and offline.
 - **Brad's Claude (thread):** v1-before-philippines save point. GitHub won't let Claude push the tag, so Brad makes it in the browser. Until then, main is the rollback point.
 
 ## Claimed
@@ -41,7 +42,6 @@ Add your name and move it to Claimed before you start.
 - Diary: +, flip back and edit, add photo or video, talk to add.
 - Translate: learn from Google Translate and Gemini.
 - Settings: "Choose your guide" in a clear list.
-- Finish the guide voices.
 
 ## Done
 
