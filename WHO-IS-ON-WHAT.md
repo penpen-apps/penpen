@@ -19,9 +19,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
-- **Brad's Claude Code:** rename Today to Home.
-- **Brad's Claude Code:** "Good morning" header only on Home.
-- **Brad's Claude Code:** Bookings: rename Map to Directions, and Number to Contact info.
+- **Brad's Claude Code:** Bookings: the wrong icon on some bookings (a driver whose notes say "Airport pickups" gets a ✈️ plane).
 
 ## Free to pick
 
@@ -45,6 +43,9 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #58 (Brad's Claude Code, Nov 29): Bookings: "📍 Map" is now "📍 Directions", and "🔎 Number" is now "🔎 Contact info" (its Google search looks for the phone and website). App only.
+- #57 (Brad's Claude Code, Nov 29): the "Good morning" banner shows only on Home (and on Talk, which keeps it). Other pages start at their own title. App only.
+- #55 (Brad's Claude Code, Nov 29): the bottom tab "Today" is now "Home", plus the back button and the Quick tour (which also now says Itinerary and Expenses). penpen's chat can still say "Today". App only.
 - #76 (Kate's Claude, Nov 29, 3:25 PM): no boxes running into each other. On iPhone, date boxes fill exactly their space (the Date box no longer spills into Paid? on Edit expense; same for Add a stop and New trip); on small phones Group receipt isn't cut off and New trip's To date stays on the card. Checked every page and form with an overlap scanner. App only.
 - #75: this file: #73 done, overlap fix claimed.
 - #73 (Kate's Claude, Nov 29, 3:16 PM): Pull down to refresh, on every page. At the top of a page, pull down until it says "Let go to refresh"; the page reloads from the server, and the other pages reload next time you open them. Not on Talk, the map, games or pop-ups.
