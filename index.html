@@ -1551,16 +1551,14 @@ body.pp-viewer #crew .pp-prof:not(.pp-mine) .row2,body.pp-viewer #crew .pp-prof:
   }
   var CREW_RO = false;
   window.ppCrewStale = function () { crewStale = true; };   // My profile saved something the buddies page shows
-  function nickLine(p) {   // what YOU call this person (from My profile → What you call people)
-    var n = PROFS && PROFS.myNicks && PROFS.myNicks[p.name];
-    return n ? '<br><b>You call ' + (p.isMe ? 'yourself' : 'them') + ':</b> ' + esc(n) : '';
+  function nickLine(p) {   // what people call them (My profile → My nicknames), so everyone knows who "babe" is
+    return p.nicks ? '<br><b>Nicknames:</b> ' + esc(p.nicks) : '';
   }
   function profileCard(p) {
     var h = '<div class="card pp-prof' + (p.isMe ? (CREW_RO ? ' pp-mine-ro' : ' pp-mine') : '') + '"><div class="pp-ph">' + avatar(p.avatar, 84, 'full', true) + '<div><div class="kick">' + (p.isMe ? 'YOUR PROFILE \u00b7 WHAT EVERYONE SEES' : 'WHAT EVERYONE SEES') + '</div><div class="fred pp-h2">' + esc(p.name) + '</div><div class="pp-sub">' + esc(subLine(p.role, p.job)) + '</div></div></div>';
     if (p.isMe && CREW_RO) {
-      var mn = PROFS && PROFS.myNicks ? Object.keys(PROFS.myNicks).map(function (k) { return esc(k) + ': ' + esc(PROFS.myNicks[k]); }).join('<br>') : '';
       h += '<p class="pp-line"><b>Phone:</b> ' + (p.phone ? esc(p.phone) : 'not added yet') + '<br><b>Flight:</b> ' + (p.flight ? esc(p.flight) : 'not added yet') +
-        (mn ? '<br><b>What you call people:</b><br>' + mn : '') + '</p><p class="pp-note">To change these, go to More \u203a My profile.</p>';
+        '<br><b>Nicknames:</b> ' + (p.nicks ? esc(p.nicks) : 'none yet') + '</p><p class="pp-note">To change these, go to More \u203a My profile.</p>';
     } else if (p.isMe) {
       h += '<label class="f" for="pf-fl">MY FLIGHT</label><input class="in" id="pf-fl" value="' + esc(p.flight) + '" placeholder="e.g. PR 103 \u00b7 Dec 2 \u00b7 seat 62C">'
         + '<label class="f" for="pf-ph">MY PHONE</label><input class="in" id="pf-ph" inputmode="tel" value="' + esc(p.phone) + '" placeholder="e.g. 0917 123 4567">'
