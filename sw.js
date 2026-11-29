@@ -3,20 +3,39 @@ const V = 'penpen-v42';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'place.js', 'boot.js', 'voice.js', 'talk.js', 'ui.js', 'simple.js', 'story.js', 'me.js', 'guides.js', 'more.js', 'polish.js', 'games.js', 'play.js', 'icon.svg', 'icon-192.png',
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+// Open instantly from the saved copy, then check GitHub for a newer one in the background.
+// If anything changed, the open page shows "New version ready" (boot.js) so one tap loads it.
+let checking = 0, changed = false, tell = null;
+const same = (a, b) => {
+  const ea = a.headers.get('etag'), eb = b.headers.get('etag');
+  if (ea && eb) return Promise.resolve(ea === eb);
+  return Promise.all([a.clone().text(), b.clone().text()]).then(([x, y]) => x === y);
+};
+const settle = () => {
+  if (--checking > 0 || !changed) return;
+  clearTimeout(tell);   // wait a moment so one note covers every file that changed
+  tell = setTimeout(() => { changed = false; self.clients.matchAll({ type: 'window' }).then(cs => cs.forEach(c => c.postMessage({ type: 'pp-update' }))); }, 1500);
+};
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.hostname.endsWith('google.com') || u.hostname.endsWith('googleusercontent.com')) return;
-  // network first for the page (fresh updates), cache fallback offline
-  // same-site files: always ask GitHub if there's a newer copy (cheap check), so updates show right away
-  const req = u.origin !== location.origin ? e.request
-    : e.request.mode === 'navigate' ? new Request(u.href, { cache: 'no-cache', credentials: 'same-origin' })
-    : new Request(e.request, { cache: 'no-cache' });
-  const saved = () => caches.match(e.request).then(m => m || caches.match('index.html'));
-  const net = fetch(req).then(r => { const copy = r.clone(); caches.open(V).then(c => c.put(e.request, copy)); return r; });
-  // weak signal: if the network hasn't answered in 5 seconds, open from the saved copy instead of a blank screen
-  // (the network answer still updates the saved copy for next time)
-  const slow = new Promise(res => setTimeout(res, 5000)).then(() => caches.match(e.request)).then(m => m || net);
-  e.respondWith(Promise.race([net, slow]).catch(saved));
-  e.waitUntil(net.catch(() => {}));   // let a late answer finish updating the saved copy
+  const mine = u.origin === location.origin, page = e.request.mode === 'navigate';
+  // one saved copy of the page, whatever is after the ? (so join links still open offline)
+  const key = page ? new Request(u.origin + u.pathname) : e.request;
+  // same-site files: always ask GitHub if there's a newer copy (cheap check)
+  const req = !mine ? e.request : page ? new Request(u.href, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(e.request, { cache: 'no-cache' });
+  const work = caches.match(key).then(old => {
+    checking++;
+    const net = fetch(req);
+    const save = net.then(r => {
+      if (!(r.ok || r.type === 'opaque')) return;   // never save an error page over a good copy
+      const copy = r.clone();
+      return (old && mine ? same(old, copy) : Promise.resolve(true))
+        .then(s => { if (!s) changed = true; return caches.open(V); }).then(c => c.put(key, copy));
+    }).catch(() => {}).then(settle);
+    return { old, net, save };
+  });
+  // saved copy right away; only wait on the network when there's no saved copy yet
+  e.respondWith(work.then(w => w.old || w.net.catch(() => caches.match(page ? 'index.html' : key).then(m => m || Response.error()))));
+  e.waitUntil(work.then(w => w.save));
 });

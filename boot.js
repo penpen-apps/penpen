@@ -333,4 +333,14 @@
     alert(/iphone|ipad/i.test(navigator.userAgent) ? 'In Safari: tap Share, then "Add to Home Screen".' : 'Open your browser menu and choose "Install app" or "Add to Home screen".');
   };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // the app opens from the saved copy; when a newer version has downloaded in the background, offer one tap to load it
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+    if (!e.data || e.data.type !== 'pp-update' || document.querySelector('.pp-update')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'pp-ptoast pp-update';
+    b.style.border = '0'; b.style.cursor = 'pointer';
+    b.textContent = 'New version ready. Tap to refresh.';
+    b.onclick = function () { location.reload(); };
+    document.body.appendChild(b);
+    setTimeout(function () { b.remove(); }, 15000);   // ignored is fine: the next open already uses the new version
+  });
 })();
