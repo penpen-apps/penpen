@@ -395,11 +395,12 @@
       return;
     }
     if (k === 'swim') {
-      // the water rises and penpen paddles about
-      var NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g');
+      // the water rises and penpen paddles about. The water is its own layer over penpen, so it stays level while penpen tilts
+      var NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'svg');
+      g.setAttribute('class', 'pp-water'); g.setAttribute('viewBox', svg.getAttribute('viewBox') || '0 0 120 120'); g.setAttribute('aria-hidden', 'true');
       g.innerHTML = '<path d="M-20 82 Q0 74 20 82 T60 82 T100 82 T140 82 L140 140 L-20 140 Z" fill="#7CC7DB" opacity=".9"><animate attributeName="d" dur="1.2s" repeatCount="indefinite" values="M-20 82 Q0 74 20 82 T60 82 T100 82 T140 82 L140 140 L-20 140 Z;M-20 82 Q0 90 20 82 T60 82 T100 82 T140 82 L140 140 L-20 140 Z;M-20 82 Q0 74 20 82 T60 82 T100 82 T140 82 L140 140 L-20 140 Z"/></path><circle cx="20" cy="70" r="3" fill="#fff" opacity=".8"/><circle cx="98" cy="66" r="2.5" fill="#fff" opacity=".8"/>';
       var f0 = svg.innerHTML; if (window.ppLook && window.ppLook.side) { var sd = window.ppLook.side(window.ppGuideNow ? window.ppGuideNow() : 'bubbly', ''); if (sd) svg.innerHTML = sd; }
-      svg.appendChild(g);
+      svg.parentNode.appendChild(g);
       if (talk) pop(pick(['Splash! 💦', 'Swimming to Bohol 🏊', 'Water’s nice! 🌊']));
       anim(svg, [{ transform: 'translate(-30%,14%) rotate(80deg)' }, { transform: 'translate(-8%,16%) rotate(74deg)' }, { transform: 'translate(10%,12%) rotate(86deg)' }, { transform: 'translate(30%,16%) rotate(78deg)' }, { transform: 'translate(0,10%) rotate(0)' }], 2800, function () { g.remove(); svg.innerHTML = f0; next(); });
       return;
@@ -451,7 +452,7 @@
     '#pp-dash .t{font-style:normal;font-size:11px;font-weight:800;background:var(--accentSoft);color:var(--accentText);border-radius:99px;padding:1px 7px;margin-left:4px}#pp-dash .t.later{background:var(--warnSoft);color:var(--warn)}' +
     '#pp-rolechips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}#pp-rolechips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 13px;font:800 14px ' + F + ';cursor:pointer}' +
     '#pp-rolechips button.on{background:var(--accent);border-color:var(--accent);color:#fff}' +
-    '#navpen{overflow:hidden!important;border-radius:50%}' +
+    '#navpen{position:relative;overflow:hidden!important;border-radius:50%}#navpen .pp-water{position:absolute;inset:0;pointer-events:none}' +
     'body[data-ppv=crew] #p-safety .scroll > :not(.fred):not(#crew){display:none!important}' +
     'body[data-ppv=safety] #p-safety #crew,body[data-ppv=safety] #p-safety #trip-ct{display:none!important}' +
     'body[data-ppv=book] #p-safety .scroll > :not(.fred):not(#trip-ct){display:none!important}' +

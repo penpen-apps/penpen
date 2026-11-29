@@ -15,7 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Brad's Claude:** the back button on Check the numbers is out of line (PR #66, waiting on Brad's yes).
+- **Brad's Claude:** when penpen swims sideways, the water tilts too. Keep the water level (PR #67, waiting on Brad's yes).
 - **Brad's Claude:** speed, the rest of it: pages are slow to load, and typed chat replies lag. (Talk connecting faster is done, see #61.)
 
 ## Claimed
@@ -25,7 +25,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 - **Kate's Claude (PR #64):** Expenses: take Who paid what and Who owes who off the main page (what you owe goes on your Profile, the full breakdown in the Group receipt).
 - **Kate's Claude (PR #64):** Expenses: tap an expense for details; swipe for Edit and Delete.
 - **Kate's Claude (PR #64):** Expenses: make Check the numbers and Group receipt easy to find.
-- **Brad's Claude:** when penpen swims sideways, the water tilts too. Keep the water level.
 - **Brad's Claude Code:** v1-before-philippines tag.
 - **Brad's Claude Code:** rename Today to Home.
 - **Brad's Claude Code:** "Good morning" header only on Home.
@@ -56,6 +55,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #66: the round back button on Check the numbers and Group receipt fits its circle again, in line with the title.
 - #65: photo upload: a photo can't leave "Reading your screenshot…" stuck any more, and every failure says why in plain words.
 - #63: penpen's speech bubbles never cover the chat box or buttons, and stay quiet while chatting.
 - #62: this file.
