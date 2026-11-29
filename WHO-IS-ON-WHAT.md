@@ -19,14 +19,14 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
+- **Kate's Claude (claimed Nov 29, 5:52 PM):** Home: no trip story days ahead (they repeat the Itinerary).
+- **Kate's Claude (claimed Nov 29, 5:52 PM):** Profile: edit nicknames so penpen knows who a spoken expense is for.
 
 ## Free to pick
 
 Add your name and move it to Claimed before you start.
 
-- Home: no trip story days ahead (they repeat the Itinerary).
 - Itinerary: keep Directions, Ask penpen and Change this stop; changes update fast.
-- Profile: edit nicknames so penpen knows who a spoken expense is for.
 - Calendar: show each person's own country's holidays.
 - Viewers see the diary and itinerary, not expenses. Test with a real viewer.
 - Diary: looks like a book or scrapbook.
