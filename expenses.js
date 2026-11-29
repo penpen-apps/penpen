@@ -9,7 +9,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var D = null, F = null, SHOW = 30, busy = false, tried = 0;
+  var D = null, F = null, SHOW = 30, busy = false, tried = 0, waiting = null;
   var ICON = { 'Accommodation': '🏨', 'Food & Drinks': '🍜', 'Transportation': '🚌', 'Activities & Tours': '🎟️', 'Shopping & Other': '🛍️' };
   var COL = { 'Accommodation': '#237566', 'Activities & Tours': '#F4A62A', 'Transportation': '#2E6F84', 'Food & Drinks': '#E46F5A', 'Shopping & Other': '#8A79C2' };
   var PAID = ['Paid', 'Not yet', 'Paid back'];
@@ -162,6 +162,7 @@
       busy = false;
       if (!d || !Array.isArray(d.items)) return;   // an older server: keep the old Money page
       D = d; draw();
+      if (waiting) { var w = waiting; waiting = null; w(); }
     }).withFailureHandler(function () { busy = false; /* keep whatever is showing; the old page is still underneath */ }).penpenExpenseList();
   }
   // the old page reloads after every change (chat, voice, forms): reload the list with it
@@ -347,5 +348,86 @@
     if (D) oweCard(me); else if (Date.now() - tried > 15000) { tried = Date.now(); load(); }
   }).observe(document.body, { childList: true, subtree: true });
 
-  window.ppExpenses = { reload: load };
+  /* ---------- Check the numbers: plain words, and every item opens its expense (Settle up simple) ---------- */
+  function withD(cb) { if (D) cb(); else { waiting = cb; busy = false; load(); } }
+  function openRow(row) { withD(function () { var it = (D.items || []).filter(function (x) { return x.row === row; })[0]; if (it) sheet(it, 'view'); else toast('That expense isn’t there any more.'); }); }
+  function openWhat(what) { withD(function () { var it = (D.items || []).filter(function (x) { return x.what === what; })[0]; if (it) sheet(it, 'view'); }); }
+  var acss = document.createElement('style');
+  acss.textContent =
+    '#audit.ppx-a>.verdict,#audit.ppx-a>.card{display:none!important}' +
+    '#ppx-aud .card{padding:16px}' +
+    '#ppx-aud .vd{display:flex;align-items:center;gap:12px}' +
+    '#ppx-aud .vd .ic{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;background:#DDF3E4;color:#1E7A45}' +
+    '#ppx-aud .vd.no .ic{background:var(--warnSoft);color:var(--warn)}' +
+    '#ppx-aud .vd b{display:block;font-family:Fredoka,Nunito,sans-serif;font-weight:500;font-size:20px;line-height:1.2}' +
+    '#ppx-aud .sm{font-size:13px;color:var(--muted)}' +
+    '#ppx-aud .tg{margin-top:10px;border:0;background:none;padding:6px 0;min-height:36px;color:var(--accentText);font-weight:700;font-size:14px}' +
+    '#ppx-aud .chks{margin-top:6px}#ppx-aud .chks div{font-size:14px;margin:6px 0}#ppx-aud .chks small{display:block;color:var(--muted);font-size:12.5px}' +
+    '#ppx-aud .pay{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}' +
+    '#ppx-aud .pay b{font-size:17px}#ppx-aud .pay .amt{margin-left:auto;font-family:Fredoka,Nunito,sans-serif;font-size:24px}' +
+    '#ppx-aud .why div{font-size:14px;margin:8px 0;line-height:1.45}' +
+    '#ppx-aud .row{display:grid;grid-template-columns:36px minmax(0,1fr) 16px;gap:10px;align-items:center;width:100%;min-height:58px;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;color:var(--ink)}' +
+    '#ppx-aud .row:first-of-type{border-top:0}' +
+    '#ppx-aud .row .i{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--warnSoft);color:var(--warn)}' +
+    '#ppx-aud .row .t{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#ppx-aud .row .d{font-size:13px;color:var(--muted)}' +
+    '#ppx-aud .row .go{color:var(--muted);font-size:20px}' +
+    '#ppx-aud .row.off{cursor:default}#ppx-aud .row.off .go{visibility:hidden}' +
+    '#ppx-aud .lg .i{background:var(--chip);color:var(--muted)}';
+  document.head.appendChild(acss);
+  var ICK = { dup: '2×', big: '!', notyet: '⏳', covered: '↺', fix: '?' };
+  function plainIssue(x) {
+    if (x.kind === 'dup') return 'Looks like a double entry. Tap to check, and delete one if so.';
+    if (x.kind === 'notyet') return String(x.detail || '').replace(/ · ([^·]+) will pay$/, ' · $1 will pay');
+    if (x.kind === 'big') return 'Much bigger than the others. Tap to check the amount.';
+    if (x.kind === 'covered') return x.detail;
+    return x.detail || 'Needs a look';
+  }
+  window.ppAuditDrawn = function (a, box) {
+    var old = $('ppx-aud'); if (old) old.remove();
+    var w = document.createElement('div'); w.id = 'ppx-aud';
+    var bad = (a.checks || []).filter(function (c) { return !c.ok; });
+    var h = '<div class="card"><div class="vd' + (a.ok ? '' : ' no') + '"><span class="ic" aria-hidden="true">' + (a.ok ? '✓' : '!') + '</span><div><b>' +
+      (a.ok ? 'The math is right' : bad.length + (bad.length === 1 ? ' thing doesn’t' : ' things don’t') + ' add up') + '</b><span class="sm">' +
+      (a.checks || []).length + ' checks · ' + esc(a.stamp) + '</span></div></div>' +
+      '<button type="button" class="tg" data-t="chks" aria-expanded="' + (a.ok ? 'false' : 'true') + '">' + (a.ok ? 'See the checks ›' : 'Hide the checks ‹') + '</button>' +
+      '<div class="chks" id="ppx-chks"' + (a.ok ? ' hidden' : '') + '>' + (a.checks || []).map(function (c) { return '<div>' + (c.ok ? '✅ ' : '⚠️ ') + esc(c.name) + '<small>' + esc(c.detail) + '</small></div>'; }).join('') + '</div></div>';
+    h += '<div class="card"><div class="kick">WHO PAYS WHOM</div>' + ((a.settle || []).length
+      ? a.settle.map(function (x) { return '<div class="pay"><b>' + esc(x.from) + '</b><span>pays</span><b>' + esc(x.to) + '</b><span class="amt">' + esc(x.amt) + '</span></div>'; }).join('') +
+        '<div class="sm">' + (a.settle.length === 1 ? 'That one payment makes everyone even.' : 'These ' + a.settle.length + ' payments make everyone even.') + '</div>'
+      : '<div class="pay"><b>✅ Everyone is even.</b></div>') +
+      '<button type="button" class="tg" data-t="why" aria-expanded="false">How we worked it out ›</button><div class="why" id="ppx-why" hidden>' +
+      (a.people || []).map(function (p) {
+        var b = Number(p.bal) || 0, mag = String(p.balance).replace(/^[-+−]/, '');
+        return '<div><b>' + esc(p.name) + '</b> paid ' + esc(p.paid) + '. Their share of the group costs is ' + esc(p.share) + ', so ' +
+          (Math.abs(b) < 0.01 ? 'they’re even.' : b > 0 ? 'they get back ' + esc(mag) + '.' : 'they owe ' + esc(mag) + '.') + '</div>';
+      }).join('') + '</div></div>';
+    var is = a.issues || [];
+    h += '<div class="card"><div class="kick">WORTH A LOOK (' + is.length + ')</div>' + (is.length ? is.map(function (x, i) {
+      return '<button type="button" class="row" data-row="' + x.row + '" aria-label="' + esc(x.what + ', ' + x.date + '. ' + plainIssue(x) + ' Open it') + '"><span class="i">' + (ICK[x.kind] || '?') + '</span>' +
+        '<span style="min-width:0"><span class="t" style="display:block">' + esc(x.what) + ' · ' + esc(x.date) + '</span><span class="d" style="display:block">' + esc(plainIssue(x)) + '</span></span><span class="go" aria-hidden="true">›</span></button>';
+    }).join('') : '<div>🎉 Nothing odd found.</div>') + '</div>';
+    var lg = a.log || [];
+    var VERB = { added: 'added', deleted: 'deleted', edited: 'changed', changed: 'changed', undo: 'undid', undone: 'undid' };
+    h += '<div class="card lg"><div class="kick">RECENT CHANGES</div>' + (lg.length ? lg.map(function (x) {
+      var act = String(x.action || '').toLowerCase(), gone = /delet/.test(act), v = VERB[act] || act;
+      return '<button type="button" class="row' + (gone ? ' off' : '') + '"' + (gone ? ' tabindex="-1" aria-disabled="true"' : ' data-what="' + esc(x.entry) + '"') + '>' +
+        '<span class="i" aria-hidden="true">' + (gone ? '🗑' : act === 'added' ? '+' : '✎') + '</span>' +
+        '<span style="min-width:0"><span class="t" style="display:block">' + esc(x.who) + ' ' + esc(v) + ' ' + esc(x.entry) + '</span><span class="d" style="display:block">' + esc([x.when, x.details].filter(Boolean).join(' · ')) + '</span></span>' +
+        '<span class="go" aria-hidden="true">›</span></button>';
+    }).join('') : '<div class="sm">No changes yet. Every add, change, delete and undo shows up here.</div>') + '</div>';
+    w.innerHTML = h;
+    box.appendChild(w); box.classList.add('ppx-a');
+  };
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('#ppx-aud [data-t], #ppx-aud [data-row], #ppx-aud [data-what]'); if (!t) return;
+    if (t.dataset.t) {
+      var p = $(t.dataset.t === 'chks' ? 'ppx-chks' : 'ppx-why'), open = p.hidden; p.hidden = !open; t.setAttribute('aria-expanded', String(open));
+      t.textContent = t.dataset.t === 'chks' ? (open ? 'Hide the checks ‹' : 'See the checks ›') : (open ? 'Hide how we worked it out ‹' : 'How we worked it out ›');
+      return;
+    }
+    if (t.dataset.row) openRow(+t.dataset.row); else if (t.dataset.what) openWhat(t.dataset.what);
+  });
+
+  window.ppExpenses = { reload: load, open: openRow };
 })();

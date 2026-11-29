@@ -645,7 +645,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (res.changed) { changed(); if (!res.confirm && !(res.replies || []).some(function (r) { return /^⚠️/.test(r); })) { var sv = add('saved', '\u2705 Saved'); sv.setAttribute('role', 'status'); } }
   }
   // something on the trip changed (typed chat, voice or a form): every screen reloads its numbers next time it opens
-  function changed() { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh(); if ($('p-money').classList.contains('on')) loadMoney(); }   // Money already open: show the new numbers now
+  function changed() { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh(); if ($('p-money').classList.contains('on')) loadMoney(); if ($('p-audit').classList.contains('on')) loadAudit(); }   // Money already open: show the new numbers now
   window.ppChanged = changed;
   function askCard(c) {
     pending = c.id;
@@ -1210,6 +1210,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
       if (!a.log.length) lg.appendChild(el('div', 'muted', 'No changes recorded yet. From now on every add, edit, delete and undo is written down here.'));
       a.log.forEach(function (x) { lg.appendChild(el('div', 'lg', x.when + ' · ' + x.who + ' · ' + x.action + ': ' + x.entry + (x.details ? ' — ' + x.details : ''))); });
       box.appendChild(lg);
+      if (window.ppAuditDrawn) window.ppAuditDrawn(a, box);   // expenses.js: plain words, tappable items
     }).withFailureHandler(function (e) { $('audit').textContent = '⚠️ ' + e.message; }).penpenAudit();
   }
   function loadReceipt() {
