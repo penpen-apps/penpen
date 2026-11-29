@@ -80,7 +80,7 @@
       '<div class="cap" id="pp-t-cap"></div><div class="did" role="status"></div>' +
       '<div class="bar"><button class="end" id="pp-t-end" aria-label="End">✕</button></div>';
     document.body.appendChild(w);
-    S = { el: w, turns: [], inT: '', outT: '', muted: false, model: 0, nextAt: 0, sources: [], mode: opts.mode || 'talk', lang: opts.lang || '', log: [] };
+    S = { el: w, turns: [], inT: '', outT: '', muted: false, model: Math.min(+localStorage.getItem('pp_live_m') || 0, MODELS.length - 1), nextAt: 0, sources: [], mode: opts.mode || 'talk', lang: opts.lang || '', log: [] };
     if (S.mode === 'translate') {
       S.auto = false;   // Me / Them tap buttons (Kate: hands-free was confusing); the hands-free code stays for later
       w.classList.add('tr');
@@ -123,22 +123,35 @@
   // speed: ask the server for the voice key while the mic starts (not one after the other), and use a key fetched
   // ahead of time when the penpen screen opened, so Talk connects without waiting on the server at all
   function liveArgs() { var me = myLang(); return [persona(), S.mode, S.mode === 'translate' && S.lang === 'English' ? me : S.lang]; }
-  var warm = null;   // a voice key fetched ahead: single use, and Google wants it used within 2 minutes, so it's kept 90 seconds
+  // Measured Nov 30: the server takes 3 to 5 seconds to hand over a voice key, then Google takes about 2 more to say hello.
+  // So a key is fetched ahead (when penpen opens, when you come back to it, on the penpen screen) and kept 9 minutes
+  // (the server makes it last 10). It's thrown away after any change on the trip, so penpen never talks from old numbers.
+  var KEEP = 9 * 60000;
+  var warm = null;
+  function fresh(w) { return w && Date.now() - w.at < KEEP && !((window.ppWroteAt || 0) > w.at) && w.who === persona(); }
   window.ppTalkWarm = function () {
-    if (S || !window.ppCall || !navigator.onLine || (warm && Date.now() - warm.at < 90000)) return;
+    if (S || !window.ppCall || !navigator.onLine || document.hidden || fresh(warm)) return;
     var w = { at: Date.now(), who: persona(), p: window.ppCall('penpenLiveStart', [persona(), 'talk', '']) };
     w.p.catch(function () { if (warm === w) warm = null; }); warm = w;
   };
   function takeWarm() {
     var w = warm; warm = null;
-    return w && S.mode === 'talk' && !S.lang && w.who === persona() && Date.now() - w.at < 90000 ? w.p : null;
+    return S.mode === 'talk' && !S.lang && fresh(w) ? w.p : null;
   }
+  setTimeout(window.ppTalkWarm, 2500);
+  setInterval(function () { var c = document.getElementById('p-chat'); if (c && c.offsetParent) window.ppTalkWarm(); }, 15000);   // on the penpen screen: a new key soon after a change   // after the opening screen, so it doesn't slow the start
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(window.ppTalkWarm, 800); });
   function begin() {
     if (S.mode === 'translate') status('Connecting…');
-    var fresh = function () { return window.ppCall('penpenLiveStart', liveArgs()); }, w = takeWarm();
-    var pre = w ? w.catch(fresh) : fresh();   // the early key didn't come: ask again
-    pre.catch(function () {});   // a failure is shown by connect(), after the mic is on
-    startMic().then(function () { connect(pre); }).catch(function (e) {
+    S.t0 = Date.now();
+    var ask = function () { return window.ppCall('penpenLiveStart', liveArgs()); }, w = takeWarm();
+    S.warmKey = S.warmUsed = !!w;
+    var pre = w ? w.catch(ask) : ask();   // the early key didn't come: ask again
+    pre.catch(function () {});
+    connect(pre);   // the mic and the connection start together, not one after the other
+    startMic().catch(function (e) {
+      if (!S) return;
+      S.closing = true; var ws = S.ws; S.ws = null; try { ws && ws.close(); } catch (x) {}
       status(e && e.name === 'NotAllowedError' ? 'Allow the microphone for penpen, then try again.' : "Couldn't start — try again.");
     });
   }
@@ -280,7 +293,8 @@
     status('Connecting…');
     var me = myLang();
     (pre || window.ppCall('penpenLiveStart', liveArgs())).then(function (L) {
-      if (!S) return;
+      if (!S || S.closing) return;
+      S.tKey = Date.now() - S.t0;
       if (S.mode === 'translate' && me !== 'English' && S.lang !== 'English' && L && L.system) L.system = L.system.replace(/\bEnglish\b/g, me);
       S.L = L;
       var ws = new WebSocket(WS + encodeURIComponent(L.token)); S.ws = ws;
@@ -298,10 +312,13 @@
         } }));
       };
       ws.onmessage = function (e) {
+        if (!S || S.ws !== ws) return;   // an old connection (closed, or the mic was refused)
         (typeof e.data === 'string' ? Promise.resolve(e.data) : e.data.text()).then(function (t) { onMsg(JSON.parse(t)); });
       };
       ws.onclose = function (e) {
         if (!S || S.ws !== ws) return;
+        if (S.closing) return;
+        if (!S.ready && S.warmKey) { S.warmKey = false; return connect(); }   // a key fetched ahead had run out: same voice, new key
         if (!S.ready && S.model < MODELS.length - 1) { S.model++; return connect(); } // try the next voice model
         if (S.closing) return;
         status(S.ready ? 'Call ended — tap ✕' : "penpen can't talk right now. Try typing instead.");
@@ -312,7 +329,8 @@
   function onMsg(j) {
     if (!S) return;
     if (j.setupComplete) {
-      S.ready = true;
+      S.ready = true; S.tReady = Date.now() - S.t0;
+      try { localStorage.setItem('pp_live_m', String(S.model)); } catch (e) {}
       showPtt(); status(idle());
       if (S.mode === 'translate') return;
       // let penpen open with a short hello
@@ -324,6 +342,10 @@
     if (sc.interrupted) { stopAudio(); S.el.classList.remove('speaking'); }
     if (sc.inputTranscription && sc.inputTranscription.text) { S.inT += sc.inputTranscription.text; caption(S.inT); }
     if (S.ptt) return;   // listening: what's left of a reply that was cut off never plays
+    if (sc.modelTurn && S.tReady && !S.tHello) {   // how long Talk took, kept on the phone for checking: key, ready, first sound (ms)
+      S.tHello = Date.now() - S.t0;
+      try { localStorage.setItem('pp_talk_ms', JSON.stringify({ key: S.tKey, ready: S.tReady, hello: S.tHello, warm: !!S.warmUsed, at: new Date().toISOString() })); } catch (e) {}
+    }
     if (sc.modelTurn) sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && p.inlineData.data) play(p.inlineData.data, p.inlineData.mimeType); });
     if (sc.outputTranscription && sc.outputTranscription.text) { S.outT += sc.outputTranscription.text; caption(S.outT); }
     if (sc.turnComplete) {
