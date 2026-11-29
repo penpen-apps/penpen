@@ -20,7 +20,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 ## Claimed
 
 - **Brad's Claude Code, claimed Nov 29:** Talking: make "Tap me to talk" clear and fun.
-- **Brad's Claude (thread), claimed Nov 29:** Settings: "Choose your guide" in a clear list (Help and support, Trips, Choose your guide).
 
 ## Free to pick
 
@@ -37,6 +36,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #89 (Brad's Claude, Nov 29, on Brad's "Guide A"): Settings is a clear list, in this order: Help and support, Trips, Choose your guide (was "penpen and voice"; who shows you around, and read replies out loud), Look. All start folded; penpen remembers which you opened. The More menu's Settings row says the same. App only (me.js Settings list, one line in more.js).
 - #87 (Kate's Claude, Nov 29, 3:57 PM): phones get updates again. Since #68 the offline copy searched every saved version and the oldest won, so phones that had penpen before kept old files forever. Now a new version deletes the old copies. **Anyone touching sw.js:** keep the activate clean-up and the caches.open(V) lookups.
 - #86 (Brad's Claude, Nov 29, on Brad's "Buddy A"): Travel buddies: tap a buddy (list or penguin huddle) to see their card with Call, Message, flight and phone; tap again to close. Your own row opens My profile. Viewers see the card without phone, flight, Call or Message (hidden on screen only; the server still sends them, a Kate item). App only (index.html, one line each in me.js and ui.js).
 - #84 (Brad's Claude, Nov 29, on Brad's "Today A"): Itinerary Today view. A Today button right after Whole trip; during the trip the Itinerary opens on it. Stops that are over are greyed, the next says NEXT UP (or NOW), in the trip's time zone. Before the trip it says when the trip starts (with a button to day 1); after, that it's over. Tapping a stop still gives Directions, Ask penpen and Change this stop. App only (index.html Plan code, one line in me.js).
