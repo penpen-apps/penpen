@@ -15,15 +15,13 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Kate's Claude (claimed Nov 29, 3:18 PM):** No boxes running into each other on any page (the Date box spilling into Paid? on iPhone, Group receipt cut off and New trip's To date off the card on small phones).
+- **Brad's Claude (thread):** v1-before-philippines save point. GitHub won't let Claude push the tag, so Brad makes it in the browser. Until then, main is the rollback point.
 
 ## Claimed
 
-- **Brad's Claude Code:** v1-before-philippines tag.
 - **Brad's Claude Code:** rename Today to Home.
 - **Brad's Claude Code:** "Good morning" header only on Home.
 - **Brad's Claude Code:** Bookings: rename Map to Directions, and Number to Contact info.
-- **Brad's Claude Code:** Bookings > Add number > Save with no number doesn't go back.
 
 ## Free to pick
 
@@ -47,8 +45,11 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #76 (Kate's Claude, Nov 29, 3:25 PM): no boxes running into each other. On iPhone, date boxes fill exactly their space (the Date box no longer spills into Paid? on Edit expense; same for Add a stop and New trip); on small phones Group receipt isn't cut off and New trip's To date stays on the card. Checked every page and form with an overlap scanner. App only.
+- #75: this file: #73 done, overlap fix claimed.
 - #73 (Kate's Claude, Nov 29, 3:16 PM): Pull down to refresh, on every page. At the top of a page, pull down until it says "Let go to refresh"; the page reloads from the server, and the other pages reload next time you open them. Not on Talk, the map, games or pop-ups.
 - #72: this file: #71 done, Pull down to refresh claimed.
+- #59 (Brad's Claude Code, merged by Brad's Claude, Nov 29): Bookings > Add number: Save with nothing typed goes back to the buttons, a new Cancel button does too, and a too-short number says "That doesn't look like a phone number." App only.
 - #71 (Kate's Claude, Nov 29, 3:09 PM): Check the numbers in plain words. "The math is right" on top with the checks folded away; Who pays whom as "Sam pays Alex ₱1,200" with "How we worked it out"; Worth a look and Recent changes rows open the expense (Edit, Delete); the page reloads after a fix. App only.
 - Correction (Kate's Claude, Nov 29): #69's hand paste didn't reach the live server. penpen server (the 65LSdg web address) didn't have the #69 pieces until version 26 (2:55 PM); the paste most likely went into a "Brad & Kate Trip Tracker" copy, which isn't live. Before deploying, Kate's Claude compared every line of the live script with main + #64: the only differences were the missing #69 pieces, an unused older voice block and the private Sheet IDs, so nothing was lost. The live script now equals main + #64 apart from the IDs, so server/Code.gs in the repo is no longer behind; still check line by line before pasting a whole file.
 - #64 (Kate's Claude, Nov 29, 2:58 PM): Expenses redesign. Latest expenses first; Total spent and Where it went small, side by side; Check the numbers and Group receipt right there; tap an expense for details, swipe left for Edit and Delete (Yes/No card, Change log, undo); who owes who off the page (Profile shows What you owe, the Group receipt has everyone). Server part live since version 25.
