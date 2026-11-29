@@ -492,7 +492,7 @@
     rows.forEach(function (r) {
       if (r.dataset.bk) return; r.dataset.bk = '1'; r.classList.add('pp-bk');
       var n = $('.n', r), t = ((n && n.textContent) || '') + ' ' + (($('.d', r) || {}).textContent || '');
-      var ic = /air|flight|plane/i.test(t) ? '✈️' : /ferry|boat|ship|port\b/i.test(t) ? '⛴️' : /hotel|\binn\b|suite|pension|resort|hostel|lodge|room/i.test(t) ? '🏨' : /\btours?\b|wander|island|hopping/i.test(t) ? '🗺️' : /\bvan\b|\bbus\b|\bcar\b|grab|taxi|transfer/i.test(t) ? '🚐' : '📌';
+      var ic = /\bair(?!port)|flight|plane/i.test(t) ? '✈️' : /ferry|boat|ship|\bport\b|seaport|pier/i.test(t) ? '⛴️' : /hotel|\binn\b|suite|pension|resort|hostel|lodge|room/i.test(t) ? '🏨' : /\btours?\b|wander|island|hopping/i.test(t) ? '🗺️' : /\bvan\b|\bbus\b|\bcar\b|grab|taxi|transfer|driver/i.test(t) ? '🚐' : '📌';
       var i = document.createElement('span'); i.className = 'bki'; i.textContent = ic; r.insertBefore(i, r.firstChild);
       $$('a', r).forEach(function (a) { if (/^Directions$/.test(a.textContent.trim())) a.textContent = '📍 Directions'; });
       $$('button.add', r).forEach(function (b) { b.textContent = '＋'; b.title = 'Add a number'; });
