@@ -19,6 +19,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
+- **Kate's Claude (claimed Nov 30, 12:20 AM):** Talk to penpen takes 4+ seconds to connect; make it start talking faster.
 
 ## Free to pick
 
