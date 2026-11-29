@@ -4486,7 +4486,7 @@ function penpenExpenseList() {
 // nothing changes until penpenConfirm(id, true), which logs it in the Change log and keeps an undo.
 function penpenExpenseAsk(kind, row, what, changes) {
   const ss = ss_(), r = ppRowCheck_(ss, row);
-  if (String(r[1]) !== String(what)) throw new Error('That expense changed in the meantime. Pull down to refresh, then try again.');
+  if (String(r[1]) !== String(what)) throw new Error('That expense changed in the meantime. Close this, open Expenses again, then try once more.');
   if (kind === 'delete') return ppDeleteAsk_(ss, {row: row});
   if (kind === 'edit') {
     const ctx = getCtx(ss), me = getSpeaker(ctx, ppEmail_());
