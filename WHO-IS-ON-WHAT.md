@@ -20,6 +20,14 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 ## Claimed
 
 - **Kate's Claude (claimed Nov 30, 12:20 AM):** Talk to penpen takes 4+ seconds to connect; make it start talking faster.
+- **Kate's Claude (claimed Nov 30, 12:40 AM), Kate's list from 12:37 AM:**
+  - Home: tidy the header, no Prologue card, no itinerary, a cute penpen (not a flat drawing), the right "days to go".
+  - Itinerary: hold a stop and drag it up or down.
+  - Expenses: Total spent always fits.
+  - Diary: real penpen on the cover; open straight on the writing page; see earlier days by scrolling; delete a video; undo or delete an entry (or open the Doc, with a note to come back); ✕ on the writing page goes back to the diary, not to the last page.
+  - Choose your guide: tap a guide to hear it first; switching is a separate button.
+  - Settings: "Read replies out loud" fits on a phone and can be tapped.
+  - Get started: add games, diary, choosing a guide.
 
 ## Free to pick
 
