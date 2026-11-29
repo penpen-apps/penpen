@@ -10,6 +10,7 @@
   var READS = ['penpenToday', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos', 'penpenDiaryBook',
     'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenPlan', 'penpenExpenseList'];
 
+  var NOWRITE = ['penpenLiveStart', 'penpenScript', 'penpenFindNumber', 'invite'];
   var FAST = ['penpenToday', 'penpenMoneyCats', 'settleWeb', 'penpenExpenseList', 'penpenProfiles', 'penpenSafety', 'penpenPlan', 'penpenDayExtras'];
   function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -67,6 +68,7 @@
         var inv = fn === 'penpenProfiles' && ROLE === 'creator' ? post('invite', {}).catch(function () { return null; }) : null;
         return post('call', { fn: fn, args: args }).then(function (r) {
           if (isRead) delete dirty[fn];
+          else if (NOWRITE.indexOf(fn) < 0) window.ppWroteAt = Date.now();   // something on the trip may have changed (Talk's early voice key is then thrown away)
           if (r && r.place && window.ppPlace) window.ppPlace.save(r.place);   // the trip's country, currency and time zone
           if (fn === 'penpenProfiles' && r) return fixInvite(r, inv).then(function (x) { set(key, x); stamp(key); return x; });
           if (isRead) { set(key, r); stamp(key); }

@@ -5053,7 +5053,7 @@ function ppcLiveTalk_(persona) {
   var now = Date.now();
   var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1alpha/auth_tokens', {
     method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key }, muteHttpExceptions: true,
-    payload: JSON.stringify({ uses: 1, expireTime: new Date(now + 30 * 60000).toISOString(), newSessionExpireTime: new Date(now + 2 * 60000).toISOString() })
+    payload: JSON.stringify({ uses: 1, expireTime: new Date(now + 30 * 60000).toISOString(), newSessionExpireTime: new Date(now + 10 * 60000).toISOString() })
   });
   if (r.getResponseCode() !== 200) throw new Error('live ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 200));
   var tok = JSON.parse(r.getContentText()).name;
