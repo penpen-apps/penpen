@@ -106,6 +106,13 @@ function makeTrip(now = new Date()) {
       d.entries.push({ who: me, time: '9:15 PM', stamp: me + ' · 9:15 PM', text: String(e.text || ''), caption: String(e.caption || ''), mine: true, photos: e.photo && e.photo.data ? [e.photo.data] : [], videos: [] });
       return { ok: true, kind: e.kind, url: 'https://docs.google.com/document/d/fake/edit', msg: '📔 Saved to ' + (e.kind === 'me' ? 'your private diary' : 'the group diary') };
     },
+    penpenDiaryRemove: (kind, title, stamp, what) => {
+      const days = diaryDays[kind === 'me' ? 'me' : 'group'], d = days.find(x => x.title === title), e = d && d.entries.find(x => x.stamp === stamp);
+      if (!e || !e.mine) throw new Error('You can only delete your own entries.');
+      if (what === 'entry') { d.entries.splice(d.entries.indexOf(e), 1); if (!d.entries.length) days.splice(days.indexOf(d), 1); }
+      else e.videos = e.videos.filter(v => v.url !== what);
+      const i = days.indexOf(d); return fns.penpenDiaryBook(kind, i >= 0 ? i : days.length - 1);
+    },
     penpenDiaryEdit: (kind, title, stamp, text) => {
       const days = diaryDays[kind === 'me' ? 'me' : 'group'], d = days.find(x => x.title === title), e = d && d.entries.find(x => x.stamp === stamp);
       if (!e || !e.mine) throw new Error('You can only change your own entries.');
