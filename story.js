@@ -50,6 +50,7 @@
     '#pp-story .bd{flex:1;padding:4px 0 16px}#pp-story .k{font:800 12px Nunito,-apple-system,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}' +
     '#pp-story .t{font:800 16px/1.3 Nunito,-apple-system,sans-serif;color:var(--ink);margin-top:2px}#pp-story .s{font-size:13.5px;color:var(--muted);margin-top:2px}' +
     '#pp-story .done{opacity:.55}#pp-story .now .rail b{background:#237566;color:#fff}#pp-story .now .k{color:#237566}' +
+    '#pp-story .go2{display:flex;gap:10px}#pp-story .go2 .all{flex:1;min-width:0}' +
     '#pp-story .all{display:block;width:100%;margin-top:2px;min-height:52px;border:0;border-radius:16px;background:var(--chip);color:var(--ink);font:800 15px Nunito,-apple-system,sans-serif;cursor:pointer}' +
     /* bell */
     '#pp-bell{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--card,#fff);box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:21px;margin-left:6px;cursor:pointer;padding:0}' +
@@ -179,15 +180,18 @@
       if (I.phase === 'before') chapters += ch('now', '📦', 'Prologue · now', 'Getting ready', 'Passports · chargers · sunscreen · local cash');
       I.days.forEach(function (d, i) {
         var cls = d.day < td ? 'done' : d.day === td ? 'now' : '';
-        if (cls === 'done' && I.phase !== 'after') return;    // past chapters fold away during the trip
-        if (shown >= 4) return; shown++;
+        // Home shows only where you are now; the days ahead live in the Itinerary (Nov 29 call: no repeats)
+        if (I.phase === 'before' || cls !== 'now') return;
+        if (shown >= 1) return; shown++;
         var hl = highlight(d.stops), rest = d.stops.filter(function (s) { return s !== hl; }).slice(0, 2).map(function (s) { return clean(s.what); }).join(' · ');
         chapters += ch(cls, cls === 'done' ? '✓' : icon(hl.what), 'Chapter ' + (i + 1) + ' · ' + d.label + (cls === 'now' ? ' · today' : ''), clean(hl.what), rest);
       });
-      html = '<h3>' + (I.phase === 'after' ? 'The story 📖' : I.phase === 'during' ? 'Your story so far 📖' : 'The story ahead 📖') + '</h3>' + chapters + '<button type="button" class="all">See every chapter ›</button>';
+      if (I.phase === 'after') chapters = ch('done', '🎉', 'The end · ' + I.days.length + ' days', 'Trip complete!', 'Your memories are in the Diary');
+      html = (chapters ? '<h3>' + (I.phase === 'during' ? 'Today 📖' : I.phase === 'after' ? 'The story 📖' : 'Right now 📖') + '</h3>' + chapters : '') +
+        '<div class="go2"><button type="button" class="all" data-go="Plan">📅 Itinerary ›</button><button type="button" class="all" data-go="Play">🎮 Games ›</button></div>';
     }
     var st = put(t, 'pp-story', 'div', html, null);
-    st.onclick = function (e) { if (e.target.closest('button')) nav('Plan'); };
+    st.onclick = function (e) { var b = e.target.closest('button'); if (b) nav(b.dataset.go || (I.phase === 'after' ? 'Diary' : 'Plan')); };
     bell();
   }
   /* ---------- "Get your trip ready": a short checklist for new trips (the server decides which trips count as new,
