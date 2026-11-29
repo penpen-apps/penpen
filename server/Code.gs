@@ -16,7 +16,7 @@ var SRV_FN = {
   read:  ['penpenToday', 'penpenVoice', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos',
           'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenReceipt', 'penpenReceiptPdf', 'penpenPlan', 'penpenAudit', 'penpenExpenseList'],
   write: ['penpenAsk', 'penpenReadBooking', 'penpenFindNumber', 'penpenChat', 'penpenLiveStart', 'penpenLiveAction', 'penpenConfirm', 'addExpenseForm', 'penpenDiaryAdd', 'penpenDiaryRemoveVideo', 'penpenSaveProfile',
-          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript', 'penpenExpenseAsk'],
+          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript', 'penpenExpenseAsk', 'penpenSaveNicknames'],
   admin: ['penpenLiveModels', 'penpenSetBudget', 'penpenQuickFix', 'penpenSetLiveLink']
 };
 var __PP_EMAIL = '';
@@ -1213,11 +1213,43 @@ function getCtx(ss) {
   const d = ss.getSheetByName(DET);
   const rows = d.getRange(D_FIRST, 2, MAXP, 4).getValues();
   const people = rows.filter(r => String(r[0]).trim()).map(r => ({name: String(r[0]).trim(), nicks: String(r[2]), email: String(r[3])}));
-  return makeCtx(people, String(named(ss, 'HomeCur') || 'USD').trim(), String(named(ss, 'LocalCur') || 'PHP').trim(), ss.getSpreadsheetTimeZone());
+  return makeCtx(people, String(named(ss, 'HomeCur') || 'USD').trim(), String(named(ss, 'LocalCur') || 'PHP').trim(), ss.getSpreadsheetTimeZone(), ppMyNicks_(people));
 }
 
-function makeCtx(people, home, local, tz) {
-  const alias = {};
+/** The nicknames the signed-in traveler uses for people ("my baby" → Brad when Kate says it). Saved per person, per trip,
+ *  because the same word means someone else when another traveler says it. {} when nobody is signed in. */
+function ppMyNicks_(people) {
+  try {
+    const em = ppEmail_(); if (!em) return {};
+    const p = people.find(x => String(x.email || '').trim().toLowerCase() === em); if (!p) return {};
+    return JSON.parse(ppProps_().getProperty(ppK_('pp_nicks:' + p.name.toLowerCase())) || '{}') || {};
+  } catch (e) { return {}; }
+}
+
+/** Saves what the signed-in traveler calls each person: {Brad: 'my baby, babylove brad'}. Only names on this trip count. */
+function penpenSaveNicknames(map) {
+  const ss = ss_(), ctx = getCtx(ss), me = getSpeaker(ctx, ppEmail_());
+  if (!me) throw new Error('I don\u2019t know who you are yet \u2014 add your Google email on Trip Details.');
+  const out = {};
+  Object.keys(map || {}).forEach(k => {
+    const n = ctx.names.find(x => x.toLowerCase() === String(k).trim().toLowerCase()); if (!n) return;
+    const v = String(map[k] || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (v) out[n] = v;
+  });
+  ppProps_().setProperty(ppK_('pp_nicks:' + me.toLowerCase()), JSON.stringify(out));
+  return penpenProfiles();
+}
+
+function makeCtx(people, home, local, tz, mine) {
+  const alias = {}, real = {}, said = {};
+  people.forEach(p => { real[p.name.toLowerCase()] = 1; });
+  // the speaker's own nicknames come first, so "my baby" means who THEY mean; a real traveler's name is never taken
+  Object.keys(mine || {}).forEach(k => {
+    const p = people.find(x => x.name.toLowerCase() === String(k).toLowerCase()); if (!p) return;
+    String(mine[k] || '').split(/[,;\/]+/).map(s => s.trim().toLowerCase()).filter(Boolean).forEach(a => {
+      if (a !== 'i' && a !== 'me' && !real[a] && !(a in alias)) { alias[a] = p.name; (said[p.name] = said[p.name] || []).push(a); }
+    });
+  });
   people.forEach(p => {
     const l = p.name.toLowerCase();
     const nicks = String(p.nicks || '').split(/[,;\/]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -1229,7 +1261,8 @@ function makeCtx(people, home, local, tz) {
     people: people.map(p => ({name: p.name, email: String(p.email || '').trim().toLowerCase()})),
     names: people.map(p => p.name), alias: alias, home: home, local: local, tz: tz || 'Asia/Manila',
     NAMES: '(?:' + names + ')', WHO: '(' + names + '|i)',
-    aliasesOf: n => keys.filter(k => alias[k] === n)
+    aliasesOf: n => keys.filter(k => alias[k] === n),
+    mine: Object.keys(said).map(n => n + ' = ' + said[n].map(a => '"' + a + '"').join(', ')).join('; ')
   };
 }
 
@@ -2638,7 +2671,7 @@ function ppPrompt_(ss, text, ctx, me, trip) {
   return [
     'You are penpen, a cheerful penguin travel buddy inside a trip-expense app. Decide what the user wants and answer ONLY with JSON.',
     'Now: ' + Utilities.formatDate(trip.now, trip.tz, 'EEE yyyy-MM-dd HH:mm') + ' (' + trip.tz + '). Trip: ' + trip.name + ', ' + trip.start + ' to ' + trip.end + ' (' + trip.label + ').',
-    'Travelers: ' + ctx.names.join(', ') + '. The speaker ("I", "me", "my") is: ' + (me || 'unknown') + '.',
+    'Travelers: ' + ctx.names.join(', ') + '. The speaker ("I", "me", "my") is: ' + (me || 'unknown') + '.' + (ctx.mine ? ' Nicknames the speaker uses: ' + ctx.mine + '.' : ''),
     'Trip country: ' + (ppPlace_(ss).name || 'unknown') + '. Currencies: home ' + ctx.home + ', local ' + ctx.local + '. ' + ppCurSay_(ctx) + '. If no currency is said, use ' + ((loc && loc.cur) || ctx.local) + '.',
     '',
     'EXPENSES (row | date | what | category | amount | currency | paid by | for | paid? | status):',
@@ -4553,7 +4586,7 @@ function penpenProfiles() {
     return p;
   });
   let url = ''; try { url = ScriptApp.getService().getUrl(); } catch (e) {}
-  return {me: me, tripType: PropertiesService.getScriptProperties().getProperty(ppK_('pp_trip_type')) || '', people: people, url: url, trip: ppTripCard_(ss)};
+  return {me: me, tripType: PropertiesService.getScriptProperties().getProperty(ppK_('pp_trip_type')) || '', people: people, url: url, trip: ppTripCard_(ss), myNicks: ppMyNicks_(ctx.people)};
 }
 
 /** Saves the signed-in traveler's own profile only. p = {tripType, role, job, avatar, flight, phone} (any subset). */
