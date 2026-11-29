@@ -67,7 +67,7 @@
     var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination); src.start(); playing = src;
     return Promise.resolve();
   }
-  function stop() { try { if (playing) playing.stop(); } catch (e) {} playing = null; }
+  function stop() { try { if (playing) playing.stop(); } catch (e) {} playing = null; try { if (sample) sample.pause(); } catch (e) {} sample = null; }
   /* keep recent voice clips so the same line plays instantly next time */
   var clips = {}, order = [];
   function clipKey(text, v) { return v + '|' + text; }
@@ -126,8 +126,32 @@
       sayNow(LINES[pick] || LINES.bubbly, function () { r.classList.remove('busy'); mark(); });
     });
   }
+  /* each guide's hello is recorded in audio/guides/, so choosing a guide plays at once, even offline */
+  var SAMPLES = { bubbly: 1, sweet: 1, hyper: 1, buddy: 1, goofydad: 1, trailer: 1, surfer: 1, grandma: 1 }, sample = null;
+  function playSample(v, my) {
+    return new Promise(function (ok, no) {
+      try {
+        if (sample) { sample.pause(); sample = null; }
+        var a = new Audio('audio/guides/' + v + '.m4a'); sample = a;
+        a.onended = function () { ok(); };
+        a.onerror = function () { no(new Error('nosample')); };
+        var p = a.play(); if (p && p.catch) p.catch(no);
+        setTimeout(function () { if (my !== sayId) { a.pause(); ok(); } }, 50);
+      } catch (e) { no(e); }
+    });
+  }
   function sayNow(text, done) {
     var v = pick || 'bubbly', my = ++sayId;
+    if (sample) { try { sample.pause(); } catch (e) {} sample = null; }
+    if (SAMPLES[v] && text === LINES[v]) {
+      var finished = false, fin = function () { if (!finished) { finished = true; if (done) done(); } };
+      playSample(v, my).then(fin, function () { if (my !== sayId) return fin(); sayLive(text, v, my, fin); });
+      setTimeout(fin, 1500);   // the ✓ comes back quickly; the voice keeps playing
+      return;
+    }
+    sayLive(text, v, my, done);
+  }
+  function sayLive(text, v, my, done) {
     if (v === 'phone' || !navigator.onLine) {
       var u = new SpeechSynthesisUtterance(text); u.pitch = 1.35; u.rate = 1.05; nativeSpeakSafe(u); if (done) done(); return;
     }

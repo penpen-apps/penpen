@@ -1,6 +1,7 @@
 // penpen offline cache: keeps the app shell so it opens without internet.
-const V = 'penpen-v45';
+const V = 'penpen-v46';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'place.js', 'boot.js', 'voice.js', 'talk.js', 'ui.js', 'simple.js', 'expenses.js', 'pull.js', 'story.js', 'me.js', 'guides.js', 'more.js', 'polish.js', 'games.js', 'play.js', 'icon.svg', 'icon-192.png',
+  'audio/guides/bubbly.m4a', 'audio/guides/sweet.m4a', 'audio/guides/hyper.m4a', 'audio/guides/buddy.m4a', 'audio/guides/goofydad.m4a', 'audio/guides/trailer.m4a', 'audio/guides/surfer.m4a', 'audio/guides/grandma.m4a',
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 // Open instantly from the saved copy, then check GitHub for a newer one in the background.
