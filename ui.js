@@ -79,14 +79,19 @@
       box.innerHTML = '<a href="' + q + '" target="_blank" rel="noopener">🔎 Find number</a><button type="button" class="add">＋ Add</button>';
       m.replaceWith(box);
       box.querySelector('.add').onclick = function () {
-        box.innerHTML = '<input type="tel" inputmode="tel" placeholder="Paste or type the number" aria-label="Phone number for ' + name.replace(/"/g, '') + '"><button type="button" class="ok">Save</button>';
-        var inp = box.querySelector('input'); inp.focus();
+        var start = [].slice.call(box.childNodes);   // the 🔎 / ＋ buttons, to put back on Cancel or an empty Save
+        function back(note) { box.replaceChildren.apply(box, start); if (note) { var s = document.createElement('span'); s.className = 'saved'; s.textContent = note; box.appendChild(s); } }
+        box.innerHTML = '<input type="tel" inputmode="tel" placeholder="Paste or type the number" aria-label="Phone number for ' + name.replace(/"/g, '') + '"><button type="button" class="ok">Save</button><button type="button" class="no">Cancel</button><span class="saved" role="status" aria-live="polite"></span>';
+        var inp = box.querySelector('input'), msg = box.querySelector('[role=status]'); inp.focus();
+        box.querySelector('.no').onclick = function () { back(); };
         box.querySelector('.ok').onclick = function () {
-          var num = inp.value.trim(); if (num.replace(/\D/g, '').length < 7) { inp.focus(); return; }
+          var num = inp.value.trim();
+          if (!num) return back();   // nothing typed: just go back
+          if (num.replace(/\D/g, '').length < 7) { msg.textContent = 'That doesn\u2019t look like a phone number.'; inp.focus(); return; }
           box.innerHTML = '<span class="saved">Saving…</span>';
           window.ppCall('penpenLiveAction', [name + "'s number is " + num]).then(function () {
             box.innerHTML = '<span class="saved">✓ Saved</span><a href="tel:' + num.replace(/[^\d+]/g, '') + '">📞 Call</a>';
-          }, function (e) { box.innerHTML = '<span class="saved">Couldn\'t save: ' + e.message + '</span>'; });
+          }, function (e) { back('Couldn\u2019t save: ' + ((e && e.message) || 'try again')); });
         };
       };
     });
