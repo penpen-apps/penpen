@@ -131,7 +131,7 @@
     var c = navBtn('Crew'); if (c) c.click();
     var tries = 0, tapped = false;
     (function wait() {
-      var p = document.querySelector('#crew .pp-prof');
+      var p = document.querySelector('#crew .pp-prof.pp-mine');
       if (p) { fn(p); if (!stay && back && back !== 'Crew') setTimeout(function () { var b = navBtn(back); if (b) b.click(); }, 400); return; }
       var mine = [].slice.call(document.querySelectorAll('#crew .pp-list button')).filter(function (b) { return /· you/.test(b.textContent); })[0];
       if (mine && !tapped) { tapped = true; mine.click(); }
