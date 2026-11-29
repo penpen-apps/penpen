@@ -640,8 +640,11 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (res.mood) mood(res.mood);
     if (res.confirm) askCard(res.confirm);
     if (res.diary) { var dl = document.createElement('a'); dl.className = 'linkbtn'; dl.href = res.diary; dl.target = '_blank'; dl.rel = 'noopener'; dl.textContent = 'Open the diary ↗'; log.appendChild(dl); }
-    if (res.changed) { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; }
+    if (res.changed) changed();
   }
+  // something on the trip changed (typed chat, voice or a form): every screen reloads its numbers next time it opens
+  function changed() { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh(); }
+  window.ppChanged = changed;
   function askCard(c) {
     pending = c.id;
     var box = document.createElement('div'); box.className = 'ask'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', c.kicker);
@@ -771,7 +774,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     er.textContent = ''; var b = $('a-go'); b.disabled = true; b.textContent = 'Adding…';
     google.script.run.withSuccessHandler(function (r) {
       maybeAdded = '';
-      b.disabled = false; b.textContent = 'Add expense'; $('a-ok').style.display = 'block'; $('a-ok').textContent = '✅ Added: ' + r; moneyStale = true; todayStale = true; resetForm();
+      b.disabled = false; b.textContent = 'Add expense'; $('a-ok').style.display = 'block'; $('a-ok').textContent = '✅ Added: ' + r; changed(); resetForm();
     }).withFailureHandler(function (x) { if (x.weak) maybeAdded = same; er.textContent = x.message; b.disabled = false; b.textContent = 'Add expense'; }).addExpenseForm(o);
   };
 
@@ -879,7 +882,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
       c.appendChild(el('div', 'e', it.date + ' · ' + it.status + (it.entry ? ' · ' + it.entry : '')));
       var f = el('div', 'fixes');
       function btn(label, action, value, primary) { var b = el('button', 'fix' + (primary ? ' p' : ''), label); b.type = 'button'; b.onclick = function () { Array.prototype.forEach.call(f.children, function (x) { x.disabled = true; }); b.textContent = 'Saving…';
-        google.script.run.withSuccessHandler(function (t) { renderToday(t); moneyStale = true; renderReview(); }).withFailureHandler(function (e) { alert(e.message); renderReview(); }).penpenQuickFix(it.row, it.what, action, value); }; f.appendChild(b); }
+        google.script.run.withSuccessHandler(function (t) { changed(); renderToday(t); renderReview(); }).withFailureHandler(function (e) { alert(e.message); renderReview(); }).penpenQuickFix(it.row, it.what, action, value); }; f.appendChild(b); }
       if (it.kind === 'payer') { c.appendChild(el('div', 'e', 'Who paid?')); T.people.concat(['Pocket money']).forEach(function (p) { btn(p, 'payer', p); }); }
       else if (it.kind === 'notyet') btn('Mark as paid', 'paid', '', true);
       else if (it.kind === 'covered') btn('Paid back ✓', 'paidback', '', true);
