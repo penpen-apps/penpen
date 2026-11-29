@@ -91,7 +91,7 @@
         ['book', '🏨', 'Bookings', 'Hotels · Tours · Transport', OFF],
         ['diary', '📔', 'Diary', 'Memories · Photos · Notes', ''],
         ['play', '🎮', 'Garden', 'Feed penpen · Games · Quiz', OFF],
-        ['set', '⚙️', 'Settings', 'Guide · Voice · Scene · Trip sheet', ''],
+        ['set', '⚙️', 'Settings', 'Help · Trips · Choose your guide · Look', ''],
         ['priv', '🔒', 'Privacy and account', 'Location · Microphone · Clear this phone', '']
       ].map(function (x) { return '<button type="button" role="menuitem" data-m="' + x[0] + '"><i>' + x[1] + '</i><span><b>' + x[2] + '</b><small>' + x[3] + '</small>' + x[4] + '</span><u>›</u></button>'; }).join('') + '</div>';
     document.body.appendChild(m);

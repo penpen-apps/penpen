@@ -230,19 +230,19 @@
     function paint(editing, msg) {
       var m = meData(), P = prefs(), sheet = 'https://docs.google.com/spreadsheets/d/' + (localStorage.getItem('pp_trip_id') || SHEET_HOME) + '/edit';
       w.innerHTML = '<div class="top"><button class="back" aria-label="Back">‹</button><h2>' + (S ? 'Settings' : 'My profile') + '</h2></div><div class="wrapme">' +
-        (S ? '<details class="grp" open><summary><i>🐧</i><span>penpen and voice <small>Guide · Read replies out loud</small></span><span class="chev">▾</span></summary><div class="rows">' +
+        (S ? '<details class="grp"><summary><i>💬</i><span>Help and support <small>Quick tour · Privacy · About</small></span><span class="chev">▾</span></summary><div class="rows">' +
+          '<button type="button" data-x="tour"><span>Quick tour <small>penpen shows you around</small></span><span class="chev">›</span></button>' +
+          '<button type="button" data-x="priv"><span>Privacy and account <small>Location · Your data · Clear this phone</small></span><span class="chev">›</span></button>' +
+          '<button type="button" data-x="about"><span>About penpen <small>What penpen is · Built with Gemini</small></span><span class="chev">›</span></button></div></details>' +
+          '<details class="grp"><summary><i>🧳</i><span>Trips <small>My trips · Trip sheet</small></span><span class="chev">▾</span></summary><div class="rows">' +
+          '<button type="button" data-a="newtrip"><span>My trips <small>switch trips or start a new one</small></span><span class="chev">›</span></button>' +
+          '<a href="' + sheet + '" target="_blank" rel="noopener">Open this trip’s Google Sheet<span class="chev">↗</span></a></div></details>' +
+          '<details class="grp"><summary><i>🐧</i><span>Choose your guide <small>Who shows you around · Read replies out loud</small></span><span class="chev">▾</span></summary><div class="rows">' +
           '<div><span>Your guide <small>tap one to meet them</small></span><div class="gcar">' + guideChips() + '</div><p class="gdesc" id="pp-gdesc">' + esc(window.ppLook && window.ppLook.tag ? window.ppLook.name(guide()) + ' · ' + window.ppLook.tag(guide()) : '') + '</p></div>' +
           '<div class="swrow"><span>Read replies out loud <small>Off: penpen’s chat replies are text only. Talking to penpen and Translate always use voice.</small></span>' + (function () { var on = localStorage.getItem('pp_voice') === 'on'; return '<button type="button" data-k="aloud" data-v="' + (on ? 'off' : 'on') + '" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Read replies out loud"><i></i></button>'; })() + '</div></div></details>' +
           '<details class="grp"><summary><i>🎨</i><span>Look <small>Scene · Light or dark</small></span><span class="chev">▾</span></summary><div class="rows">' +
           '<div><span>Scene <small>colours the whole app</small></span><div class="chips">' + chips(SCENES, P.scene || 'auto', 'scene') + '</div></div>' +
           '<div><span>Appearance</span><div class="chips">' + chips(MODES, P.mode || 'auto', 'mode') + '</div></div></div></details>' +
-          '<details class="grp"><summary><i>🧳</i><span>Trips <small>My trips · Trip sheet</small></span><span class="chev">▾</span></summary><div class="rows">' +
-          '<button type="button" data-a="newtrip"><span>My trips <small>switch trips or start a new one</small></span><span class="chev">›</span></button>' +
-          '<a href="' + sheet + '" target="_blank" rel="noopener">Open this trip’s Google Sheet<span class="chev">↗</span></a></div></details>' +
-          '<details class="grp"><summary><i>💬</i><span>Help and support <small>Quick tour · Privacy · About</small></span><span class="chev">▾</span></summary><div class="rows">' +
-          '<button type="button" data-x="tour"><span>Quick tour <small>penpen shows you around</small></span><span class="chev">›</span></button>' +
-          '<button type="button" data-x="priv"><span>Privacy and account <small>Location · Your data · Clear this phone</small></span><span class="chev">›</span></button>' +
-          '<button type="button" data-x="about"><span>About penpen <small>What penpen is · Built with Gemini</small></span><span class="chev">›</span></button></div></details>' +
           '<div class="rows solo"><button type="button" data-a="install"><i>📲</i>Add penpen to my phone<span class="chev">›</span></button>' +
           '<button type="button" data-a="out"><i>↩︎</i>Sign out</button></div>'
         : '<div class="mecard"><div class="av">' + avatar() + '</div><div><div class="nm">' + esc(m.name) + '</div><div class="ph">' + (m.phone ? '📞 ' + esc(m.phone) : 'No phone number yet') + '</div></div>' +
