@@ -19,15 +19,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
-- **Kate's Claude (claimed Nov 30, 12:20 AM):** Talk to penpen takes 4+ seconds to connect; make it start talking faster.
-- **Kate's Claude (claimed Nov 30, 12:40 AM), Kate's list from 12:37 AM:**
-  - Home: tidy the header, no Prologue card, no itinerary, a cute penpen (not a flat drawing), the right "days to go".
-  - Itinerary: hold a stop and drag it up or down.
-  - Expenses: Total spent always fits.
-  - Diary: real penpen on the cover; open straight on the writing page; see earlier days by scrolling; delete a video; undo or delete an entry (or open the Doc, with a note to come back); ✕ on the writing page goes back to the diary, not to the last page.
-  - Choose your guide: tap a guide to hear it first; switching is a separate button.
-  - Settings: "Read replies out loud" fits on a phone and can be tapped.
-  - Get started: add games, diary, choosing a guide.
 
 ## Free to pick
 
@@ -39,6 +30,8 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #111 (Kate's Claude, Nov 30, 1:00 AM): Home without Prologue or itinerary, your own countdown, real penpen on the opening screen; Itinerary hold-and-drag stops; Total spent always fits; Diary opens on today's page with earlier days below, delete entries and videos, Doc note, ✕ closes the book; guides: tap to hear, then Make my guide; Read replies out loud fixed; tour covers diary, games, guides. Server version 30 (penpenMoveStops, penpenDiaryRemove).
+- #110: Talk starts in about 2 seconds (voice key fetched ahead, kept 9 minutes). Server version 30 (key lasts 10 minutes).
 - #107 (Kate's Claude, Nov 30, 12:15 AM): Diary as a full-screen book: cover first, contents page with Write / Talk on top, blank page to write, flip back; group and just me. Server version 29.
 - #106: Location: allow once (penpen remembers your yes; iPhone tip on the Privacy page).
 - #105: Choose your guide: "Are you sure?", then the new guide pops up with confetti and says hello.
