@@ -74,7 +74,8 @@
   var WX = { 0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'cloudy', 45: 'foggy', 48: 'foggy', 51: 'drizzle', 53: 'drizzle', 55: 'drizzle', 61: 'light rain', 63: 'rain', 65: 'heavy rain', 80: 'showers', 81: 'showers', 82: 'heavy showers', 95: 'thunderstorm', 96: 'thunderstorm', 99: 'thunderstorm' };
   var here = null, asking = false, perm = 'unknown';
   // weather where you are shows only when this phone already lets penpen use location (and you haven't switched it off here)
-  function locOn() { return perm === 'granted' && localStorage.getItem('pp_loc') !== 'off'; }
+  // iPhones often forget a website's location permission between visits, so a yes you gave penpen once counts (Kate: "should be only once")
+  function locOn() { var k = localStorage.getItem('pp_loc'); return k !== 'off' && (perm === 'granted' || (perm !== 'denied' && k === 'on')); }
   function checkPerm(cb) {
     if (!navigator.permissions || !navigator.permissions.query) { perm = localStorage.getItem('pp_loc') === 'on' ? 'granted' : 'prompt'; return cb && cb(); }
     navigator.permissions.query({ name: 'geolocation' }).then(function (r) { perm = r.state; r.onchange = function () { perm = r.state; if (perm === 'granted') fetchHere(true); paintWx(); }; cb && cb(); }, function () { cb && cb(); });
@@ -82,7 +83,7 @@
   function fetchHere(force) {
     if (!navigator.geolocation || asking || localStorage.getItem('pp_loc') === 'off') return;
     var c = get('pp_here', null);
-    if (c && !force && Date.now() - c.t < 30 * 60e3) { here = c; return paintWx(); }
+    if (c && !force && Date.now() - c.t < 60 * 60e3) { here = c; return paintWx(); }   // reuse where you were for an hour, so the phone asks less
     asking = true;
     navigator.geolocation.getCurrentPosition(function (p) {
       perm = 'granted'; localStorage.setItem('pp_loc', 'on');
@@ -119,7 +120,8 @@
     var lo = locOn(), blocked = perm === 'denied';
     var w = page('pp-priv', 'Privacy and account',
       '<div class="pc"><div class="ph"><i>📍</i><div><b>Location</b><small>' + (lo ? 'On. penpen shows the weather where you are. Nothing is sent with your name.' : blocked ? 'Off in your phone settings. Turn it on there if you want local weather.' : localStorage.getItem('pp_loc') === 'off' ? 'Switched off for penpen on this phone.' : 'Not shared. Allow it to see the weather where you are.') + '</small></div></div>' +
-      (blocked ? '' : '<button type="button" class="pbtn ' + (lo ? 'off' : 'on') + '" data-a="loc">' + (lo ? 'Withdraw' : 'I allow') + '</button>') + '</div>' +
+      (blocked ? '' : '<button type="button" class="pbtn ' + (lo ? 'off' : 'on') + '" data-a="loc">' + (lo ? 'Withdraw' : 'I allow') + '</button>') +
+      '</div>' + (/iphone|ipad/i.test(navigator.userAgent) && !blocked ? '<p class="pnote" style="margin:-4px 4px 12px">iPhone keeps asking? Open <b>Settings › Apps › Safari › Location</b> and choose <b>Allow</b>. Then it won’t ask again.</p>' : '') +
       '<div class="pc"><div class="ph"><i>🎙️</i><div><b>Microphone</b><small>Used only while you talk to penpen or translate. Your phone asks first, and you can change it in your phone’s settings.</small></div></div></div>' +
       '<h3 class="ptitle">What happens to your data</h3>' +
       '<div class="pc col"><ul class="plist">' +
@@ -539,7 +541,7 @@
   function start() {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     new MutationObserver(function () { clearTimeout(start.t); start.t = setTimeout(tick, 60); }).observe(document.body, { childList: true, subtree: true, characterData: true });
-    tick(); offline(); checkPerm(function () { if (perm === 'granted') fetchHere(); else paintWx(); }); setTimeout(flush, 3000);
+    tick(); offline(); checkPerm(function () { if (locOn()) fetchHere(); else paintWx(); }); setTimeout(flush, 3000);
     // first time on this phone: penpen shows you around
     setTimeout(function () { if (!get('pp_tour', 0) && localStorage.getItem('pp_sess') && !document.getElementById('pp-tour')) window.ppTour(); }, 2500);
   }
