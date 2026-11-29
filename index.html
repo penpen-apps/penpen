@@ -1548,16 +1548,26 @@ body.pp-viewer #crew .pp-prof:not(.pp-mine) .row2,body.pp-viewer #crew .pp-prof:
     if (f1 && f1.elements.email) { f1.elements.name.value = keep.name; f1.elements.email.value = keep.email; f1.elements.role.value = keep.role; if (keep.busy) { var sb0 = f1.querySelector('[type=submit]'); sb0.disabled = true; sb0.textContent = 'Adding\u2026'; } }
     paintQR();
   }
+  var CREW_RO = false;
+  window.ppCrewStale = function () { crewStale = true; };   // My profile saved something the buddies page shows
+  function nickLine(p) {   // what YOU call this person (from My profile → What you call people)
+    var n = PROFS && PROFS.myNicks && PROFS.myNicks[p.name];
+    return n ? '<br><b>You call ' + (p.isMe ? 'yourself' : 'them') + ':</b> ' + esc(n) : '';
+  }
   function profileCard(p) {
-    var h = '<div class="card pp-prof' + (p.isMe ? ' pp-mine' : '') + '"><div class="pp-ph">' + avatar(p.avatar, 84, 'full', true) + '<div><div class="kick">' + (p.isMe ? 'YOUR PROFILE \u00b7 WHAT EVERYONE SEES' : 'WHAT EVERYONE SEES') + '</div><div class="fred pp-h2">' + esc(p.name) + '</div><div class="pp-sub">' + esc(subLine(p.role, p.job)) + '</div></div></div>';
-    if (p.isMe) {
+    var h = '<div class="card pp-prof' + (p.isMe ? (CREW_RO ? ' pp-mine-ro' : ' pp-mine') : '') + '"><div class="pp-ph">' + avatar(p.avatar, 84, 'full', true) + '<div><div class="kick">' + (p.isMe ? 'YOUR PROFILE \u00b7 WHAT EVERYONE SEES' : 'WHAT EVERYONE SEES') + '</div><div class="fred pp-h2">' + esc(p.name) + '</div><div class="pp-sub">' + esc(subLine(p.role, p.job)) + '</div></div></div>';
+    if (p.isMe && CREW_RO) {
+      var mn = PROFS && PROFS.myNicks ? Object.keys(PROFS.myNicks).map(function (k) { return esc(k) + ': ' + esc(PROFS.myNicks[k]); }).join('<br>') : '';
+      h += '<p class="pp-line"><b>Phone:</b> ' + (p.phone ? esc(p.phone) : 'not added yet') + '<br><b>Flight:</b> ' + (p.flight ? esc(p.flight) : 'not added yet') +
+        (mn ? '<br><b>What you call people:</b><br>' + mn : '') + '</p><p class="pp-note">To change these, go to More \u203a My profile.</p>';
+    } else if (p.isMe) {
       h += '<label class="f" for="pf-fl">MY FLIGHT</label><input class="in" id="pf-fl" value="' + esc(p.flight) + '" placeholder="e.g. PR 103 \u00b7 Dec 2 \u00b7 seat 62C">'
         + '<label class="f" for="pf-ph">MY PHONE</label><input class="in" id="pf-ph" inputmode="tel" value="' + esc(p.phone) + '" placeholder="e.g. 0917 123 4567">'
         + '<div class="row2" style="margin-top:12px"><button type="button" class="btn p" data-pfsave="1">Save</button><button type="button" class="btn" data-edit="1">Edit my penguin</button></div><div class="ok" id="pf-ok" role="status"></div>' + settingsHtml();
     } else {
       var tel = String(p.phone || '').replace(/[^0-9+]/g, '');
       if (tel) h += '<div class="row2"><a class="btn p" href="tel:' + tel + '">Call</a><a class="btn" href="sms:' + tel + '">Message</a></div>';
-      h += '<p class="pp-line"><b>Flight:</b> ' + (p.flight ? esc(p.flight) : 'not added yet') + '<br><b>Phone:</b> ' + (p.phone ? esc(p.phone) : 'not added yet') + '</p>';
+      h += '<p class="pp-line"><b>Flight:</b> ' + (p.flight ? esc(p.flight) : 'not added yet') + '<br><b>Phone:</b> ' + (p.phone ? esc(p.phone) : 'not added yet') + nickLine(p) + '</p>';
     }
     return h + '<p class="pp-note">Always private: each person\u2019s own diary, and their \u201Cjust me\u201D spending if they hide it.</p></div>';
   }
@@ -1565,8 +1575,9 @@ body.pp-viewer #crew .pp-prof:not(.pp-mine) .row2,body.pp-viewer #crew .pp-prof:
     var b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.who !== undefined) {
       var w = +b.dataset.who, mine = PROFS.people[w] && PROFS.people[w].isMe;
-      if (mine && e.isTrusted && window.ppOpenMe) { CREW_SEL = w; renderCrew(); return window.ppOpenMe(); }   // your own row opens My profile (the app's own taps to fetch your card are not trusted, so no loop)
-      CREW_SEL = CREW_SEL === w ? -1 : w; renderCrew(); var pc = $('crew').querySelector('.pp-prof'); if (pc && !mine) pc.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+      // a real tap on your own row shows your details read-only (Kate, Nov 29); the app's own taps (My profile saving your phone) still get the edit form
+      CREW_RO = !!(mine && e.isTrusted);
+      CREW_SEL = mine && !e.isTrusted ? w : CREW_SEL === w ? -1 : w; renderCrew(); var pc = $('crew').querySelector('.pp-prof'); if (pc && !mine) pc.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     }
     else if (b.dataset.pref) { var kv = b.dataset.pref.split(':'); setPref(kv[0], kv[1]); renderCrew(); }
     else if (b.dataset.tour) openStart(4);

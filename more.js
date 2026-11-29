@@ -84,8 +84,8 @@
     var m = document.createElement('div'); m.id = 'pp-moremenu'; m.className = 'pp-page'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'More');
     var OFF = '<em class="off">Works offline</em>';
     m.innerHTML = '<div class="top"><button class="back" type="button" aria-label="Back">‹</button><h2>More</h2></div><div class="wrap">' +
-      '<button type="button" class="newtrip" data-m="newtrip"><i>＋</i><span><b>Start a new trip</b><small>Plan it with penpen and invite your travel buddies</small></span></button>' +
       [
+        ['me', '🐧', 'My profile', 'Phone · What you call people · My trips', ''],
         ['crew', '👥', 'Travel buddies', 'Who’s on the trip · Invite', OFF],
         ['safety', '🛟', 'Safety', 'SOS · Nearby help · Emergency contacts', '<em class="off">SOS calls work offline</em>'],
         ['book', '🏨', 'Bookings', 'Hotels · Tours · Transport', OFF],
@@ -93,7 +93,8 @@
         ['play', '🎮', 'Garden', 'Feed penpen · Games · Quiz', OFF],
         ['set', '⚙️', 'Settings', 'Help · Trips · Choose your guide · Look', ''],
         ['priv', '🔒', 'Privacy and account', 'Location · Microphone · Clear this phone', '']
-      ].map(function (x) { return '<button type="button" role="menuitem" data-m="' + x[0] + '"><i>' + x[1] + '</i><span><b>' + x[2] + '</b><small>' + x[3] + '</small>' + x[4] + '</span><u>›</u></button>'; }).join('') + '</div>';
+      ].map(function (x) { return '<button type="button" role="menuitem" data-m="' + x[0] + '"><i>' + x[1] + '</i><span><b>' + x[2] + '</b><small>' + x[3] + '</small>' + x[4] + '</span><u>›</u></button>'; }).join('') +
+      '<button type="button" class="newtrip" data-m="newtrip"><i>＋</i><span><b>Start a new trip</b><small>Plan it with penpen and invite your travel buddies</small></span></button></div>';
     document.body.appendChild(m);
     m.onclick = function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -101,6 +102,7 @@
       var k = b.dataset.m; if (!k) return;
       if (k === 'newtrip') { if (window.ppOpenTrips) window.ppOpenTrips(); return; }
       if (k === 'priv') { if (window.ppOpenPrivacy) window.ppOpenPrivacy(); return; }
+      if (k === 'me') { if (window.ppOpenMe) window.ppOpenMe(); return; }
       window.ppFromMore = true;
       if (VIEWS[k]) { view(k); window.ppNavGo('p-safety'); var sc = $('#p-safety .scroll'); if (sc) sc.scrollTop = 0; }
       else if (k === 'diary') { var d = document.getElementById('to-diary'); if (d) d.click(); }
@@ -439,7 +441,7 @@
     '#pp-moremenu .wrap > button:active{transform:scale(.98)}#pp-moremenu i{font-style:normal;font-size:26px;width:34px;text-align:center}#pp-moremenu span{flex:1}#pp-moremenu u{text-decoration:none;font-size:24px;color:var(--muted)}' +
     '#pp-moremenu b{display:block;font-weight:900;font-size:16px}#pp-moremenu small{display:block;color:var(--muted);font-size:13px;font-weight:700}' +
     '#pp-moremenu em.off{display:inline-block;font-style:normal;font-size:11px;font-weight:900;color:#237566;background:rgba(35,117,102,.12);border-radius:99px;padding:2px 8px;margin-top:5px}' +
-    '#pp-moremenu .newtrip{background:#237566!important;color:#fff!important}#pp-moremenu .newtrip i{background:rgba(255,255,255,.2);border-radius:50%;height:34px;line-height:34px;font-size:22px}#pp-moremenu .newtrip small{color:rgba(255,255,255,.85)}' +
+    '#pp-moremenu .newtrip{background:#237566!important;color:#fff!important;margin-top:18px}#pp-moremenu .newtrip i{background:rgba(255,255,255,.2);border-radius:50%;height:34px;line-height:34px;font-size:22px}#pp-moremenu .newtrip small{color:rgba(255,255,255,.85)}' +
     '#trip-ct:empty{display:none}#pp-cats{cursor:pointer}#pp-cats .pp-cat-t::after{content:" ▾";opacity:.6}body.pp-dash-on #pp-cats .pp-cat-t::after{content:" ▴"}' +
     '#pp-dash{padding:6px!important;margin-top:8px;font-family:' + F + '}' +
     '#pp-dash .dc{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:10px;border-radius:14px;cursor:pointer}' +
