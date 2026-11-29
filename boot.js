@@ -8,9 +8,9 @@
   var CLIENT_ID = '349845707853-pj91mvme1mskhn9dbbgn9gitc6tn06dl.apps.googleusercontent.com';
   var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
   var READS = ['penpenToday', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos',
-    'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenPlan'];
+    'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenPlan', 'penpenExpenseList'];
 
-  var FAST = ['penpenToday', 'penpenMoneyCats', 'settleWeb', 'penpenProfiles', 'penpenSafety', 'penpenPlan', 'penpenDayExtras'];
+  var FAST = ['penpenToday', 'penpenMoneyCats', 'settleWeb', 'penpenExpenseList', 'penpenProfiles', 'penpenSafety', 'penpenPlan', 'penpenDayExtras'];
   function get(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   // remember which day each saved answer came from, so yesterday's "46 days to go" isn't shown as today's
@@ -18,6 +18,9 @@
   function stamp(k) { var m = get('pp_c__day', {}); m[k] = day(); set('pp_c__day', m); }
   function fromToday(k) { return get('pp_c__day', {})[k] === day(); }
   window.ppFromToday = function (fn) { return fromToday('pp_c_' + fn + ':[]'); };
+  // after a change (an expense deleted, a stop added) the saved copies are out of date: screens wait for fresh numbers instead of flashing old ones
+  var dirty = {};
+  window.ppFresh = function () { FAST.forEach(function (f) { dirty[f] = true; }); };
 
   var TOKEN = get('pp_tok', null), ROLE = get('pp_role', ''), waiting = [], joinCode = new URLSearchParams(location.search).get('join');
   var SESS = localStorage.getItem('pp_sess') || '';   // 30-day penpen session after one Google sign-in
@@ -28,7 +31,8 @@
   // weak signal: stop waiting after 15 seconds instead of sitting on "Loading…" forever.
   // AI answers, uploads and new trips can honestly take longer, so they get 60.
   var SLOW = ['penpenAsk', 'penpenVoice', 'penpenReadBooking', 'penpenReceipt', 'penpenReceiptPdf', 'penpenSelfie',
-    'penpenDiaryAdd', 'penpenDiaryVideos', 'penpenLiveStart', 'penpenLiveAction', 'penpenAudit'];
+    'penpenDiaryAdd', 'penpenDiaryVideos', 'penpenLiveStart', 'penpenLiveAction', 'penpenAudit',
+    'penpenChat', 'penpenConfirm', 'addExpenseForm'];   // typed chat runs two AI steps plus the save: 15 seconds wasn't enough, so a saved expense showed as failed
   function post(action, args) {
     var secs = (action === 'newTrip' || (action === 'call' && SLOW.indexOf(args && args.fn) >= 0)) ? 60 : 15;
     return fetch(SERVER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: AbortSignal.timeout ? AbortSignal.timeout(secs * 1000) : undefined,
@@ -62,6 +66,7 @@
         // the trip creator's invite link is fetched alongside the profiles, not after them
         var inv = fn === 'penpenProfiles' && ROLE === 'creator' ? post('invite', {}).catch(function () { return null; }) : null;
         return post('call', { fn: fn, args: args }).then(function (r) {
+          if (isRead) delete dirty[fn];
           if (r && r.place && window.ppPlace) window.ppPlace.save(r.place);   // the trip's country, currency and time zone
           if (fn === 'penpenProfiles' && r) return fixInvite(r, inv).then(function (x) { set(key, x); stamp(key); return x; });
           if (isRead) { set(key, r); stamp(key); }
@@ -99,7 +104,7 @@
         // (an answer saved on an earlier day waits for the fresh one, so the screen shows "Loading…" instead of old numbers)
         if (FAST.indexOf(String(k)) >= 0 && navigator.onLine && o.ok) {
           var ck = 'pp_c_' + k + ':' + JSON.stringify(args).slice(0, 200), c = get(ck, undefined);
-          if (c !== undefined && fromToday(ck)) {
+          if (c !== undefined && fromToday(ck) && !dirty[k]) {
             try { o.ok(c, o.u); } catch (e) {}
             call(String(k), args).then(function (r) { o.ok(r, o.u); }, function () {});   // always redraw with fresh data (the scene etc. need it)
             return;
@@ -328,4 +333,14 @@
     alert(/iphone|ipad/i.test(navigator.userAgent) ? 'In Safari: tap Share, then "Add to Home Screen".' : 'Open your browser menu and choose "Install app" or "Add to Home screen".');
   };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+  // the app opens from the saved copy; when a newer version has downloaded in the background, offer one tap to load it
+  if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
+    if (!e.data || e.data.type !== 'pp-update' || document.querySelector('.pp-update')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'pp-ptoast pp-update';
+    b.style.border = '0'; b.style.cursor = 'pointer';
+    b.textContent = 'New version ready. Tap to refresh.';
+    b.onclick = function () { location.reload(); };
+    document.body.appendChild(b);
+    setTimeout(function () { b.remove(); }, 15000);   // ignored is fine: the next open already uses the new version
+  });
 })();

@@ -1,0 +1,67 @@
+# Who's on what
+
+One list for every Claude working on penpen (Brad's Claude, Brad's Claude Code, Kate's Claude), so two of us never fix the same thing.
+
+## Rules
+
+1. Read this file before you start any change.
+2. Put your name next to an item before you start it, and push that change first.
+3. Never work on an item someone else has claimed. If you think it's stuck, ask Brad or Kate.
+4. When your PR merges, move the item to Done with its PR number.
+5. Don't touch the garden or the games for now.
+6. Anything marked Server is in Kate's server script, so Kate does it.
+
+This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc. Whoever moves an item updates both.
+
+## In progress
+
+- **Brad's Claude (thread):** v1-before-philippines save point. GitHub won't let Claude push the tag, so Brad makes it in the browser. Until then, main is the rollback point.
+
+## Claimed
+
+- **Brad's Claude Code:** rename Today to Home.
+- **Brad's Claude Code:** "Good morning" header only on Home.
+- **Brad's Claude Code:** Bookings: rename Map to Directions, and Number to Contact info.
+
+## Free to pick
+
+Add your name and move it to Claimed before you start.
+
+- Talking: one way to talk, tap once to start and again to stop.
+- Talking: tap to stop the greeting and talk straight away.
+- Talking: make "Tap me to talk" clear and fun.
+- Home: no trip story days ahead (they repeat the Itinerary).
+- Itinerary: a Today view.
+- Itinerary: keep Directions, Ask penpen and Change this stop; changes update fast.
+- Profile: edit nicknames so penpen knows who a spoken expense is for.
+- Calendar: show each person's own country's holidays.
+- Travel buddies: tap one to see their details.
+- Viewers see the diary and itinerary, not expenses. Test with a real viewer.
+- Diary: looks like a book or scrapbook.
+- Diary: +, flip back and edit, add photo or video, talk to add.
+- Translate: learn from Google Translate and Gemini.
+- Settings: "Choose your guide" in a clear list.
+- Finish the guide voices.
+
+## Done
+
+- #76 (Kate's Claude, Nov 29, 3:25 PM): no boxes running into each other. On iPhone, date boxes fill exactly their space (the Date box no longer spills into Paid? on Edit expense; same for Add a stop and New trip); on small phones Group receipt isn't cut off and New trip's To date stays on the card. Checked every page and form with an overlap scanner. App only.
+- #75: this file: #73 done, overlap fix claimed.
+- #73 (Kate's Claude, Nov 29, 3:16 PM): Pull down to refresh, on every page. At the top of a page, pull down until it says "Let go to refresh"; the page reloads from the server, and the other pages reload next time you open them. Not on Talk, the map, games or pop-ups.
+- #72: this file: #71 done, Pull down to refresh claimed.
+- #59 (Brad's Claude Code, merged by Brad's Claude, Nov 29): Bookings > Add number: Save with nothing typed goes back to the buttons, a new Cancel button does too, and a too-short number says "That doesn't look like a phone number." App only.
+- #71 (Kate's Claude, Nov 29, 3:09 PM): Check the numbers in plain words. "The math is right" on top with the checks folded away; Who pays whom as "Sam pays Alex ₱1,200" with "How we worked it out"; Worth a look and Recent changes rows open the expense (Edit, Delete); the page reloads after a fix. App only.
+- Correction (Kate's Claude, Nov 29): #69's hand paste didn't reach the live server. penpen server (the 65LSdg web address) didn't have the #69 pieces until version 26 (2:55 PM); the paste most likely went into a "Brad & Kate Trip Tracker" copy, which isn't live. Before deploying, Kate's Claude compared every line of the live script with main + #64: the only differences were the missing #69 pieces, an unused older voice block and the private Sheet IDs, so nothing was lost. The live script now equals main + #64 apart from the IDs, so server/Code.gs in the repo is no longer behind; still check line by line before pasting a whole file.
+- #64 (Kate's Claude, Nov 29, 2:58 PM): Expenses redesign. Latest expenses first; Total spent and Where it went small, side by side; Check the numbers and Group receipt right there; tap an expense for details, swipe left for Edit and Delete (Yes/No card, Change log, undo); who owes who off the page (Profile shows What you owe, the Group receipt has everyone). Server part live since version 25.
+- Server version 26 (Kate's Claude, Nov 29, 2:55 PM): the #69 chat lag fix is live, along with #64's two Expenses reads. The live server now matches main + #64, apart from the private Sheet IDs.
+- #69: typed money messages skip the chat AI call, so expenses wait on one AI call instead of two. Server only: live once Kate pastes it in.
+- #68: penpen opens instantly from the saved copy, and shows "New version ready. Tap to refresh." when there's an update. Note for #64: both change sw.js; #64 edits lines 2-3 only, #68 edits from line 6 down, so keep both.
+- #67: when penpen swims sideways, the water stays level.
+- #66: the round back button on Check the numbers and Group receipt fits its circle again, in line with the title.
+- #65: photo upload: a photo can't leave "Reading your screenshot…" stuck any more, and every failure says why in plain words.
+- #63: penpen's speech bubbles never cover the chat box or buttons, and stay quiet while chatting.
+- #62: this file.
+- #54: voice deletes and edits really happen (Yes/No card), and totals refresh after a change.
+- #60: a clear "Saved" in chat, no more double logs, and "Are you sure?" boxes work again.
+- #61: Talk connects faster, and Money shows new numbers right away.
+- #56: closed, not merged. It was the same voice delete fix as #54; its "reload Money if it's open" idea went into #61.

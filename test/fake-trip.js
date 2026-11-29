@@ -86,6 +86,35 @@ function makeTrip(now = new Date()) {
     penpenFormData: () => ({ people, curs: ['PHP', 'USD'], defCur: 'PHP', cats: ['Accommodation', 'Activities & Tours', 'Transportation', 'Food & Drinks', 'Shopping & Other'], today: ymd(today), me }),
     penpenMoneyCats: () => ({ cats: { 'Accommodation': { PHP: 9000 }, 'Food & Drinks': { PHP: 4200 }, 'Transportation': { PHP: 3100 }, 'Activities & Tours': { PHP: 2100 } }, rate: 57.5 }),
     settleWeb: () => settleHtml,
+    // the Expenses list (newest first) and its edit/delete Yes/No cards
+    penpenExpenseList: () => {
+      const d = (o) => label(at(o), { weekday: 'short', month: 'short', day: 'numeric' }), k = (o) => ymd(at(o)), t = (o, h) => at(o).getTime() + h * 36e5;
+      const items = [
+        { row: 9, key: k(0), date: d(0), what: 'Ferry to Bohol', cat: 'Transportation', amt: 1500, cur: 'PHP', local: 1500, by: 'Alex', forr: 'Shared', paid: 'Paid', status: '✅ Split', entry: 'Sam owes Alex ₱500', notes: 'OceanJet, 3 tickets', addedBy: 'Alex', at: t(0, 9) },
+        { row: 8, key: k(0), date: d(0), what: 'Breakfast at Café Laguna', cat: 'Food & Drinks', amt: 1200, cur: 'PHP', local: 1200, by: 'Sam', forr: 'Shared', paid: 'Paid', status: '✅ Split', entry: 'Alex owes Sam ₱400', notes: '', addedBy: 'Sam', at: t(0, 8) },
+        { row: 7, key: k(-1), date: d(-1), what: 'Island hopping boat', cat: 'Activities & Tours', amt: 2100, cur: 'PHP', local: 2100, by: 'Jo', forr: 'Shared', paid: 'Paid', status: '✅ Split', entry: '', notes: '', addedBy: 'Jo', at: t(-1, 18) },
+        { row: 6, key: k(-1), date: d(-1), what: 'Sunscreen', cat: 'Shopping & Other', amt: 450, cur: 'PHP', local: 450, by: 'Alex', forr: 'Alex', paid: 'Paid', status: '👤 Personal', entry: 'Just for Alex · not in group totals', notes: '', addedBy: 'Alex', at: t(-1, 12) },
+        { row: 5, key: k(-2), date: d(-2), what: 'Rebooking fee', cat: 'Transportation', amt: 427, cur: 'PHP', local: 427, by: 'Sam', forr: 'Sam', paid: 'Not yet', status: '⏳ Not paid yet', entry: 'Sam will pay', notes: '', addedBy: 'Sam', at: t(-2, 15) },
+        { row: 4, key: k(-2), date: d(-2), what: 'Harbor View Hotel (2 nights)', cat: 'Accommodation', amt: 156.52, cur: 'USD', local: 9000, by: 'Alex', forr: 'Shared', paid: 'Paid', status: '✅ Split', entry: 'Sam owes Alex $52.17', notes: 'Booked on Agoda', addedBy: 'Alex', at: t(-2, 10) },
+      ];
+      return { sym: '₱', hsym: '$', local: 'PHP', home: 'USD', me, people, total: '₱18,400', totalSub: '$320', notYet: '₱427', notYetSub: '', pocket: '₱650', hasPocket: true,
+        cats: [{ name: 'Accommodation', amt: 9000 }, { name: 'Food & Drinks', amt: 4200 }, { name: 'Transportation', amt: 3100 }, { name: 'Activities & Tours', amt: 2100 }],
+        owe: [{ from: 'Sam', to: 'Alex', amt: '₱1,200.00' }, { from: 'Jo', to: 'Alex', amt: '₱800.00' }], needs: 1, items };
+    },
+    penpenAudit: () => ({ ok: true, stamp: label(today, { month: 'short', day: 'numeric', year: 'numeric' }) + ' 11:22 AM',
+      checks: [{ ok: true, name: 'Every cost is split exactly', detail: '4 entries, each split to the centavo' }, { ok: true, name: 'Who-owes-who adds up to zero', detail: 'What some get back equals what others owe (difference ₱0.00)' },
+        { ok: true, name: 'Dashboard matches penpen’s own recount', detail: 'Recounted every balance from scratch: same numbers' }, { ok: true, name: 'Pocket money adds up', detail: 'Put in ₱0.00 − spent ₱0.00 = ₱0.00 left' },
+        { ok: true, name: 'Currencies converted', detail: '1 USD entry converted' }],
+      issues: [{ kind: 'dup', row: 5, what: 'Rebooking fee', date: label(at(-2), { weekday: 'short', month: 'short', day: 'numeric' }), detail: 'Same day and amount as “Rebooking fee” — a double entry?' },
+        { kind: 'notyet', row: 5, what: 'Rebooking fee', date: label(at(-2), { weekday: 'short', month: 'short', day: 'numeric' }), detail: 'Not paid yet · ₱427.00 · Sam will pay' }],
+      settle: [{ from: 'Sam', to: 'Alex', amt: '₱1,200.00' }, { from: 'Jo', to: 'Alex', amt: '₱800.00' }],
+      people: [{ name: 'Alex', paid: '₱10,950.00', share: '₱8,950.00', balance: '₱2,000.00', bal: 2000 }, { name: 'Sam', paid: '₱1,200.00', share: '₱2,400.00', balance: '-₱1,200.00', bal: -1200 }, { name: 'Jo', paid: '₱2,100.00', share: '₱2,900.00', balance: '-₱800.00', bal: -800 }],
+      total: '₱18,400.00', log: [{ when: '11/29/2026', who: 'Kate', action: 'Deleted', entry: 'Rebooking fee', details: '427 PHP · Kate paid' }, { when: '11/27/2026', who: 'Sam', action: 'Added', entry: 'Rebooking fee', details: '₱427.00 · Sam will pay' }],
+      summary: 'All 5 checks passed — the math is right.' }),
+    penpenExpenseAsk: (kind, row, what, changes) => kind === 'delete'
+      ? { confirm: { id: 'fake-del', kicker: 'DELETE THIS?', title: what, lines: [{ label: '', from: '', to: '427.00 PHP · Sam paid' }], yes: 'Yes, delete it', no: 'No, keep it', danger: true } }
+      : { confirm: { id: 'fake-edit', kicker: 'CHANGE THIS?', title: what, lines: Object.keys(changes || {}).map((k) => ({ label: k, from: '(before)', to: String(changes[k]) })), yes: 'Yes, change it', no: 'No' } },
+    penpenConfirm: (id, yes) => yes ? { replies: [id === 'fake-del' ? '🗑 Deleted Rebooking fee. Say “undo” if that was a mistake.' : 'Done! Changed.'], changed: true } : { replies: ['Okay, I left it as it was.'] },
     penpenDiaryInfo: () => ({ group: '', me: '' }),
     penpenDiaryVideos: () => [],
   };
