@@ -58,6 +58,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #62: this file.
 - #54: voice deletes and edits really happen (Yes/No card), and totals refresh after a change.
 - #60: a clear "Saved" in chat, no more double logs, and "Are you sure?" boxes work again.
 - #61: Talk connects faster, and Money shows new numbers right away.
