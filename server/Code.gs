@@ -4625,11 +4625,20 @@ var PPC_OLDVOICE = { lola: 'grandma', Puck: 'bubbly', Leda: 'sweet', Fenrir: 'hy
 function ppcPersona_(k) { k = PPC_OLDVOICE[k] || k; return PPC_PERSONAS[k] ? k : 'bubbly'; }
 var PPC_MOODS = ['happy', 'excited', 'cloudy', 'sleep', 'concierge'];
 
+// A plain money message ("Taxi 300 pesos, Kate paid") needs only the expense step, so it skips the chat AI call.
+// Questions ("is 300 pesos fair?") still go the normal way.
+function ppcLooksMoney_(t) {
+  t = String(t || '');
+  if (!/\d/.test(t) || /\?/.test(t) || /^\s*(how|what|whats|what's|is|are|should|can|could|where|why|when|which|do|does|did|would|will)\b/i.test(t)) return false;
+  return /[$₱¥€£]|\b(paid|pay|pays|owe|owes|owed|spent|spend|cost|costs|split|pesos?|php|yen|jpy|usd|dollars?|bucks|baht|euros?)\b/i.test(t);
+}
+
 function penpenChat(text, history, persona) {
   var P = PPC_PERSONAS[ppcPersona_(persona)];
   var T0 = Date.now(); PPC_T = [];
   text = String(text || '').slice(0, 1000);
   history = (history || []).slice(-12);
+  if (ppcLooksMoney_(text)) return penpenAsk(text);   // money message: one AI call instead of two
   var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
   if (!key) return penpenAsk(text);
   var me = '';
