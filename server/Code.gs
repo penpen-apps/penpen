@@ -4813,9 +4813,22 @@ function ppcLiveTalk_(persona) {
 
 // What the Talk space calls when penpen decides to do something (log expense, who owes…).
 function penpenLiveAction(request) {
-  var r = penpenAsk(String(request || '').slice(0, 500));
+  // Voice chat. A change that needs a yes (like deleting an expense) comes back from penpenAsk as a Yes/No card,
+  // which voice has no screen for: hand the voice model the question and the card's id instead of the card's words,
+  // so it asks out loud and only says "done" after it sends CONFIRM <id> (or CANCEL <id>).
+  var req = String(request || '').slice(0, 500);
+  var m = req.match(/^\s*(CONFIRM|CANCEL)\s+([A-Za-z0-9-]{4,40})\s*[.!]?\s*$/i);
+  var r = m ? penpenConfirm(m[2], m[1].toUpperCase() === 'CONFIRM') : penpenAsk(req);
   var said = r && r.replies ? r.replies.map(function (x) { return typeof x === 'string' ? x : (x.text || x.t || ''); }).join(' ') : '';
-  return { result: said || 'Done.' };
+  if (r && r.confirm && r.confirm.id) {
+    var c = r.confirm;
+    var lines = (c.lines || []).map(function (l) { return [l.label, l.from ? l.from + ' -> ' + l.to : l.to].filter(function (x) { return x; }).join(': '); }).join('; ');
+    return { result: 'NOT DONE YET: this needs the person\'s yes first. ' + (said ? said + ' ' : '') +
+      'Ask them out loud: "' + c.title + (lines ? ' (' + lines + ')' : '') + '?" ' +
+      'If they say yes, call penpen_action with request "CONFIRM ' + c.id + '". If they say no, call it with "CANCEL ' + c.id + '". ' +
+      'Do not tell them it is done until the CONFIRM call says so.', changed: false };
+  }
+  return { result: said || 'Done.', changed: !!(r && r.changed) };
 }
 
 /* ================= Find a business's phone number with Google Search (new) ================= */

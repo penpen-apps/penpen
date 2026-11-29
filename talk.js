@@ -238,11 +238,18 @@
     }
   }
 
+  // a change made by voice: show it on screen right away (not only out loud) and refresh Money
+  function changed(text) {
+    if (window.ppChanged) window.ppChanged();
+    var t = String(text || '').replace(/\s*Say \u201Cundo\u201D if that was a mistake\.?/, '').slice(0, 120);
+    var d = document.createElement('div'); d.className = 'pp-ptoast'; d.setAttribute('role', 'status'); d.style.zIndex = '100000'; d.textContent = '\u2705 ' + (t || 'Done');
+    document.body.appendChild(d); setTimeout(function () { d.remove(); }, 4200);
+  }
   function doTools(calls) {
     status('On it…');
     Promise.all(calls.map(function (c) {
       var req = (c.args && c.args.request) || '';
-      return window.ppCall('penpenLiveAction', [req]).then(function (r) { return { id: c.id, name: c.name, response: { result: r.result } }; },
+      return window.ppCall('penpenLiveAction', [req]).then(function (r) { if (r && r.changed) changed(r.result); return { id: c.id, name: c.name, response: { result: r.result } }; },
         function (e) { return { id: c.id, name: c.name, response: { result: 'That did not work: ' + e.message } }; });
     })).then(function (responses) {
       if (S && S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));

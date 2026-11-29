@@ -640,7 +640,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (res.mood) mood(res.mood);
     if (res.confirm) askCard(res.confirm);
     if (res.diary) { var dl = document.createElement('a'); dl.className = 'linkbtn'; dl.href = res.diary; dl.target = '_blank'; dl.rel = 'noopener'; dl.textContent = 'Open the diary ↗'; log.appendChild(dl); }
-    if (res.changed) { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; }
+    if (res.changed) window.ppChanged();
   }
   function askCard(c) {
     pending = c.id;
@@ -729,6 +729,11 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (wp) wp.parentNode.insertBefore(owe, wp.nextSibling);
     owe.classList.add('owe-sm');
   }
+  // something on the trip changed (chat, voice, Yes/No card): mark screens for reloading, and reload Money now if it's open
+  window.ppChanged = function () {
+    moneyStale = true; todayStale = true; planStale = true; safetyStale = true;
+    if ($('p-money').classList.contains('on')) loadMoney();
+  };
   function loadMoney() {
     $('money').innerHTML = '<div class="muted">Loading…</div>';
     google.script.run.withSuccessHandler(function (h) { $('money').innerHTML = h.replace('class="card hero"', 'class="card hero2"'); moneyStale = false; tidyMoney(); })
