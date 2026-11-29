@@ -22,25 +22,24 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 - **Brad's Claude Code:** rename Today to Home.
 - **Brad's Claude Code:** "Good morning" header only on Home.
 - **Brad's Claude Code:** Bookings: rename Map to Directions, and Number to Contact info.
+- **Brad's Claude (thread), claimed Nov 29:** Talking: one way to talk, tap once to start and again to stop; a tap stops the greeting so you can talk straight away. (talk.js only)
+- **Brad's Claude (thread), claimed Nov 29:** Itinerary: a Today view (keeps Directions, Ask penpen and Change this stop).
+- **Brad's Claude (thread), claimed Nov 29:** Travel buddies: tap one to see their details.
+- **Brad's Claude (thread), claimed Nov 29:** Settings: "Choose your guide" in a clear list (Help and support, Trips, Choose your guide).
 
 ## Free to pick
 
 Add your name and move it to Claimed before you start.
 
-- Talking: one way to talk, tap once to start and again to stop.
-- Talking: tap to stop the greeting and talk straight away.
 - Talking: make "Tap me to talk" clear and fun.
 - Home: no trip story days ahead (they repeat the Itinerary).
-- Itinerary: a Today view.
 - Itinerary: keep Directions, Ask penpen and Change this stop; changes update fast.
 - Profile: edit nicknames so penpen knows who a spoken expense is for.
 - Calendar: show each person's own country's holidays.
-- Travel buddies: tap one to see their details.
 - Viewers see the diary and itinerary, not expenses. Test with a real viewer.
 - Diary: looks like a book or scrapbook.
 - Diary: +, flip back and edit, add photo or video, talk to add.
 - Translate: learn from Google Translate and Gemini.
-- Settings: "Choose your guide" in a clear list.
 - Finish the guide voices.
 
 ## Done
