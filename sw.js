@@ -1,9 +1,14 @@
 // penpen offline cache: keeps the app shell so it opens without internet.
-const V = 'penpen-v48';
+const V = 'penpen-v49';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'place.js', 'boot.js', 'voice.js', 'talk.js', 'ui.js', 'simple.js', 'expenses.js', 'pull.js', 'story.js', 'me.js', 'guides.js', 'more.js', 'polish.js', 'games.js', 'play.js', 'icon.svg', 'icon-192.png',
   'audio/guides/bubbly.m4a', 'audio/guides/sweet.m4a', 'audio/guides/hyper.m4a', 'audio/guides/buddy.m4a', 'audio/guides/goofydad.m4a', 'audio/guides/trailer.m4a', 'audio/guides/surfer.m4a', 'audio/guides/grandma.m4a',
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+// throw away older saved copies, or caches.match() keeps finding the oldest one and phones never see updates
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('penpen-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())
+    .then(() => self.clients.matchAll({ type: 'window' })).then(cs => cs.forEach(c => c.postMessage({ type: 'pp-update' }))));
+});
 // Open instantly from the saved copy, then check GitHub for a newer one in the background.
 // If anything changed, the open page shows "New version ready" (boot.js) so one tap loads it.
 let checking = 0, changed = false, tell = null;
@@ -25,7 +30,7 @@ self.addEventListener('fetch', e => {
   const key = page ? new Request(u.origin + u.pathname) : e.request;
   // same-site files: always ask GitHub if there's a newer copy (cheap check)
   const req = !mine ? e.request : page ? new Request(u.href, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(e.request, { cache: 'no-cache' });
-  const work = caches.match(key).then(old => {
+  const work = caches.open(V).then(c => c.match(key)).then(old => {   // only this version's saved copy
     checking++;
     const net = fetch(req);
     const save = net.then(r => {
@@ -37,6 +42,6 @@ self.addEventListener('fetch', e => {
     return { old, net, save };
   });
   // saved copy right away; only wait on the network when there's no saved copy yet
-  e.respondWith(work.then(w => w.old || w.net.catch(() => caches.match(page ? 'index.html' : key).then(m => m || Response.error()))));
+  e.respondWith(work.then(w => w.old || w.net.catch(() => caches.open(V).then(c => c.match(page ? 'index.html' : key)).then(m => m || Response.error()))));
   e.waitUntil(work.then(w => w.save));
 });

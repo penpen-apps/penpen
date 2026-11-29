@@ -131,7 +131,7 @@
     var c = navBtn('Crew'); if (c) c.click();
     var tries = 0, tapped = false;
     (function wait() {
-      var p = document.querySelector('#crew .pp-prof');
+      var p = document.querySelector('#crew .pp-prof.pp-mine');
       if (p) { fn(p); if (!stay && back && back !== 'Crew') setTimeout(function () { var b = navBtn(back); if (b) b.click(); }, 400); return; }
       var mine = [].slice.call(document.querySelectorAll('#crew .pp-list button')).filter(function (b) { return /· you/.test(b.textContent); })[0];
       if (mine && !tapped) { tapped = true; mine.click(); }
@@ -340,7 +340,8 @@
     var days = document.getElementById('days');
     if (days) { var w = [].slice.call(days.querySelectorAll('button')).filter(function (b) { return /whole trip/i.test(b.textContent); })[0];
       if (w && w.parentNode.firstElementChild !== w) w.parentNode.insertBefore(w, w.parentNode.firstElementChild);
-      if (w && !tidy.whole && days.offsetParent) { tidy.whole = 1; w.click(); } }   // open the Plan on the whole trip
+      var live = days.querySelector('button[data-live]');
+      if ((live || w) && !tidy.whole && days.offsetParent) { tidy.whole = 1; (live || w).click(); } }   // open the Plan on Today during the trip, else on the whole trip
     buddies(); dress();
     var fr = document.querySelector('#p-safety .fred');
     if (fr && /Travel buddies & contacts/.test(fr.textContent)) fr.childNodes.forEach(function (n) { if (n.nodeType === 3 && /Travel buddies & contacts/.test(n.textContent)) n.textContent = n.textContent.replace('Travel buddies & contacts', 'Travel buddies & safety'); });
