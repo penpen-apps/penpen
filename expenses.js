@@ -22,7 +22,7 @@
     '#pp-x .ppx-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;margin-bottom:10px}' +
     '#pp-x .ppx-top>.card{margin:0;padding:12px 14px;min-width:0}' +
     '#pp-x .k{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}' +
-    '#pp-x .ppx-v{font-family:Fredoka,Nunito,sans-serif;font-weight:500;font-size:26px;line-height:1.15;margin:4px 0 0;overflow-wrap:anywhere}' +
+    '#pp-x .ppx-swap{float:right;margin:-6px -6px 0 0;min-width:44px;min-height:32px;border:0;border-radius:99px;background:rgba(35,117,102,.12);color:#1D5E52;font:800 12px Nunito,sans-serif}#pp-x .ppx-v{font-family:Fredoka,Nunito,sans-serif;font-weight:500;font-size:26px;line-height:1.15;margin:4px 0 0;overflow-wrap:anywhere}' +
     '#pp-x .ppx-sub{font-size:13px;color:var(--muted)}' +
     '#pp-x .ppx-mini{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.5}' +
     '#pp-x .ppx-mini b{color:var(--ink);font-weight:700}' +
@@ -117,6 +117,8 @@
   function call(fn, args) { return window.ppCall ? window.ppCall(fn, args || []) : Promise.reject(new Error('penpen is still starting')); }
 
   /* ---------- the page ---------- */
+  // which currency the Total spent card shows big: the trip's local one (default) or your home one; this phone remembers
+  function homeBig() { try { return localStorage.getItem('pp_x_big') === 'home' && !!(D && D.totalSub); } catch (e) { return false; } }
   function draw() {
     var pane = $('p-money'), sc = pane && pane.querySelector('.scroll'); if (!sc || !D) return;
     var box = $('pp-x'); if (!box) { box = document.createElement('div'); box.id = 'pp-x'; sc.insertBefore(box, sc.firstChild); }
@@ -130,7 +132,8 @@
     var items = D.items || [];
     box.innerHTML =
       '<div class="ppx-top">' +
-        '<div class="card"><div class="k">Total spent</div><div class="ppx-v">' + esc(D.total || '—') + '</div>' + (D.totalSub ? '<div class="ppx-sub">' + esc(D.totalSub) + '</div>' : '') +
+        '<div class="card"><div class="k">Total spent' + (D.totalSub ? '<button type="button" class="ppx-swap" data-a="swap" aria-label="Show ' + esc(homeBig() ? D.local : D.home) + ' bigger">⇄ ' + esc(homeBig() ? D.sym : D.hsym) + '</button>' : '') + '</div>' +
+          '<div class="ppx-v">' + esc((homeBig() ? D.totalSub : D.total) || '—') + '</div>' + (D.totalSub ? '<div class="ppx-sub">' + esc(homeBig() ? D.total : D.totalSub) + '</div>' : '') +
           (mini.length ? '<div class="ppx-mini">' + mini.join('<br>') + '</div>' : '') + '</div>' +
         '<div class="card"><div class="k">Where it went</div>' + (tot ? '<div class="ppx-bar" role="img" aria-label="' + esc(cats.map(function (c) { return c.name + ' ' + Math.round(c.amt / tot * 100) + '%'; }).join(', ')) + '">' +
           cats.map(function (c) { return '<i style="width:' + Math.max(2, c.amt / tot * 100) + '%;background:' + (COL[c.name] || '#9AA7B4') + '"></i>'; }).join('') + '</div><div class="ppx-leg">' + leg + '</div>'
@@ -184,6 +187,7 @@
     var a = b.dataset.a, r = b.closest('.ppx-row'), it = r && D ? D.items[+r.dataset.i] : null;
     if (r && r.classList.contains('open') && a === 'open') { shut(r); return; }
     if (a === 'add') { var ta = $('to-add'); if (ta && ta.onclick) ta.onclick(); return; }
+    if (a === 'swap') { try { localStorage.setItem('pp_x_big', homeBig() ? 'local' : 'home'); } catch (e) {} draw(); return; }
     if (a === 'audit') { var au = $('to-audit'); if (au) au.click(); return; }
     if (a === 'rcpt') { var rc = $('to-rcpt'); if (rc) rc.click(); return; }
     if (a === 'more') { SHOW = 1e9; draw(); return; }
