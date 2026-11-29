@@ -15,8 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Brad's Claude:** pages open instantly from the saved copy, with a tap to load updates (PR #68, waiting on Brad's yes). Note: #68 and Kate's Claude's #64 both change sw.js. #64 edits lines 2-3 only, #68 edits from line 6 down, so whichever merges second keeps both.
-- **Brad's Claude:** typed chat replies lag. The cause is on the server (two AI calls for an expense), so it's a note for Kate. (Talk connecting faster is done, see #61.)
+- **Server (Kate):** typed chat replies lag on expenses, because the server makes two AI calls in a row. Brad is sending Kate a note with options; waiting on Kate.
 
 ## Claimed
 
@@ -55,6 +54,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #68: penpen opens instantly from the saved copy, and shows "New version ready. Tap to refresh." when there's an update. Note for #64: both change sw.js; #64 edits lines 2-3 only, #68 edits from line 6 down, so keep both.
 - #67: when penpen swims sideways, the water stays level.
 - #66: the round back button on Check the numbers and Group receipt fits its circle again, in line with the title.
 - #65: photo upload: a photo can't leave "Reading your screenshot…" stuck any more, and every failure says why in plain words.
