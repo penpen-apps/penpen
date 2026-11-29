@@ -31,7 +31,8 @@
   // weak signal: stop waiting after 15 seconds instead of sitting on "Loading…" forever.
   // AI answers, uploads and new trips can honestly take longer, so they get 60.
   var SLOW = ['penpenAsk', 'penpenVoice', 'penpenReadBooking', 'penpenReceipt', 'penpenReceiptPdf', 'penpenSelfie',
-    'penpenDiaryAdd', 'penpenDiaryVideos', 'penpenLiveStart', 'penpenLiveAction', 'penpenAudit'];
+    'penpenDiaryAdd', 'penpenDiaryVideos', 'penpenLiveStart', 'penpenLiveAction', 'penpenAudit',
+    'penpenChat', 'penpenConfirm', 'addExpenseForm'];   // typed chat runs two AI steps plus the save: 15 seconds wasn't enough, so a saved expense showed as failed
   function post(action, args) {
     var secs = (action === 'newTrip' || (action === 'call' && SLOW.indexOf(args && args.fn) >= 0)) ? 60 : 15;
     return fetch(SERVER, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: AbortSignal.timeout ? AbortSignal.timeout(secs * 1000) : undefined,

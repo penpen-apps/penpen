@@ -59,6 +59,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .me{align-self:flex-end;background:var(--accent);color:var(--accentInk);border-radius:20px 20px 6px 20px}
 .pp{align-self:flex-start;background:var(--card);border-radius:20px 20px 20px 6px}
 .pp.bad{background:var(--warnSoft);color:var(--warn)}
+.msg.saved{align-self:flex-start;background:var(--accentSoft);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:600}
 .ask{align-self:flex-start;width:92%;background:var(--card);border:3px solid var(--sun);border-radius:20px 20px 20px 6px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .ask .k{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em}
 .ask .t{font-size:15px;font-weight:600}
@@ -640,7 +641,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (res.mood) mood(res.mood);
     if (res.confirm) askCard(res.confirm);
     if (res.diary) { var dl = document.createElement('a'); dl.className = 'linkbtn'; dl.href = res.diary; dl.target = '_blank'; dl.rel = 'noopener'; dl.textContent = 'Open the diary ↗'; log.appendChild(dl); }
-    if (res.changed) changed();
+    if (res.changed) { changed(); if (!res.confirm && !(res.replies || []).some(function (r) { return /^⚠️/.test(r); })) { var sv = add('saved', '\u2705 Saved'); sv.setAttribute('role', 'status'); } }
   }
   // something on the trip changed (typed chat, voice or a form): every screen reloads its numbers next time it opens
   function changed() { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh(); }
@@ -664,24 +665,28 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (c.choice) { var cx = document.createElement('button'); cx.type = 'button'; cx.className = 'linkbtn'; cx.textContent = 'Don’t save'; cx.onclick = function () { yes.disabled = no.disabled = cx.disabled = true; pending = null; add('pp', 'Okay, not saved.'); }; box.appendChild(cx); }
     log.appendChild(box); log.scrollTop = log.scrollHeight;
     speak(c.kicker.toLowerCase().replace('?', '') + ': ' + c.title + '?');
-    function answer(ok) { yes.disabled = no.disabled = true; (ok ? yes : no).style.outline = '3px solid var(--sun)'; confirm(c.id, ok); }
+    function answer(ok) { yes.disabled = no.disabled = true; (ok ? yes : no).style.outline = '3px solid var(--sun)'; confirmAsk(c.id, ok); }
     yes.onclick = function () { answer(true); }; no.onclick = function () { answer(false); };
     box._answer = answer;
     lastAsk = box;
   }
   var lastAsk = null;
-  function confirm(id, ok) {
+  // named confirmAsk, not confirm: a local confirm() hid the browser's "Are you sure?" box from the rest of this page
+  function confirmAsk(id, ok) {
     pending = null; typing(true);
     google.script.run.withSuccessHandler(show).withFailureHandler(fail).penpenConfirm(id, ok);
   }
-  function fail(e) { typing(false); busy = false; add('pp bad', '⚠️ ' + (e && e.message ? e.message : e)); mood('cloudy'); }
+  var lastSent = '', maybeSent = '';
+  function fail(e) { typing(false); busy = false; if (e && e.weak) maybeSent = lastSent; add('pp bad', '⚠️ ' + (e && e.message ? e.message : e)); mood('cloudy'); }
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
     if (pending && lastAsk) {
       if (/^(yes|yeah|yep|yup|sure|ok(ay)?|go ahead|do it|correct|oo|opo)\b/i.test(text)) { add('me', text); lastAsk._answer(true); return; }
       if (/^(no|nope|nah|cancel|don'?t|hindi)\b/i.test(text)) { add('me', text); lastAsk._answer(false); return; }
     }
-    add('me', text); $('say').value = ''; busy = true; typing(true); mood('concierge');
+    // a message that got no answer may still have gone through: ask before sending the same thing again
+    if (maybeSent === text && !window.confirm('Your last message got no answer, so penpen may already have done it. Send it again anyway?')) return;
+    add('me', text); $('say').value = ''; busy = true; typing(true); mood('concierge'); lastSent = text; maybeSent = '';
     google.script.run.withSuccessHandler(function (r) { busy = false; show(r); }).withFailureHandler(fail).penpenAsk(text);
   }
   $('sayf').onsubmit = function (e) { e.preventDefault(); send($('say').value); };
