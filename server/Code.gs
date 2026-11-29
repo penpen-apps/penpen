@@ -14,9 +14,9 @@ var SRV_CAN = {
 // Functions the app may call, and what each needs. Anything not listed is refused.
 var SRV_FN = {
   read:  ['penpenToday', 'penpenVoice', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos',
-          'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenReceipt', 'penpenReceiptPdf', 'penpenPlan', 'penpenAudit', 'penpenExpenseList'],
+          'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenReceipt', 'penpenReceiptPdf', 'penpenPlan', 'penpenAudit', 'penpenExpenseList', 'penpenDiaryBook'],
   write: ['penpenAsk', 'penpenReadBooking', 'penpenFindNumber', 'penpenChat', 'penpenLiveStart', 'penpenLiveAction', 'penpenConfirm', 'addExpenseForm', 'penpenDiaryAdd', 'penpenDiaryRemoveVideo', 'penpenSaveProfile',
-          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript', 'penpenExpenseAsk', 'penpenSaveNicknames'],
+          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript', 'penpenExpenseAsk', 'penpenSaveNicknames', 'penpenDiaryEdit'],
   admin: ['penpenLiveModels', 'penpenSetBudget', 'penpenQuickFix', 'penpenSetLiveLink']
 };
 var __PP_EMAIL = '';
@@ -4084,6 +4084,95 @@ function penpenDiaryAdd(entry) {
   doc.saveAndClose();
   return {ok: true, kind: kind, url: 'https://docs.google.com/document/d/' + id + '/edit',
     msg: '📔 Saved to ' + (kind === 'group' ? 'the group diary' : 'your private diary') + (entry.video && entry.video.data ? ' with your video' : (entry.photo && entry.photo.data ? ' with your photo' : '')) + '.'};
+}
+
+/* ---- The diary as a book in the app: one page per day, each entry with who, time, words, photos and videos.
+   Reads the same Google Doc penpenDiaryAdd writes. Photos come back only for the page you open (they are big). ---- */
+const PP_STAMP_RE = /^(.+) · (\d{1,2}:\d{2}\s?[AP]M)$/;
+function ppDiaryParse_(b) {
+  const days = []; let day = null, ent = null;
+  const P = DocumentApp.ElementType.PARAGRAPH, H2 = DocumentApp.ParagraphHeading.HEADING2;
+  for (let i = 0; i < b.getNumChildren(); i++) {
+    const c = b.getChild(i); if (c.getType() !== P) continue;
+    const para = c.asParagraph(), t = para.getText();
+    if (para.getHeading() === H2) { day = {title: t, entries: []}; days.push(day); ent = null; continue; }
+    if (!day) continue;
+    const st = t.match(PP_STAMP_RE), tx = para.editAsText();
+    if (st && t.length && tx.isBold(0)) { ent = {who: st[1], time: st[2], stamp: t, text: [], photos: [], videos: [], captions: []}; day.entries.push(ent); continue; }
+    if (!ent) { if (!t.trim() && !para.getNumChildren()) continue; ent = {who: '', time: '', stamp: '', text: [], photos: [], videos: [], captions: []}; day.entries.push(ent); }
+    let img = null, link = '';
+    for (let j = 0; j < para.getNumChildren(); j++) {
+      const ch = para.getChild(j);
+      if (ch.getType() === DocumentApp.ElementType.INLINE_IMAGE) { img = ch.asInlineImage(); link = img.getLinkUrl() || link; }
+      else if (ch.getType() === DocumentApp.ElementType.TEXT && ch.asText().getText().length) link = ch.asText().getLinkUrl(0) || link;
+    }
+    if (img && link) { ent.videos.push({url: link, thumb: img, label: ''}); continue; }
+    if (img) { ent.photos.push(img); continue; }
+    if (link && /drive\.google\.com/.test(link)) { const v = ent.videos.find(x => x.url === link); if (v) v.label = t; else ent.videos.push({url: link, thumb: null, label: t}); continue; }
+    if (!t.trim()) continue;
+    if (tx.isItalic(0)) { ent.captions.push(t); continue; }
+    ent.text.push(t);
+  }
+  return days;
+}
+function ppDiaryImg_(img) {
+  try { const bl = img.getBlob(), by = bl.getBytes(); if (by.length > 2500000) return ''; return 'data:' + (bl.getContentType() || 'image/jpeg') + ';base64,' + Utilities.base64Encode(by); } catch (e) { return ''; }
+}
+/** {kind, me, days: [{title, n}], page, day: {title, entries: [{who, time, stamp, text, mine, photos: [dataUrl], videos: [{url, label, thumb}], caption}]}} */
+function penpenDiaryBook(kind, page) {
+  kind = kind === 'me' ? 'me' : 'group';
+  const ss = ss_(), id = ppDiaryId_(ss, kind, false), me = getSpeaker(getCtx(ss), ppEmail_()) || '';
+  if (!id) return {kind: kind, me: me, days: [], page: -1, day: null, url: ''};
+  const days = ppDiaryParse_(DocumentApp.openById(id).getBody());
+  const pg = days.length ? Math.max(0, Math.min(days.length - 1, page == null || page < 0 ? days.length - 1 : Number(page))) : -1;
+  const d = pg >= 0 ? days[pg] : null;
+  return {kind: kind, me: me, page: pg, url: 'https://docs.google.com/document/d/' + id + '/edit',
+    days: days.map(x => ({title: x.title, n: x.entries.length})),
+    day: d && {title: d.title, entries: d.entries.map(e => ({who: e.who, time: e.time, stamp: e.stamp, text: e.text.join('\n'), caption: e.captions.join(' '),
+      mine: !!(e.who && me && e.who.toLowerCase() === me.toLowerCase()),
+      photos: e.photos.slice(0, 6).map(ppDiaryImg_).filter(Boolean),
+      videos: e.videos.map(v => ({url: v.url, label: v.label || '▶ Play video', thumb: v.thumb ? ppDiaryImg_(v.thumb) : ''}))}))}};
+}
+/** Change the words of one of YOUR entries (found by its day and its "Kate · 3:05 PM" line). Photos and videos stay. */
+function penpenDiaryEdit(kind, dayTitle, stamp, text) {
+  kind = kind === 'me' ? 'me' : 'group'; text = String(text || '').trim();
+  const ss = ss_(), id = ppDiaryId_(ss, kind, false), me = getSpeaker(getCtx(ss), ppEmail_()) || '';
+  if (!id) throw new Error('No diary found.');
+  const m = String(stamp || '').match(PP_STAMP_RE);
+  if (!m || !me || m[1].toLowerCase() !== me.toLowerCase()) throw new Error('You can only change your own entries.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const doc = DocumentApp.openById(id), b = doc.getBody(), P = DocumentApp.ElementType.PARAGRAPH, H2 = DocumentApp.ParagraphHeading.HEADING2;
+    let inDay = false, at = -1;
+    for (let i = 0; i < b.getNumChildren(); i++) {
+      const c = b.getChild(i); if (c.getType() !== P) continue; const pa = c.asParagraph();
+      if (pa.getHeading() === H2) { if (inDay) break; inDay = pa.getText() === dayTitle; continue; }
+      if (inDay && pa.getText() === stamp) { at = i; break; }
+    }
+    if (at < 0) throw new Error('That entry has moved or was removed. Close the diary and open it again.');
+    // the entry's word paragraphs: after the stamp, until the next stamp, heading or blank line; not photos, videos or captions
+    const words = []; let i = at + 1, lastPart = at;
+    for (; i < b.getNumChildren(); i++) {
+      const c = b.getChild(i); if (c.getType() !== P) break; const pa = c.asParagraph(), t = pa.getText();
+      if (pa.getHeading() === H2 || (PP_STAMP_RE.test(t) && t.length && pa.editAsText().isBold(0))) break;
+      let media = false; for (let j = 0; j < pa.getNumChildren(); j++) if (pa.getChild(j).getType() === DocumentApp.ElementType.INLINE_IMAGE) media = true;
+      if (!t.trim() && !media) break;
+      lastPart = i;
+      if (media || pa.editAsText().isItalic(0) || (t.length && pa.editAsText().getLinkUrl(0))) continue;
+      words.push(pa);
+    }
+    if (!text && !words.length) return penpenDiaryBook(kind, null);
+    if (words.length) {
+      if (text) words[0].setText(text); else words[0].removeFromParent();
+      words.slice(1).forEach(w => w.removeFromParent());
+      if (text) words[0].editAsText().setBold(false).setItalic(false).setFontSize(11).setForegroundColor('#12324A');
+    } else {
+      const tp = b.insertParagraph(at + 1, text); tp.setHeading(DocumentApp.ParagraphHeading.NORMAL); tp.editAsText().setBold(false).setItalic(false).setFontSize(11).setForegroundColor('#12324A');
+    }
+    doc.saveAndClose();
+  } finally { lock.releaseLock(); }
+  const days = ppDiaryParse_(DocumentApp.openById(id).getBody());
+  return penpenDiaryBook(kind, days.findIndex(d => d.title === dayTitle));
 }
 
 /* chat: "Dear diary, …" → ask group or just me */
