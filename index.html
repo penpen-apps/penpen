@@ -15,6 +15,8 @@
 <script src="talk.js" defer></script>
 <script src="ui.js" defer></script>
 <script src="simple.js" defer></script>
+<script src="expenses.js" defer></script>
+<script src="pull.js" defer></script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -59,6 +61,7 @@ main{flex:1;display:flex;flex-direction:column;min-height:0}
 .me{align-self:flex-end;background:var(--accent);color:var(--accentInk);border-radius:20px 20px 6px 20px}
 .pp{align-self:flex-start;background:var(--card);border-radius:20px 20px 20px 6px}
 .pp.bad{background:var(--warnSoft);color:var(--warn)}
+.msg.saved{align-self:flex-start;background:var(--accentSoft);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:600}
 .ask{align-self:flex-start;width:92%;background:var(--card);border:3px solid var(--sun);border-radius:20px 20px 20px 6px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .ask .k{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em}
 .ask .t{font-size:15px;font-weight:600}
@@ -160,6 +163,7 @@ nav .pen{width:70px;height:70px;margin-top:-32px;border-radius:999px;background:
 .fix{min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
 .fix.p{background:var(--accent);border-color:var(--accent);color:var(--accentInk)}
 .back{display:flex;align-items:center;gap:6px;border:none;background:none;min-height:44px;font-size:15px;font-weight:600;color:var(--accentText);padding:0;margin-bottom:6px}
+.ptop{display:flex;align-items:center;gap:10px;margin-bottom:8px}.ptop .back{margin-bottom:0;flex:0 0 auto}.ptop .fred{font-size:22px}
 /* plan */
 .days{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
@@ -474,12 +478,11 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     </section>
 
     <section class="pane" id="p-audit" aria-label="Audit">
-      <div class="scroll"><button class="back" type="button" data-back="p-money">‹ Money</button>
-        <div class="fred" style="font-size:22px;margin-bottom:8px">penpen’s audit</div><div id="audit" class="muted">Checking every number…</div></div>
+      <div class="scroll"><div class="ptop"><button class="back" type="button" data-back="p-money" aria-label="Back to Expenses">‹</button><div class="fred">Check the numbers</div></div><div id="audit" class="muted">Checking every number…</div></div>
     </section>
 
     <section class="pane" id="p-rcpt" aria-label="Group expense receipt">
-      <div class="scroll"><button class="back" type="button" data-back="p-money">‹ Money</button>
+      <div class="scroll"><button class="back" type="button" data-back="p-money" aria-label="Back to Expenses">‹</button>
         <div id="rcpt-box"><div class="muted">Making the receipt…</div></div>
         <div class="row2" style="margin-bottom:8px"><button class="btn p" type="button" id="r-print">🖨 Print</button><button class="btn" type="button" id="r-pdf">Save PDF</button></div>
         <button class="btn" type="button" id="r-mail" style="width:100%">📧 Email the PDF to everyone</button>
@@ -640,8 +643,18 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (res.mood) mood(res.mood);
     if (res.confirm) askCard(res.confirm);
     if (res.diary) { var dl = document.createElement('a'); dl.className = 'linkbtn'; dl.href = res.diary; dl.target = '_blank'; dl.rel = 'noopener'; dl.textContent = 'Open the diary ↗'; log.appendChild(dl); }
-    if (res.changed) { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; }
+    if (res.changed) { changed(); if (!res.confirm && !(res.replies || []).some(function (r) { return /^⚠️/.test(r); })) { var sv = add('saved', '\u2705 Saved'); sv.setAttribute('role', 'status'); } }
   }
+  // something on the trip changed (typed chat, voice or a form): every screen reloads its numbers next time it opens
+  function changed() { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh(); if ($('p-money').classList.contains('on')) loadMoney(); if ($('p-audit').classList.contains('on')) loadAudit(); }   // Money already open: show the new numbers now
+  window.ppChanged = changed;
+  // pull down to refresh (pull.js): every screen is out of date, and the one you're on reloads from the server now
+  window.ppRefresh = function () {
+    moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh();
+    var cur = document.querySelector('.pane.on'); if (!cur) return false;
+    go(cur.id);
+    return /^p-(money|today|safety|diary|audit|rcpt|plan)$/.test(cur.id);
+  };
   function askCard(c) {
     pending = c.id;
     var box = document.createElement('div'); box.className = 'ask'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', c.kicker);
@@ -661,24 +674,28 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (c.choice) { var cx = document.createElement('button'); cx.type = 'button'; cx.className = 'linkbtn'; cx.textContent = 'Don’t save'; cx.onclick = function () { yes.disabled = no.disabled = cx.disabled = true; pending = null; add('pp', 'Okay, not saved.'); }; box.appendChild(cx); }
     log.appendChild(box); log.scrollTop = log.scrollHeight;
     speak(c.kicker.toLowerCase().replace('?', '') + ': ' + c.title + '?');
-    function answer(ok) { yes.disabled = no.disabled = true; (ok ? yes : no).style.outline = '3px solid var(--sun)'; confirm(c.id, ok); }
+    function answer(ok) { yes.disabled = no.disabled = true; (ok ? yes : no).style.outline = '3px solid var(--sun)'; confirmAsk(c.id, ok); }
     yes.onclick = function () { answer(true); }; no.onclick = function () { answer(false); };
     box._answer = answer;
     lastAsk = box;
   }
   var lastAsk = null;
-  function confirm(id, ok) {
+  // named confirmAsk, not confirm: a local confirm() hid the browser's "Are you sure?" box from the rest of this page
+  function confirmAsk(id, ok) {
     pending = null; typing(true);
     google.script.run.withSuccessHandler(show).withFailureHandler(fail).penpenConfirm(id, ok);
   }
-  function fail(e) { typing(false); busy = false; add('pp bad', '⚠️ ' + (e && e.message ? e.message : e)); mood('cloudy'); }
+  var lastSent = '', maybeSent = '';
+  function fail(e) { typing(false); busy = false; if (e && e.weak) maybeSent = lastSent; add('pp bad', '⚠️ ' + (e && e.message ? e.message : e)); mood('cloudy'); }
   function send(text) {
     text = String(text || '').trim(); if (!text || busy) return;
     if (pending && lastAsk) {
       if (/^(yes|yeah|yep|yup|sure|ok(ay)?|go ahead|do it|correct|oo|opo)\b/i.test(text)) { add('me', text); lastAsk._answer(true); return; }
       if (/^(no|nope|nah|cancel|don'?t|hindi)\b/i.test(text)) { add('me', text); lastAsk._answer(false); return; }
     }
-    add('me', text); $('say').value = ''; busy = true; typing(true); mood('concierge');
+    // a message that got no answer may still have gone through: ask before sending the same thing again
+    if (maybeSent === text && !window.confirm('Your last message got no answer, so penpen may already have done it. Send it again anyway?')) return;
+    add('me', text); $('say').value = ''; busy = true; typing(true); mood('concierge'); lastSent = text; maybeSent = '';
     google.script.run.withSuccessHandler(function (r) { busy = false; show(r); }).withFailureHandler(fail).penpenAsk(text);
   }
   $('sayf').onsubmit = function (e) { e.preventDefault(); send($('say').value); };
@@ -717,7 +734,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (id === 'p-audit') loadAudit();
     if (id === 'p-rcpt') loadReceipt();
     if (id === 'p-plan') { if (!P || planStale) loadPlan(); else setTimeout(function () { if (MAP) MAP.invalidateSize(); }, 50); }
-    if (id === 'p-chat') setTimeout(function () { log.scrollTop = log.scrollHeight; }, 0);
+    if (id === 'p-chat') { setTimeout(function () { log.scrollTop = log.scrollHeight; }, 0); if (window.ppTalkWarm) window.ppTalkWarm(); }   // get the voice key ready, so Talk starts fast
   }
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { go(b.getAttribute('data-p')); }; });
   $('to-diary').onclick = function () { go('p-diary'); };
@@ -771,7 +788,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     er.textContent = ''; var b = $('a-go'); b.disabled = true; b.textContent = 'Adding…';
     google.script.run.withSuccessHandler(function (r) {
       maybeAdded = '';
-      b.disabled = false; b.textContent = 'Add expense'; $('a-ok').style.display = 'block'; $('a-ok').textContent = '✅ Added: ' + r; moneyStale = true; todayStale = true; resetForm();
+      b.disabled = false; b.textContent = 'Add expense'; $('a-ok').style.display = 'block'; $('a-ok').textContent = '✅ Added: ' + r; changed(); resetForm();
     }).withFailureHandler(function (x) { if (x.weak) maybeAdded = same; er.textContent = x.message; b.disabled = false; b.textContent = 'Add expense'; }).addExpenseForm(o);
   };
 
@@ -879,7 +896,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
       c.appendChild(el('div', 'e', it.date + ' · ' + it.status + (it.entry ? ' · ' + it.entry : '')));
       var f = el('div', 'fixes');
       function btn(label, action, value, primary) { var b = el('button', 'fix' + (primary ? ' p' : ''), label); b.type = 'button'; b.onclick = function () { Array.prototype.forEach.call(f.children, function (x) { x.disabled = true; }); b.textContent = 'Saving…';
-        google.script.run.withSuccessHandler(function (t) { renderToday(t); moneyStale = true; renderReview(); }).withFailureHandler(function (e) { alert(e.message); renderReview(); }).penpenQuickFix(it.row, it.what, action, value); }; f.appendChild(b); }
+        google.script.run.withSuccessHandler(function (t) { changed(); renderToday(t); renderReview(); }).withFailureHandler(function (e) { alert(e.message); renderReview(); }).penpenQuickFix(it.row, it.what, action, value); }; f.appendChild(b); }
       if (it.kind === 'payer') { c.appendChild(el('div', 'e', 'Who paid?')); T.people.concat(['Pocket money']).forEach(function (p) { btn(p, 'payer', p); }); }
       else if (it.kind === 'notyet') btn('Mark as paid', 'paid', '', true);
       else if (it.kind === 'covered') btn('Paid back ✓', 'paidback', '', true);
@@ -1201,6 +1218,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
       if (!a.log.length) lg.appendChild(el('div', 'muted', 'No changes recorded yet. From now on every add, edit, delete and undo is written down here.'));
       a.log.forEach(function (x) { lg.appendChild(el('div', 'lg', x.when + ' · ' + x.who + ' · ' + x.action + ': ' + x.entry + (x.details ? ' — ' + x.details : ''))); });
       box.appendChild(lg);
+      if (window.ppAuditDrawn) window.ppAuditDrawn(a, box);   // expenses.js: plain words, tappable items
     }).withFailureHandler(function (e) { $('audit').textContent = '⚠️ ' + e.message; }).penpenAudit();
   }
   function loadReceipt() {
