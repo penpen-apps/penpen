@@ -20,7 +20,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 ## Claimed
 
 - **Brad's Claude Code:** Bookings: the wrong icon on some bookings (a driver whose notes say "Airport pickups" gets a ✈️ plane).
-- **Brad's Claude (thread), claimed Nov 29:** Travel buddies: tap one to see their details.
+- **Brad's Claude (thread), claimed Nov 29:** Travel buddies: tap one to see their details. In a PR, waiting on Brad's yes (index.html Travel buddies code, one line each in me.js and ui.js).
 - **Brad's Claude (thread), claimed Nov 29:** Settings: "Choose your guide" in a clear list (Help and support, Trips, Choose your guide).
 
 ## Free to pick

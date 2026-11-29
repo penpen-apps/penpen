@@ -64,7 +64,7 @@
     /* my profile */
     '#pp-mebtn{width:44px;height:44px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:0;margin-left:6px}' +
     '#pp-mebtn svg{width:40px;height:40px}' +
-    '#crew > .pp-prof{display:none}' +
+    '#crew > .pp-prof.pp-mine{display:none}' +   /* yours opens as My profile; a buddy's shows right here */
     '';
 
   /* "No number yet…" → 🔎 Contact info (web search for phone + website) + ＋ Add */
@@ -112,7 +112,7 @@
   }
   function navBtn(label) { return [].slice.call(document.querySelectorAll('button[aria-current="page"], nav button, .tabs button, button')).filter(function (b) { return b.textContent.trim() === label && b.className !== 'back'; })[0]; }
   function openMe(tries) {
-    var prof = document.querySelector('.pp-prof');
+    var prof = document.querySelector('.pp-prof.pp-mine');
     if (!prof) {
       // the profile lives on the Crew tab: open it behind the scenes, then come back
       if (!tries) { var cur = document.querySelector('button[aria-current="page"]'); openMe.back = cur && cur.textContent.trim(); var c = navBtn('Crew'); if (c) c.click(); }
