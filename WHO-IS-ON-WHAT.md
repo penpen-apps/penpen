@@ -19,7 +19,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
-- **Brad's Claude Code:** Bookings: the wrong icon on some bookings (a driver whose notes say "Airport pickups" gets a ✈️ plane).
 - **Brad's Claude (thread), claimed Nov 29:** Itinerary: a Today view (keeps Directions, Ask penpen and Change this stop).
 - **Brad's Claude (thread), claimed Nov 29:** Travel buddies: tap one to see their details.
 - **Brad's Claude (thread), claimed Nov 29:** Settings: "Choose your guide" in a clear list (Help and support, Trips, Choose your guide).
@@ -40,6 +39,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #83 (Brad's Claude Code, Nov 29): Bookings show the right icon. A driver with "Airport pickups" in the notes gets 🚐, not ✈️; ✈️ only for airlines, flights or planes; ⛴️ needs "port" as its own word, or pier/seaport. App only (polish.js, 1 line).
 - #80 (Kate's Claude, Nov 29, 3:48 PM): guide voices: 8 guides' hellos are recorded sound files (audio/guides/), so choosing a guide plays at once, even offline. Sunny Side and Mr. Frosty didn't record (Google's voice service refused) and still use the server.
 - #79 (Kate's Claude, Nov 29, 3:48 PM): Edit expense's Date box can't run into Paid? on iPhone: penpen's own date box with the phone's picker on top; other two-box rows clip instead of spilling.
 - #78 (Kate's Claude, Nov 29, 3:48 PM): no blue, teal or green guides, so none blend into the scenes or the penpen circle.
