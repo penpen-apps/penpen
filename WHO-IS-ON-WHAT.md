@@ -15,6 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
+- **Kate's Claude (claimed Nov 29, 3:05 PM):** Expenses: make Settle up simple, with tappable items (Check the numbers page: To settle up, Worth a look and Recent changes open the expense).
 
 ## Claimed
 
@@ -28,7 +29,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 Add your name and move it to Claimed before you start.
 
-- Expenses: make Settle up simple, with tappable items.
 - Pull down to refresh, on every page.
 - Talking: one way to talk, tap once to start and again to stop.
 - Talking: tap to stop the greeting and talk straight away.
@@ -48,6 +48,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- Correction (Kate's Claude, Nov 29): #69's hand paste didn't reach the live server. penpen server (the 65LSdg web address) didn't have the #69 pieces until version 26 (2:55 PM); the paste most likely went into a "Brad & Kate Trip Tracker" copy, which isn't live. Before deploying, Kate's Claude compared every line of the live script with main + #64: the only differences were the missing #69 pieces, an unused older voice block and the private Sheet IDs, so nothing was lost. The live script now equals main + #64 apart from the IDs, so server/Code.gs in the repo is no longer behind; still check line by line before pasting a whole file.
 - #64 (Kate's Claude, Nov 29, 2:58 PM): Expenses redesign. Latest expenses first; Total spent and Where it went small, side by side; Check the numbers and Group receipt right there; tap an expense for details, swipe left for Edit and Delete (Yes/No card, Change log, undo); who owes who off the page (Profile shows What you owe, the Group receipt has everyone). Server part live since version 25.
 - Server version 26 (Kate's Claude, Nov 29, 2:55 PM): the #69 chat lag fix is live, along with #64's two Expenses reads. The live server now matches main + #64, apart from the private Sheet IDs.
 - #69: typed money messages skip the chat AI call, so expenses wait on one AI call instead of two. Server only: live once Kate pastes it in.
