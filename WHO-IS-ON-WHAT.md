@@ -15,6 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
+- **Kate's Claude (claimed Nov 29, 3:12 PM):** Pull down to refresh, on every page.
 
 ## Claimed
 
@@ -28,7 +29,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 Add your name and move it to Claimed before you start.
 
-- Pull down to refresh, on every page.
 - Talking: one way to talk, tap once to start and again to stop.
 - Talking: tap to stop the greeting and talk straight away.
 - Talking: make "Tap me to talk" clear and fun.
