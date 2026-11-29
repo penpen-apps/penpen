@@ -15,7 +15,7 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Brad's Claude:** typed chat replies lag on expenses (two AI calls in a row). Brad picked: plain money messages skip the first call. Change is in server/Code.gs; Kate pastes it into her live script.
+- **Brad's Claude:** typed chat replies lag on expenses (two AI calls in a row). Brad picked: plain money messages skip the first call (PR #69, waiting on Brad's yes). Change is in server/Code.gs; Kate pastes it into her live script.
 
 ## Claimed
 
