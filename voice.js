@@ -37,7 +37,7 @@
 
   /* ---------- chat memory: penpenAsk → penpenChat(text, history) ---------- */
   window.ppChatHook = function (fn, args) {
-    if (fn !== 'penpenAsk') return null;
+    if (fn !== 'penpenAsk' || args.length > 1) return null;   // Talk passes a second word: straight to penpen's money brain, no chat step
     var hist = get('pp_hist', []);
     return { fn: 'penpenChat', args: [args[0], hist, pick || 'bubbly'], after: function (r) {
       var said = r && r.replies ? r.replies.map(function (x) { return typeof x === 'string' ? x : (x.text || x.t || ''); }).join(' ') : '';
