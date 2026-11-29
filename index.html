@@ -644,7 +644,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (res.changed) { changed(); if (!res.confirm && !(res.replies || []).some(function (r) { return /^⚠️/.test(r); })) { var sv = add('saved', '\u2705 Saved'); sv.setAttribute('role', 'status'); } }
   }
   // something on the trip changed (typed chat, voice or a form): every screen reloads its numbers next time it opens
-  function changed() { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh(); }
+  function changed() { moneyStale = true; todayStale = true; planStale = true; safetyStale = true; if (window.ppFresh) window.ppFresh(); if ($('p-money').classList.contains('on')) loadMoney(); }   // Money already open: show the new numbers now
   window.ppChanged = changed;
   function askCard(c) {
     pending = c.id;
@@ -725,7 +725,7 @@ body.pp-viewer .pp-addbtn,body.pp-viewer .pp-edtxt{display:none}
     if (id === 'p-audit') loadAudit();
     if (id === 'p-rcpt') loadReceipt();
     if (id === 'p-plan') { if (!P || planStale) loadPlan(); else setTimeout(function () { if (MAP) MAP.invalidateSize(); }, 50); }
-    if (id === 'p-chat') setTimeout(function () { log.scrollTop = log.scrollHeight; }, 0);
+    if (id === 'p-chat') { setTimeout(function () { log.scrollTop = log.scrollHeight; }, 0); if (window.ppTalkWarm) window.ppTalkWarm(); }   // get the voice key ready, so Talk starts fast
   }
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { go(b.getAttribute('data-p')); }; });
   $('to-diary').onclick = function () { go('p-diary'); };
