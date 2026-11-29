@@ -4598,7 +4598,7 @@ function penpenChat(text, history, persona) {
   var T0 = Date.now(); PPC_T = [];
   text = String(text || '').slice(0, 1000);
   history = (history || []).slice(-12);
-  if (ppcLooksMoney_(text)) { var rm = penpenAsk(text); if (rm) rm._t = ['money ' + (Date.now() - T0)]; return rm; }
+  if (ppcLooksMoney_(text)) return penpenAsk(text);   // money message: one AI call instead of two
   var key = PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
   if (!key) return penpenAsk(text);
   var me = '';
