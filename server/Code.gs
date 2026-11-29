@@ -16,7 +16,7 @@ var SRV_FN = {
   read:  ['penpenToday', 'penpenVoice', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos',
           'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenReceipt', 'penpenReceiptPdf', 'penpenPlan', 'penpenAudit', 'penpenExpenseList', 'penpenDiaryBook'],
   write: ['penpenAsk', 'penpenReadBooking', 'penpenFindNumber', 'penpenChat', 'penpenLiveStart', 'penpenLiveAction', 'penpenConfirm', 'addExpenseForm', 'penpenDiaryAdd', 'penpenDiaryRemoveVideo', 'penpenSaveProfile',
-          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript', 'penpenExpenseAsk', 'penpenSaveNicknames', 'penpenDiaryEdit'],
+          'penpenSelfie', 'penpenSetHide', 'penpenAddStop', 'penpenAddContact', 'penpenScript', 'penpenExpenseAsk', 'penpenSaveNicknames', 'penpenDiaryEdit', 'penpenMoveStops', 'penpenDiaryRemove'],
   admin: ['penpenLiveModels', 'penpenSetBudget', 'penpenQuickFix', 'penpenSetLiveLink']
 };
 var __PP_EMAIL = '';
@@ -3863,6 +3863,26 @@ function penpenAddStop(a) {
   const r = ppPlanAdd_(ss, {date: day, time: time, what: what, place: ppFormText_(a.place, 120), notes: ppFormText_(a.notes, 300)});
   return {msg: r.text, plan: ppPlanData_(ss)};
 }
+// Itinerary: hold a stop and drag it (Kate, Nov 30). order = that day's stop rows (from penpenPlan) in the new order.
+// Stops with a time stay in time order (the app checks first); stops without one keep the place they were dragged to.
+function penpenMoveStops(day, order) {
+  day = String(day || '').trim(); order = (order || []).map(Number);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error('Pick a day first.');
+  const ss = ss_(), sh = ss.getSheetByName(ITIN), tz = ppTz_(ss), lock = ppLock_(); lock.waitLock(25000);
+  try {
+    const n = Math.max(sh.getLastRow() - 1, 0);
+    if (!n) throw new Error('There are no stops to move.');
+    const all = sh.getRange(2, 1, n, PL_LAST).getValues();
+    const dayOf = r => r[0] instanceof Date ? ppDay_(r[0], tz) : String(r[0] || '').trim();
+    const slots = all.map((r, i) => i).filter(i => dayOf(all[i]) === day && (String(all[i][2]).trim() || String(all[i][3]).trim()));
+    const want = order.map(r => r - 2);
+    if (want.length !== slots.length || want.slice().sort((a, b) => a - b).join() !== slots.join()) throw new Error('The plan changed on another phone. Pull down to refresh, then try again.');
+    const moved = want.map(i => all[i]);
+    slots.forEach((slot, k) => { all[slot] = moved[k]; });
+    ppPlanWrite_(ss, all.filter(r => r.slice(0, 5).some(c => c !== '')));
+    return {plan: ppPlanData_(ss)};
+  } finally { lock.releaseLock(); }
+}
 function penpenAddContact(a) {
   a = a || {};
   const name = ppFormText_(a.name, 60);
@@ -3968,6 +3988,16 @@ function ppDiaryTitle_(ss, kind, who) {
   return kind === 'group' ? trip + ' — Group diary' : trip + ' — ' + who + '’s diary';
 }
 
+// the line under the diary's title: how to add more (Kate, Nov 30: people who open the Doc should know to come back to penpen)
+var PP_DIARY_HINT = 'Written with penpen 🐧 To add an entry, open penpen and tap Diary. You can also fix or delete anything right here in the Doc.';
+function ppDiaryHint_(b) {   // older diaries: update the line once
+  for (let i = 0; i < Math.min(b.getNumChildren(), 6); i++) {
+    const c = b.getChild(i); if (c.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+    const t = c.asParagraph().getText();
+    if (t === PP_DIARY_HINT) return;
+    if (/^Written with penpen/.test(t)) { c.asParagraph().setText(PP_DIARY_HINT); c.asParagraph().editAsText().setItalic(true).setForegroundColor('#4F6475'); return; }
+  }
+}
 function ppDiaryNew_(ss, kind, who) {
   const doc = DocumentApp.create(ppDiaryTitle_(ss, kind, who)), b = doc.getBody(), tz = ppTz_(ss);
   b.clear();
@@ -3979,7 +4009,7 @@ function ppDiaryNew_(ss, kind, who) {
   p0.setHeading(DocumentApp.ParagraphHeading.TITLE);
   b.appendParagraph(String(named(ss, 'TripName') || '') + (dates ? ' · ' + dates : '') + (kind === 'group' ? ' · ' + people : ' · private — only you can see this'))
     .setHeading(DocumentApp.ParagraphHeading.SUBTITLE);
-  const p2 = b.appendParagraph('Written with penpen 🐧'); p2.editAsText().setItalic(true).setForegroundColor('#4F6475');
+  const p2 = b.appendParagraph(PP_DIARY_HINT); p2.editAsText().setItalic(true).setForegroundColor('#4F6475');
   b.appendHorizontalRule();
   doc.saveAndClose();
   return doc.getId();
@@ -4036,6 +4066,7 @@ function penpenDiaryAdd(entry) {
   const ss = ss_(), tz = ppTz_(ss), now = new Date(), day = /^\d{4}-\d{2}-\d{2}$/.test(entry.day || '') ? entry.day : ppDay_(now, tz);
   const who = getSpeaker(getCtx(ss), ppEmail_()) || (ppEmail_().split('@')[0] || 'Someone');
   const id = ppDiaryId_(ss, kind, true), doc = DocumentApp.openById(id), b = doc.getBody();
+  try { ppDiaryHint_(b); } catch (e) {}
   // day heading: "Sat, Dec 5 · Cebu City · 31° sunny"
   const dLabel = Utilities.formatDate(Utilities.parseDate(day, tz, 'yyyy-MM-dd'), tz, 'EEE, MMM d');
   const loc = ppLocationFor_(ss, day);
@@ -4173,6 +4204,54 @@ function penpenDiaryEdit(kind, dayTitle, stamp, text) {
   } finally { lock.releaseLock(); }
   const days = ppDiaryParse_(DocumentApp.openById(id).getBody());
   return penpenDiaryBook(kind, days.findIndex(d => d.title === dayTitle));
+}
+
+/** Delete one of YOUR entries, or one video from it (Kate, Nov 30). what: 'entry' or the video's link.
+    The Doc's version history still has it; a video's file stays in Drive. */
+function penpenDiaryRemove(kind, dayTitle, stamp, what) {
+  kind = kind === 'me' ? 'me' : 'group'; what = String(what || 'entry');
+  const ss = ss_(), id = ppDiaryId_(ss, kind, false), me = getSpeaker(getCtx(ss), ppEmail_()) || '';
+  if (!id) throw new Error('No diary found.');
+  const m = String(stamp || '').match(PP_STAMP_RE);
+  if (!m || !me || m[1].toLowerCase() !== me.toLowerCase()) throw new Error('You can only delete your own entries.');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let left = 0;
+  try {
+    const doc = DocumentApp.openById(id), b = doc.getBody(), P = DocumentApp.ElementType.PARAGRAPH, H2 = DocumentApp.ParagraphHeading.HEADING2;
+    let inDay = false, head = -1, at = -1;
+    for (let i = 0; i < b.getNumChildren(); i++) {
+      const c = b.getChild(i); if (c.getType() !== P) continue; const pa = c.asParagraph();
+      if (pa.getHeading() === H2) { if (inDay) break; inDay = pa.getText() === dayTitle; if (inDay) head = i; continue; }
+      if (inDay && pa.getText() === stamp) { at = i; break; }
+    }
+    if (at < 0) throw new Error('That entry has moved or was removed. Close the diary and open it again.');
+    // the entry runs until the next "Name · time" line or the next day
+    let end = at + 1;
+    for (; end < b.getNumChildren(); end++) {
+      const c = b.getChild(end); if (c.getType() !== P) break; const pa = c.asParagraph(), t = pa.getText();
+      if (pa.getHeading() === H2 || (PP_STAMP_RE.test(t) && t.length && pa.editAsText().isBold(0))) break;
+    }
+    const linkOf = pa => { let l = ''; for (let j = 0; j < pa.getNumChildren(); j++) { const ch = pa.getChild(j);
+      if (ch.getType() === DocumentApp.ElementType.INLINE_IMAGE) l = ch.asInlineImage().getLinkUrl() || l;
+      else if (ch.getType() === DocumentApp.ElementType.TEXT && ch.asText().getText().length) l = ch.asText().getLinkUrl(0) || l; } return l; };
+    const drop = [];
+    for (let i = (what === 'entry' ? at : at + 1); i < end; i++) {
+      const c = b.getChild(i); if (c.getType() !== P) continue;
+      if (what === 'entry' || linkOf(c.asParagraph()) === what) drop.push(c);
+    }
+    if (what !== 'entry' && !drop.length) throw new Error('That video has already been removed.');
+    drop.reverse().forEach(c => { try { c.removeFromParent(); } catch (e) { c.asParagraph().setText(''); } });   // the Doc's very last paragraph can't go: it's emptied
+    // a day with no entries left loses its heading too
+    if (what === 'entry' && head >= 0) {
+      let k = head + 1, any = false;
+      for (; k < b.getNumChildren(); k++) { const c = b.getChild(k); if (c.getType() === P && c.asParagraph().getHeading() === H2) break; if (c.getType() !== P || c.asParagraph().getText().trim() || c.asParagraph().getNumChildren()) { any = true; break; } }
+      if (!any) { for (let r = k - 1; r > head; r--) { try { b.getChild(r).removeFromParent(); } catch (e) {} } try { b.getChild(head).removeFromParent(); } catch (e) {} }
+    }
+    try { ppDiaryHint_(b); } catch (e) {}
+    doc.saveAndClose();
+  } finally { lock.releaseLock(); }
+  const days = ppDiaryParse_(DocumentApp.openById(id).getBody()), pg = days.findIndex(d => d.title === dayTitle);
+  return penpenDiaryBook(kind, pg >= 0 ? pg : days.length - 1);
 }
 
 /* chat: "Dear diary, …" → ask group or just me */

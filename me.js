@@ -40,7 +40,8 @@
     '#pp-me .gcar{display:flex;gap:4px;overflow-x:auto;width:100%;padding:6px 0 4px;scroll-snap-type:x mandatory}' +
     '#pp-me .gw{flex:0 0 84px;border:0;background:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px;font:800 12px ' + F + ';cursor:pointer;scroll-snap-align:start;padding:4px 0;border-radius:16px}' +
     '#pp-me .gw svg{animation:ppgb 1.4s ease-in-out infinite alternate;transform-origin:50% 90%;border-radius:50%;padding:2px}#pp-me .gw svg{transition:transform .25s}#pp-me .gw:not(.on){opacity:.75}#pp-me .gw.on svg{transform:scale(1.3);animation:none}#pp-me .gw.on span{color:var(--accentText);font-weight:900;margin-top:10px}' +
-    '#pp-me .gdesc{flex-basis:100%;margin:6px 0 0;color:var(--muted);font:700 14px/1.35 ' + F + ';text-align:center}#pp-me .swrow{flex-wrap:nowrap!important;gap:12px}#pp-me .swrow small{display:block;margin:3px 0 0!important;line-height:1.35}' +
+    '#pp-me .gpick{flex-basis:100%;margin:10px 0 2px;min-height:48px;border:0;border-radius:16px;background:#237566;color:#fff;font:800 16px '+F+';cursor:pointer}#pp-me .gpick[hidden]{display:none}#pp-me .gw.pv svg{outline:3px dashed #237566;outline-offset:2px;border-radius:50%}' +
+    '#pp-me .gdesc{flex-basis:100%;margin:6px 0 0;color:var(--muted);font:700 14px/1.35 ' + F + ';text-align:center}#pp-me .swrow{flex-wrap:nowrap!important;gap:12px;cursor:pointer}#pp-me .swrow>span{flex:1 1 0%!important;min-width:0!important;white-space:normal!important}#pp-me .swrow small{display:block;margin:3px 0 0!important;line-height:1.35;white-space:normal!important}' +
     '#pp-me .sw{flex:none;width:54px;height:32px;border-radius:99px;border:0;background:#C9C2B6;position:relative;cursor:pointer;padding:0;transition:background .2s}#pp-me .sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}#pp-me .sw.on{background:#237566}#pp-me .sw.on i{left:25px}' +
     '#pp-me .gw span{text-align:center;line-height:1.15}@keyframes ppgb{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-5px) rotate(4deg)}}' +
     '#pp-me .rows > a{display:flex;align-items:center;gap:12px;padding:15px 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font:16px ' + F + '}' +
@@ -253,6 +254,8 @@
       '@media (prefers-reduced-motion:reduce){.pp-wel .big,.pp-wel .bub{animation:none;opacity:1}.pp-wel i{display:none}}';
     document.head.appendChild(st);
   }
+  // is penpen reading replies out loud? The 🔊 button in the header knows (it starts on before anything is saved)
+  function voiceOn() { var vb = document.getElementById('voice'); return vb ? vb.getAttribute('aria-pressed') === 'true' : localStorage.getItem('pp_voice') === 'on'; }
   function askSwitch(from, to, yes) {
     gStyle();
     var o = document.createElement('div'); o.className = 'pp-gsw'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Switch guide?');
@@ -297,8 +300,8 @@
           '<button type="button" data-a="newtrip"><span>My trips <small>switch trips or start a new one</small></span><span class="chev">›</span></button>' +
           '<a href="' + sheet + '" target="_blank" rel="noopener">Open this trip’s Google Sheet<span class="chev">↗</span></a></div></details>' +
           '<details class="grp"><summary><i>🐧</i><span>Choose your guide <small>Who shows you around · Read replies out loud</small></span><span class="chev">▾</span></summary><div class="rows">' +
-          '<div><span>Your guide <small>tap one to meet them</small></span><div class="gcar">' + guideChips() + '</div><p class="gdesc" id="pp-gdesc">' + esc(window.ppLook && window.ppLook.tag ? window.ppLook.name(guide()) + ' · ' + window.ppLook.tag(guide()) : '') + '</p></div>' +
-          '<div class="swrow"><span>Read replies out loud <small>Off: penpen’s chat replies are text only. Talking to penpen and Translate always use voice.</small></span>' + (function () { var on = localStorage.getItem('pp_voice') === 'on'; return '<button type="button" data-k="aloud" data-v="' + (on ? 'off' : 'on') + '" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Read replies out loud"><i></i></button>'; })() + '</div></div></details>' +
+          '<div><span>Your guide <small>tap one to hear them</small></span><div class="gcar">' + guideChips() + '</div><p class="gdesc" id="pp-gdesc">' + esc(window.ppLook && window.ppLook.tag ? window.ppLook.name(guide()) + ' · ' + window.ppLook.tag(guide()) : '') + '</p><button type="button" class="gpick" id="pp-gpick" hidden>Make my guide</button></div>' +
+          '<div class="swrow"><span>Read replies out loud <small>When it’s on, penpen says his chat replies out loud. Talk and Translate always speak.</small></span>' + (function () { var on = voiceOn(); return '<button type="button" data-k="aloud" data-v="' + (on ? 'off' : 'on') + '" class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Read replies out loud"><i></i></button>'; })() + '</div></div></details>' +
           '<details class="grp"><summary><i>🎨</i><span>Look <small>Scene · Light or dark</small></span><span class="chev">▾</span></summary><div class="rows">' +
           '<div><span>Scene <small>colours the whole app</small></span><div class="chips">' + chips(SCENES, P.scene || 'auto', 'scene') + '</div></div>' +
           '<div><span>Appearance</span><div class="chips">' + chips(MODES, P.mode || 'auto', 'mode') + '</div></div></div></details>' +
@@ -316,24 +319,31 @@
     paint(false);
     function close() { w.remove(); if (back && back !== 'Crew' && !document.querySelector('button[aria-current="page"]')) { var b = navBtn(back); if (b) b.click(); } }
     w.onclick = function (e) {
-      var b = e.target.closest('button'); if (!b) return;
+      var b = e.target.closest('button');
+      if (!b) { var row = e.target.closest('.swrow'); if (row && row.querySelector('.sw')) row.querySelector('.sw').click(); return; }   // the whole row is the switch
       if (b.classList.contains('back')) return close();
-      if (b.dataset.k === 'guide') {
-        var now = window.ppGuideNow ? window.ppGuideNow() : '';
-        if (b.dataset.v === now) return;
-        // Kate: ask first, then the new guide pops up big and says hi (like Duolingo)
-        return askSwitch(now, b.dataset.v, function () {
-          [].slice.call(b.parentNode.children).forEach(function (x) { x.classList.toggle('on', x === b); });
-          welcome(b.dataset.v);
-          if (window.ppPickGuide) window.ppPickGuide(b.dataset.v); dress();
-          var gd2 = document.getElementById('pp-gdesc'); if (gd2 && window.ppLook && window.ppLook.tag) gd2.textContent = window.ppLook.name(b.dataset.v) + ' · ' + window.ppLook.tag(b.dataset.v);
-          b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      if (b.dataset.gp) {   // "Make Sunny my guide": are you sure?, then the welcome
+        var gnow = window.ppGuideNow ? window.ppGuideNow() : '', gid = b.dataset.gp, chip = w.querySelector('.gw[data-v="' + gid + '"]');
+        return askSwitch(gnow, gid, function () {
+          [].slice.call(w.querySelectorAll('.gw')).forEach(function (x) { x.classList.toggle('on', x.dataset.v === gid); x.classList.remove('pv'); });
+          welcome(gid);
+          if (window.ppPickGuide) window.ppPickGuide(gid); dress();
+          var gpb = document.getElementById('pp-gpick'); if (gpb) gpb.hidden = true;
+          if (chip) chip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         });
+      }
+      if (b.dataset.k === 'guide') {
+        // Kate, Nov 30: a tap lets you HEAR the guide first; switching is its own button (then "are you sure?" and the welcome)
+        var now = window.ppGuideNow ? window.ppGuideNow() : '';
+        [].slice.call(b.parentNode.children).forEach(function (x) { x.classList.toggle('pv', x === b && b.dataset.v !== now); });
+        if (window.ppHearGuide) window.ppHearGuide(b.dataset.v);
+        var gp = document.getElementById('pp-gpick');
+        if (gp) { gp.hidden = b.dataset.v === now; gp.dataset.gp = b.dataset.v; gp.textContent = 'Make ' + gName(b.dataset.v) + ' my guide'; }
         var gd = document.getElementById('pp-gdesc'); if (gd && window.ppLook && window.ppLook.tag) gd.textContent = window.ppLook.name(b.dataset.v) + ' · ' + window.ppLook.tag(b.dataset.v);
         b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); return;
       }
       if (b.dataset.k === 'aloud') {
-        var on = localStorage.getItem('pp_voice') === 'on', want = b.dataset.v === 'on', vb = document.getElementById('voice');
+        var on = voiceOn(), want = b.dataset.v === 'on', vb = document.getElementById('voice');
         if (on !== want && vb) vb.click(); else if (on !== want) localStorage.setItem('pp_voice', want ? 'on' : 'off');
         if (b.classList.contains('sw')) { b.classList.toggle('on', want); b.dataset.v = want ? 'off' : 'on'; b.setAttribute('aria-checked', String(want)); return; }
         [].slice.call(b.parentNode.children).forEach(function (x) { x.classList.toggle('on', x === b); }); return;

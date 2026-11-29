@@ -173,6 +173,7 @@ nav .pen{width:70px;height:70px;margin-top:-32px;border-radius:999px;background:
 #map{height:270px;border-radius:20px;overflow:hidden;margin-bottom:10px;background:var(--chip);z-index:0}
 .pin{width:28px;height:28px;border-radius:50%;background:#0B7F8C;color:#fff;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font:600 13px Nunito,sans-serif}
 .stop{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+#stops .stop{transition:transform .15s}#stops .stop.pp-lift{transition:none;position:relative;z-index:2;background:var(--card);box-shadow:0 8px 24px rgba(19,50,74,.2);border-radius:14px}#stops.pp-moving{user-select:none;-webkit-user-select:none}.pp-movehint{color:var(--muted);font-size:13px;font-weight:700;padding:0 0 4px}
 .stop:last-child{border-bottom:none}
 .num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accentInk);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
 .num.off{background:var(--chip);color:var(--muted)}
@@ -408,29 +409,20 @@ body.pp-viewer #crew .pp-prof:not(.pp-mine) .row2,body.pp-viewer #crew .pp-prof:
 #pp-splash.bye{opacity:0;pointer-events:none}
 #pp-splash .road{position:relative;width:300px;height:180px;overflow:hidden}
 #pp-splash .road:after{content:"";position:absolute;left:0;right:0;bottom:14px;border-bottom:3px dashed rgba(35,117,102,.35)}
-#pp-splash .walker{position:absolute;bottom:16px;left:-150px;width:150px;animation:ppWalkIn 1.6s cubic-bezier(.3,.7,.4,1) forwards}
-#pp-splash .bob{animation:ppBob .36s ease-in-out infinite alternate}
-#pp-splash .fl{transform-origin:46px 104px;animation:ppStep .36s ease-in-out infinite alternate}
-#pp-splash .fr{transform-origin:62px 104px;animation:ppStep .36s ease-in-out infinite alternate-reverse}
+#pp-splash .walker{position:absolute;bottom:16px;left:-160px;width:160px;animation:ppWalkIn 1.6s cubic-bezier(.3,.7,.4,1) forwards}
+#pp-splash .bob{transform-origin:60px 110px;animation:ppWaddle .36s ease-in-out infinite alternate}
 #pp-splash .wheel{transform-origin:100px 108px;animation:ppRoll .5s linear infinite}
 #pp-splash h1{margin:0;font-weight:600;font-size:34px;letter-spacing:.5px}
 #pp-splash p{margin:0;font:700 15px Nunito,-apple-system,sans-serif;color:#4F6475;min-height:20px}
-@keyframes ppWalkIn{to{left:75px}}@keyframes ppBob{to{transform:translateY(-4px)}}@keyframes ppStep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}@keyframes ppRoll{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){#pp-splash .walker{animation:none;left:75px}#pp-splash .bob,#pp-splash .fl,#pp-splash .fr,#pp-splash .wheel{animation:none}}
+@keyframes ppWalkIn{to{left:70px}}@keyframes ppWaddle{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(6deg) translateY(-3px)}}@keyframes ppRoll{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#pp-splash .walker{animation:none;left:70px}#pp-splash .bob,#pp-splash .wheel{animation:none}}
 body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
 </style>
 <div id="pp-splash" role="status" aria-label="penpen is opening">
-  <div class="road"><svg class="walker" viewBox="0 0 120 120" aria-hidden="true">
-    <g class="wheel"><circle cx="100" cy="108" r="4" fill="#13324A"/></g>
-    <rect x="86" y="74" width="28" height="32" rx="6" fill="#E46F5A"/><rect x="86" y="86" width="28" height="4" fill="#F4C46A"/><path d="M93 74 V66 H107 V74" fill="none" stroke="#13324A" stroke-width="3" stroke-linecap="round"/>
-    <g class="bob">
-      <ellipse class="fl" cx="46" cy="106" rx="9" ry="4.5" fill="#F4A62A"/><ellipse class="fr" cx="62" cy="106" rx="9" ry="4.5" fill="#F4A62A"/>
-      <ellipse cx="52" cy="66" rx="30" ry="38" fill="#13324A"/><ellipse cx="58" cy="74" rx="19" ry="27" fill="#FFF8EE"/>
-      <path d="M74 62 q16 4 18 10" fill="none" stroke="#13324A" stroke-width="9" stroke-linecap="round"/>
-      <circle cx="66" cy="52" r="5.5" fill="#13324A"/><circle cx="67.5" cy="50.5" r="1.8" fill="#fff"/>
-      <ellipse cx="62" cy="62" rx="5" ry="3" fill="#F2A4A0"/><path d="M78 54 L90 57 L78 61 Z" fill="#F4A62A"/>
-      <path d="M30 30 Q52 16 74 30 L80 32 L24 32 Z" fill="#F4C46A"/><rect x="34" y="27" width="36" height="4" rx="2" fill="#E46F5A"/>
-    </g>
+  <div class="road"><svg class="walker" viewBox="-6 -4 156 124" aria-hidden="true">
+    <g class="wheel"><circle cx="133" cy="111" r="4.5" fill="#13324A"/></g>
+    <rect x="112" y="70" width="34" height="38" rx="7" fill="#E46F5A"/><rect x="112" y="84" width="34" height="5" fill="#F4C46A"/><path d="M121 70 V61 H137 V70" fill="none" stroke="#13324A" stroke-width="3.5" stroke-linecap="round"/>
+    <g class="bob"><ellipse cx="60" cy="112" rx="30" ry="4" fill="#13324A" opacity="0.12"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2.5;0 0" dur="2.2s" repeatCount="indefinite"/><g><defs><radialGradient id="ppsp1" cx="38%" cy="22%" r="85%"><stop offset="0" stop-color="#626b80"/><stop offset="0.55" stop-color="#1E2B4A"/><stop offset="1" stop-color="#19233d"/></radialGradient><radialGradient id="ppsp2" cx="45%" cy="28%" r="80%"><stop offset="0" stop-color="#FFFDF8"/><stop offset="1" stop-color="#EFE2D2"/></radialGradient></defs><ellipse cx="24" cy="75" rx="7.5" ry="18" fill="url(#ppsp1)" transform="rotate(20 24 75)"/><ellipse cx="96" cy="75" rx="7.5" ry="18" fill="url(#ppsp1)" transform="rotate(-20 96 75)"/><ellipse cx="60" cy="66" rx="37" ry="44" fill="url(#ppsp1)"/><ellipse cx="60" cy="86" rx="26" ry="21" fill="url(#ppsp2)"/><circle cx="48.5" cy="48" r="13" fill="#FFF9F2"/><circle cx="71.5" cy="48" r="13" fill="#FFF9F2"/><ellipse cx="60" cy="58" rx="21" ry="11" fill="#FFF9F2"/><ellipse cx="48" cy="107" rx="11" ry="5" fill="#F0953A"/><ellipse cx="72" cy="107" rx="11" ry="5" fill="#F0953A"/><ellipse cx="47" cy="105.4" rx="7" ry="2.2" fill="#F7B26A"/><ellipse cx="71" cy="105.4" rx="7" ry="2.2" fill="#F7B26A"/><ellipse cx="42.5" cy="58.5" rx="5" ry="2.8" fill="#F4A3A0" opacity="0.7"/><ellipse cx="77.5" cy="58.5" rx="5" ry="2.8" fill="#F4A3A0" opacity="0.7"/><circle cx="48.5" cy="50" r="5.8" fill="#16181C"/><circle cx="50.3" cy="48" r="2" fill="#FFFFFF"/><circle cx="46.9" cy="52.4" r="0.8" fill="#FFFFFF" opacity="0.8"/><circle cx="71.5" cy="50" r="5.8" fill="#16181C"/><circle cx="73.3" cy="48" r="2" fill="#FFFFFF"/><circle cx="69.9" cy="52.4" r="0.8" fill="#FFFFFF" opacity="0.8"/><path d="M54.5 57 Q60 53.5 65.5 57 Q64 62 60 63 Q56 62 54.5 57 Z" fill="#F29A3A"/><ellipse cx="60" cy="56.4" rx="3.2" ry="1.1" fill="#F8C27D" opacity="0.8"/></g></g></g>
   </svg></div>
   <h1>penpen</h1><p id="pp-splash-t">Packing your trip…</p>
 </div>
@@ -1031,6 +1023,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
       if (all && x.label !== lastLabel) { lastLabel = x.label; var h = el('div', 'kick', x.label.toUpperCase()); h.style.marginTop = '10px'; box.appendChild(h); }
       if (hasMap) n++;
       var row = el('div', 'stop'), num = el('div', 'num' + (hasMap ? '' : ' off'), hasMap ? String(n) : '·');
+      if (s.row) row.dataset.row = s.row; row.dataset.t = mins(s.time);
       num.setAttribute('aria-hidden', 'true'); row.appendChild(num);
       var b = el('div', 'b');
       b.appendChild(el('div', 'w', (s.time ? s.time + ' · ' : '') + s.what));
@@ -1040,6 +1033,8 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
       row.appendChild(b); box.appendChild(row);
     });
     if (isToday) markNow(box, stops.map(function (x) { return x.s; }));
+    box.ppDay = all ? '' : day;
+    if (!all && stops.length > 1 && localStorage.getItem('pp_role') !== '"viewer"') { var fs = box.querySelector('.stop[data-row]'); box.insertBefore(el('div', 'pp-movehint', '✋ Hold a stop, then drag it up or down'), fs); if (!box.ppMove) { box.ppMove = 1; moveStops(box); } }
     if (!all && !(isToday && !stops.length)) loadExtras(day, stops.map(function (x) { return x.s; }));   // an empty Today keeps its message
     // map
     if (!window.L) return;
@@ -1065,6 +1060,59 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
     }, 60);
   }
   $('plan-ask').onclick = function () { askPenpen('Add to the plan: '); };
+  // Kate, Nov 30: hold a stop, then drag it up or down. A stop with a time stays in time order (change its time to move it past one).
+  function mins(t) { var m = String(t || '').match(/(\d{1,2}):(\d{2})\s*([ap])?/i); return m ? (m[3] ? (+m[1] % 12) + (/p/i.test(m[3]) ? 12 : 0) : +m[1]) * 60 + +m[2] : ''; }
+  function moveToast(t) { var d = el('div', 'pp-ptoast', t); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 4200); }
+  function moveStops(box) {
+    var drag = null, timer = null, sx = 0, sy = 0, justMoved = 0;
+    function rows() { return [].slice.call(box.querySelectorAll('.stop[data-row]')); }
+    function pt(e) { var t = e.touches ? e.touches[0] || e.changedTouches[0] : e; return { x: t.clientX, y: t.clientY }; }
+    function down(e) {
+      var row = e.target.closest('.stop[data-row]'); if (!row || !box.ppDay || !box.querySelector('.pp-movehint') || e.target.closest('a') || (e.button && e.button !== 0)) return;
+      var p = pt(e); sx = p.x; sy = p.y; clearTimeout(timer);
+      timer = setTimeout(function () { start(row); }, 420);
+    }
+    function start(row) {
+      var r = row.getBoundingClientRect(), list = rows();
+      drag = { row: row, top: r.top, h: r.height, y0: sy, order: list, from: list.indexOf(row), to: list.indexOf(row), mids: list.map(function (x) { var b = x.getBoundingClientRect(); return b.top + b.height / 2; }) };
+      row.classList.add('pp-lift'); box.classList.add('pp-moving');
+      try { navigator.vibrate && navigator.vibrate(12); } catch (x) {}
+    }
+    function move(e) {
+      var p = pt(e);
+      if (!drag) { if (timer && (Math.abs(p.x - sx) > 8 || Math.abs(p.y - sy) > 8)) { clearTimeout(timer); timer = null; } return; }
+      if (e.cancelable) e.preventDefault();
+      var dy = p.y - drag.y0, c = drag.mids[drag.from] + dy, to = 0;
+      drag.mids.forEach(function (m, i) { if (i !== drag.from && c > m) to++; });
+      drag.to = to;
+      drag.row.style.transform = 'translateY(' + dy + 'px)';
+      drag.order.forEach(function (x, i) {
+        if (x === drag.row) return;
+        var shift = drag.from < to && i > drag.from && i <= to ? -drag.h : drag.from > to && i < drag.from && i >= to ? drag.h : 0;
+        x.style.transform = shift ? 'translateY(' + shift + 'px)' : '';
+      });
+    }
+    function up() {
+      clearTimeout(timer); timer = null;
+      if (!drag) return;
+      var d = drag; drag = null; justMoved = Date.now();
+      d.order.forEach(function (x) { x.style.transform = ''; }); d.row.classList.remove('pp-lift'); box.classList.remove('pp-moving');
+      if (d.to === d.from) return;
+      var list = d.order.slice(); list.splice(d.from, 1); list.splice(d.to, 0, d.row);
+      var ts = list.map(function (x) { return x.dataset.t; }).filter(function (t) { return t !== ''; }).map(Number);
+      for (var i = 1; i < ts.length; i++) if (ts[i] < ts[i - 1]) { moveToast('That stop has a time, so it stays in time order. Change its time to move it.'); return; }
+      var anchor = d.order[d.order.length - 1].nextSibling; list.forEach(function (x) { box.insertBefore(x, anchor); });
+      var order = list.map(function (x) { return +x.dataset.row; });
+      google.script.run.withSuccessHandler(function (r) { if (r && r.plan) { P = r.plan; keep('penpenPlan', r.plan); todayStale = true; showDay(DAY); } })
+        .withFailureHandler(function (e) { moveToast('⚠️ ' + e.message); loadPlan(); }).penpenMoveStops(box.ppDay, order);
+    }
+    box.addEventListener('touchstart', down, { passive: true });
+    box.addEventListener('touchmove', move, { passive: false });
+    box.addEventListener('touchend', up); box.addEventListener('touchcancel', up);
+    box.addEventListener('mousedown', down); window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+    box.addEventListener('contextmenu', function (e) { if (drag || timer) e.preventDefault(); });
+    box.addEventListener('click', function (e) { if (Date.now() - justMoved < 400) { e.stopPropagation(); e.preventDefault(); } }, true);   // a drop isn't a tap
+  }
   // the Today view: what's on today, what's done and what's next
   function todayHead(box, n) {
     var d = new Date(P.today + 'T12:00:00'), first = P.days[0], last = P.days[P.days.length - 1];
@@ -1730,10 +1778,17 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
       + '<button type="button" class="btn" data-tour="1" style="width:100%;margin-top:4px">Show the quick tour</button>';
   }
   function tourHtml() {
-    var rows = [['Home', 'Your day, your travel buddies, and what\u2019s happening right now.'], ['Itinerary', 'Every stop, your hotels, and drive times between them.'],
-      [guideMine() ? 'Your penguin (middle button)' : 'penpen (middle button)', 'Talk or type: add an expense, change the plan, ask anything.'],
-      ['Expenses', 'Who paid what, and what still needs paying.'], ['More \u2192 Travel buddies', 'Everyone\u2019s profiles and numbers. SOS is in More \u2192 Safety.'],
-      ['\uD83D\uDCD4 Diary (on Home)', 'Write about the day and add photos.'], ['\uD83D\uDD0A Spoken replies', 'Turn them on or off in My profile.']];
+    // Kate, Nov 30: show off everything penpen does, games, diary and guides included
+    var rows = [['\uD83C\uDFE0 Home', 'Your countdown, your travel buddies, what you\u2019ve spent, the diary and games.'],
+      ['\uD83D\uDDFA\uFE0F Itinerary', 'Every stop, your hotels and drive times. Hold a stop and drag it to change the order.'],
+      [guideMine() ? '\uD83D\uDC27 Your penguin (middle button)' : '\uD83D\uDC27 penpen (middle button)', 'Talk or type: add an expense, change the plan, ask anything. Tap \u201cTap me to talk\u201d for a real voice chat.'],
+      ['\uD83C\uDF10 Translate', 'On the penpen screen: tap Me or Them, speak, and penpen says it in the other language.'],
+      ['\uD83D\uDCB8 Expenses', 'Who paid what, and what still needs paying. \u21C4 picks which currency shows big.'],
+      ['\uD83D\uDCD4 Diary', 'A little book for the trip: write, add photos or a video, or just talk. Group or just you.'],
+      ['\uD83C\uDFAE Games', 'On Home: feed and play with penpen, take quizzes, earn coins and shop for outfits.'],
+      ['\uD83C\uDFA8 Choose your guide', 'Settings \u203A Choose your guide: tap one to hear them, then make them yours. Turn spoken replies on or off there too.'],
+      ['\uD83E\uDDD1\u200D\uD83E\uDD1D\u200D\uD83E\uDDD1 Travel buddies', 'In More: everyone\u2019s numbers, flights and nicknames. SOS is in More \u203A Safety.'],
+      ['\u2B07\uFE0F Pull to refresh', 'Pull down at the top of any page to get the newest numbers.']];
     return '<div class="fred pp-h1">Quick tour</div><div class="card pp-tour">' + rows.map(function (x) { return '<div class="pp-trow"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div><p class="pp-sub" style="margin-bottom:6px">Tip: tap your penguin on Home any time to change how you look. Scenes and dark mode are in More \u2192 Settings.</p>';
   }
   function sceneKind() { var s = PREFS.scene || 'auto'; if (s !== 'auto') return s; return CUR_MOOD === 'cold' ? 'mountain' : 'beach'; }
