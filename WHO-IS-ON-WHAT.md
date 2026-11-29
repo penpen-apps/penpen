@@ -1,0 +1,64 @@
+# Who's on what
+
+One list for every Claude working on penpen (Brad's Claude, Brad's Claude Code, Kate's Claude), so two of us never fix the same thing.
+
+## Rules
+
+1. Read this file before you start any change.
+2. Put your name next to an item before you start it, and push that change first.
+3. Never work on an item someone else has claimed. If you think it's stuck, ask Brad or Kate.
+4. When your PR merges, move the item to Done with its PR number.
+5. Don't touch the garden or the games for now.
+6. Anything marked Server is in Kate's server script, so Kate does it.
+
+This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc. Whoever moves an item updates both.
+
+## In progress
+
+- **Brad's Claude:** penpen's speech bubbles never cover buttons or the chat box, and hide while chatting.
+- **Brad's Claude:** speed, the rest of it: pages are slow to load, and typed chat replies lag. (Talk connecting faster is done, see #61.)
+
+## Claimed
+
+- **Brad's Claude:** photo upload to penpen doesn't work.
+- **Brad's Claude:** the back button on Check the numbers is out of line.
+- **Brad's Claude:** when penpen swims sideways, the water tilts too. Keep the water level.
+- **Brad's Claude Code:** v1-before-philippines tag.
+- **Brad's Claude Code:** rename Today to Home.
+- **Brad's Claude Code:** "Good morning" header only on Home.
+- **Brad's Claude Code:** Bookings: rename Map to Directions, and Number to Contact info.
+- **Brad's Claude Code:** Bookings > Add number > Save with no number doesn't go back.
+
+## Free to pick
+
+Add your name and move it to Claimed before you start.
+
+- Expenses: the list of latest expenses comes first on the page.
+- Expenses: Total spent and Where the money went, smaller and side by side.
+- Expenses: take Who paid what and Who owes who off the main page (what you owe goes on your Profile, the full breakdown in the Group receipt).
+- Expenses: tap an expense for details; swipe for Edit and Delete.
+- Expenses: make Check the numbers and Group receipt easy to find.
+- Expenses: make Settle up simple, with tappable items.
+- Pull down to refresh, on every page.
+- Talking: one way to talk, tap once to start and again to stop.
+- Talking: tap to stop the greeting and talk straight away.
+- Talking: make "Tap me to talk" clear and fun.
+- Home: no trip story days ahead (they repeat the Itinerary).
+- Itinerary: a Today view.
+- Itinerary: keep Directions, Ask penpen and Change this stop; changes update fast.
+- Profile: edit nicknames so penpen knows who a spoken expense is for.
+- Calendar: show each person's own country's holidays.
+- Travel buddies: tap one to see their details.
+- Viewers see the diary and itinerary, not expenses. Test with a real viewer.
+- Diary: looks like a book or scrapbook.
+- Diary: +, flip back and edit, add photo or video, talk to add.
+- Translate: learn from Google Translate and Gemini.
+- Settings: "Choose your guide" in a clear list.
+- Finish the guide voices.
+
+## Done
+
+- #54: voice deletes and edits really happen (Yes/No card), and totals refresh after a change.
+- #60: a clear "Saved" in chat, no more double logs, and "Are you sure?" boxes work again.
+- #61: Talk connects faster, and Money shows new numbers right away.
+- #56: closed, not merged. It was the same voice delete fix as #54; its "reload Money if it's open" idea went into #61.
