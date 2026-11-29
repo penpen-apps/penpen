@@ -19,6 +19,8 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
+- **Kate's Claude (claimed Nov 29, 11:20 PM):** Diary: a book you flip through (opening animation, one page per day), + for a new entry, edit your own entries, photo/video/talk to add.
+- **Kate's Claude (claimed Nov 29, 11:20 PM):** Translate: learn from Google Translate and Gemini.
 
 ## Free to pick
 
@@ -27,9 +29,6 @@ Add your name and move it to Claimed before you start.
 - Itinerary: keep Directions, Ask penpen and Change this stop; changes update fast.
 - Calendar: show each person's own country's holidays.
 - Viewers see the diary and itinerary, not expenses. Test with a real viewer.
-- Diary: looks like a book or scrapbook.
-- Diary: +, flip back and edit, add photo or video, talk to add.
-- Translate: learn from Google Translate and Gemini.
 
 ## Done
 
