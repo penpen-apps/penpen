@@ -33,6 +33,19 @@
     '#pp-talk .end{background:#C8553D;color:#fff}' +
     '#pp-talk .ptt{display:flex;gap:12px;width:100%;max-width:440px}#pp-talk .ptt button{flex:1;min-height:96px;border-radius:24px;border:0;font:800 17px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#13324A;box-shadow:0 4px 14px rgba(0,0,0,.1);touch-action:manipulation;user-select:none;-webkit-user-select:none}' +
     '#pp-talk .st:empty{display:none}' +
+    /* Translate, like Google Translate's Live translate: hands-free, a running record of both sides, tap one to show it big */
+    '#pp-talk.tr{justify-content:flex-start;gap:10px}#pp-talk.tr .orb{width:110px;height:110px;flex:none}#pp-talk.tr .pen{width:84px;height:84px}#pp-talk.tr .cap{min-height:0;font-size:16px}' +
+    '#pp-talk .tlog{flex:1;min-height:80px;width:100%;max-width:460px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px}' +
+    '#pp-talk .tb{max-width:86%;border:0;text-align:left;border-radius:18px;padding:10px 14px;background:#fff;color:#13324A;box-shadow:0 2px 8px rgba(0,0,0,.08);font:inherit}' +
+    '#pp-talk .tb.me{align-self:flex-end;background:#237566;color:#fff}#pp-talk .tb small{display:block;font-size:14px;opacity:.78;font-weight:700;margin-bottom:3px}' +
+    '#pp-talk .tb b{display:block;font-size:19px;line-height:1.3}#pp-talk .tb i{display:block;font-style:normal;font-size:15px;opacity:.85;margin-top:3px}#pp-talk .tb u{display:block;text-decoration:none;font-size:12px;opacity:.7;margin-top:4px;font-weight:800}' +
+    '#pp-talk .hf{width:100%;max-width:440px;display:flex;flex-direction:column;gap:8px;align-items:center}' +
+    '#pp-talk .hf .go{width:100%;min-height:76px;border-radius:24px;border:0;font:800 19px Nunito,-apple-system,sans-serif;background:#fff;color:#13324A;box-shadow:0 4px 14px rgba(0,0,0,.12)}#pp-talk .hf .go.on{background:#237566;color:#fff}' +
+    '#pp-talk .hf .go small{display:block;font-size:13px;font-weight:700;opacity:.8;margin-top:3px}#pp-talk .sw{display:block;margin:0 auto;text-align:center;border:0;background:none;color:#237566;font:800 15px Nunito,-apple-system,sans-serif;text-decoration:underline;min-height:40px}body.pp-dark #pp-talk .sw{color:#8FD3C3}' +
+    '#pp-big{position:fixed;inset:0;z-index:99996;background:#FFFDF8;color:#13324A;display:flex;flex-direction:column;padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom))}' +
+    '#pp-big .tx{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;transition:transform .3s}#pp-big.flip .tx{transform:rotate(180deg)}#pp-big .tx b{font:800 clamp(30px,9vw,52px)/1.2 Nunito,-apple-system,sans-serif}#pp-big .tx i{font-style:normal;font-size:22px;opacity:.75}' +
+    '#pp-big .r{display:flex;gap:10px}#pp-big .r button{flex:1;min-height:56px;border-radius:18px;border:1.5px solid #237566;background:#fff;color:#237566;font:800 17px Nunito,-apple-system,sans-serif}#pp-big .r button.p{background:#237566;color:#fff}' +
+    '@media (prefers-reduced-motion:reduce){#pp-big .tx{transition:none}}' +
     '#pp-talk .ask{width:100%;max-width:440px;background:#fff;color:#13324A;border-radius:20px;padding:14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.12);margin-bottom:12px}#pp-talk .ask b{display:block;font-size:12px;letter-spacing:.06em;opacity:.75}#pp-talk .ask p{margin:4px 0 10px;font-size:17px;font-weight:700;white-space:pre-line}' +
     '#pp-talk .ask .r{display:flex;gap:10px}#pp-talk .ask button{flex:1;min-height:52px;border-radius:16px;border:1.5px solid #237566;background:#fff;color:#237566;font:800 16px -apple-system,BlinkMacSystemFont,sans-serif}#pp-talk .ask button.y{background:#237566;color:#fff}#pp-talk .ask button.y.d{background:#C8553D;border-color:#C8553D}' +
     '#pp-talk .did{font-weight:800;text-align:center;max-width:420px;min-height:0}#pp-talk .did:empty{display:none}' +
@@ -67,7 +80,14 @@
       '<div class="cap" id="pp-t-cap"></div><div class="did" role="status"></div>' +
       '<div class="bar"><button class="end" id="pp-t-end" aria-label="End">✕</button></div>';
     document.body.appendChild(w);
-    S = { el: w, turns: [], inT: '', outT: '', muted: false, model: 0, nextAt: 0, sources: [], mode: opts.mode || 'talk', lang: opts.lang || '' };
+    S = { el: w, turns: [], inT: '', outT: '', muted: false, model: 0, nextAt: 0, sources: [], mode: opts.mode || 'talk', lang: opts.lang || '', log: [] };
+    if (S.mode === 'translate') {
+      S.auto = localStorage.getItem('pp_tr_auto') !== '0';   // hands-free unless they chose tap buttons
+      w.classList.add('tr');
+      var tl = document.createElement('div'); tl.className = 'tlog'; tl.setAttribute('aria-live', 'polite'); tl.setAttribute('aria-label', 'Conversation');
+      w.insertBefore(tl, w.querySelector('.did'));
+      tl.onclick = function (e) { var b = e.target.closest('button[data-i]'); if (b) big(S.log[+b.dataset.i]); };
+    }
     document.getElementById('pp-t-end').onclick = close;
     try { S.ctx = new (window.AudioContext || window.webkitAudioContext)(); S.ctx.resume(); } catch (e) {}
     if (S.mode === 'translate' && !S.lang) S.lang = (Date.now() - (+localStorage.getItem('pp_tr_lang_t') || 0) < 6 * 36e5 && localStorage.getItem('pp_tr_lang')) || suggested()[0] || '';
@@ -123,17 +143,51 @@
     });
   }
   function status(t) { var s = document.getElementById('pp-t-st'); if (s) s.textContent = t; }
+  // hands-free has no Me/Them taps: the side whose words look like your language is you
+  var EN_WORDS = /\b(the|a|an|is|are|was|were|i|i'm|you|we|it|it's|this|that|how|what|where|when|why|much|many|please|thank|thanks|can|could|do|does|to|of|and|for|my|your|have|has|want|need|just|only|very|yes|no|okay|ok|here|there|go|going|three|hundred|thousand|pesos|be|will|would|with|on|in|at|from|not|don't)\b/gi;
+  // everyday words of the languages people meet on a Philippines trip (Bisaya, Tagalog, Spanish-ish numbers)
+  var LOCAL_WORDS = /\b(ang|sa|ng|mga|lang|ba|kay|ko|mo|ka|na|siya|ni|man|unsa|pila|asa|diin|salamat|po|opo|ito|iyan|kayo|ako|ikaw|ta|kita|wala|naa|dili|oo|hindi|magkano|saan|kanino|tres|dos|uno|kwatro|singko|siyentos|gatos|libo|pesos|manong|ate|kuya|daghang|maayo|amping|sige)\b/gi;
+  function score(t) { var n = Math.max(1, t.split(/\s+/).length); return ((t.match(EN_WORDS) || []).length - (t.match(LOCAL_WORDS) || []).length) / n; }
+  function guessMine(src, out) {
+    src = src || ''; out = out || '';
+    if (NON_LATIN.test(S.lang)) return !/[^\u0000-\u024F\u1E00-\u1EFF\s\d.,!?¡¿'"()\-–—…:;₱$%]/.test(src);
+    var srcMoreEnglish = score(src) >= score(out);   // the more-English side of the pair
+    return myLang() === 'English' ? srcMoreEnglish : !srcMoreEnglish;
+  }
+  function drawLog() {
+    var tl = S && S.el.querySelector('.tlog'); if (!tl) return;
+    var e = function (t) { return String(t || '').replace(/[&<>"]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]; }); };
+    tl.innerHTML = S.log.slice(-30).map(function (x, k) {
+      var i = S.log.length - Math.min(30, S.log.length) + k;
+      return '<button type="button" class="tb' + (x.me ? ' me' : '') + '" data-i="' + i + '" aria-label="' + e(x.out) + '. Tap to show it big.">' +
+        (x.src ? '<small>' + (x.me ? '🙋 ' : '🧑 ') + e(x.src) + '</small>' : '') + '<b>' + e(x.out) + '</b>' + (x.alt ? '<i>' + e(x.alt) + '</i>' : '') + '<u>Tap to show big</u></button>';
+    }).join('');
+    tl.scrollTop = tl.scrollHeight;
+  }
+  // show one translation full screen in big letters; ⟲ turns it upside down for the person across the table
+  function big(x) {
+    if (!x || !x.out) return;
+    var o = document.createElement('div'); o.id = 'pp-big'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Translation, big');
+    var tx = document.createElement('div'); tx.className = 'tx';
+    var b = document.createElement('b'); b.textContent = x.out; tx.appendChild(b);
+    if (x.alt) { var a = document.createElement('i'); a.textContent = x.alt; tx.appendChild(a); }
+    o.appendChild(tx);
+    var r = document.createElement('div'); r.className = 'r'; r.innerHTML = '<button type="button" data-f="1">⟲ Flip for them</button><button type="button" class="p" data-c="1">Done</button>';
+    o.appendChild(r); document.body.appendChild(o);
+    r.onclick = function (e) { var t = e.target.closest('button'); if (!t) return; if (t.dataset.f) o.classList.toggle('flip'); else o.remove(); };
+    r.querySelector('[data-c]').focus();
+  }
   function caption(t) { var c = document.getElementById('pp-t-cap'); if (c) c.textContent = t; }
   // languages not written in English letters: their captions get a second line in the other writing
   var NON_LATIN = /japanese|korean|mandarin|cantonese|chinese|thai|khmer|lao|burmese|hindi|nepali|arabic|greek|russian|hebrew/i;
-  function twin(turn, lang) {
+  function twin(turn, lang, entry) {
     if (!turn || !window.ppCall) return;
     window.ppCall('penpenScript', [turn.t, lang]).then(function (r) {
       if (!r) return;
       var latin = !/[^\u0000-\u024F\u1E00-\u1EFF\s\d.,!?¡¿'"()\-–—…:;]/.test(turn.t);   // the caption is already in English letters?
       var alt = latin ? r.script : r.roman;
       if (!alt || alt === turn.t) return;
-      turn.alt = alt;
+      turn.alt = alt; if (entry) { entry.alt = alt; drawLog(); }
       var c = document.getElementById('pp-t-cap');   // still showing this sentence: add the twin under it
       if (c && c.textContent.trim() === turn.t) { var d = document.createElement('span'); d.className = 'alt'; d.textContent = alt; c.appendChild(d); }
     }, function () {});   // no twin is fine: the translation itself already worked
@@ -141,7 +195,7 @@
 
 
   /* ---------- tap to talk: tap once to start, tap again when done (Talk has one button, Translate has Me / Them) ---------- */
-  function idle() { return S && S.mode === 'translate' ? '' : '🎙️ Tap the button and talk'; }
+  function idle() { return S && S.mode === 'translate' ? (S.auto ? (S.paused ? '⏸ Paused' : '🎧 Listening… just talk') : '') : '🎙️ Tap the button and talk'; }
   // change language without leaving: reconnect with the new language
   function switchLang(l, force) {
     if (!S || !l) return;
@@ -149,6 +203,7 @@
     S.lang = l; localStorage.setItem('pp_tr_lang', l); localStorage.setItem('pp_tr_lang_t', String(Date.now()));
     var old = S.ws; S.ws = null; S.ready = false; S.model = 0; try { old && old.close(); } catch (e) {}
     var box = S.el.querySelector('.ptt'); if (box) box.remove();
+    [].slice.call(S.el.querySelectorAll('.hf,.sw')).forEach(function (x) { x.remove(); });
     var lg = S.el.querySelector('.langs'); if (lg) lg.remove();
     if (!S.stream) begin(); else connect();
   }
@@ -170,12 +225,31 @@
     if (S.el.querySelector('.ptt')) return;
     var bar = S.el.querySelector('.bar');
     var box = document.createElement('div'); box.className = 'ptt';
+    if (S.mode === 'translate' && S.auto) {
+      bar.parentNode.insertBefore(langRow(), bar);
+      var hf = document.createElement('div'); hf.className = 'hf';
+      hf.innerHTML = '<button type="button" class="go on" aria-pressed="true">🎧 Listening<small>just talk, then pause · tap to pause</small></button><button type="button" class="sw" data-tap="1">Noisy? Use tap buttons instead</button>';
+      bar.parentNode.insertBefore(hf, bar);
+      hf.onclick = function (e) {
+        var b = e.target.closest('button'); if (!b || !S) return;
+        if (b.dataset.tap) { localStorage.setItem('pp_tr_auto', '0'); S.auto = false; hf.remove(); return switchLang(S.lang, true); }
+        S.paused = !S.paused; b.classList.toggle('on', !S.paused); b.setAttribute('aria-pressed', String(!S.paused));
+        b.innerHTML = S.paused ? '⏸ Paused<small>tap to listen again</small>' : '🎧 Listening<small>just talk, then pause · tap to pause</small>';
+        status(idle());
+      };
+      return;
+    }
     if (S.mode === 'translate') {
       var them = S.lang.replace(/ \(.*\)/, '');
       bar.parentNode.insertBefore(langRow(), bar);
       box.innerHTML = '<button type="button" data-who="me">🙋 Me<small>tap · ' + short(myLang()) + '</small></button><button type="button" data-who="them">🧑 Them<small>tap · ' + them + '</small></button>';
     } else box.innerHTML = '<button type="button" class="solo" data-who="me">🎙️ Tap to talk<small>tap again when you\'re done</small></button>';
     bar.parentNode.insertBefore(box, bar);
+    if (S.mode === 'translate') {
+      var back = document.createElement('button'); back.type = 'button'; back.className = 'sw'; back.textContent = 'Use hands-free instead';
+      back.onclick = function () { localStorage.setItem('pp_tr_auto', '1'); S.auto = true; back.remove(); switchLang(S.lang, true); };
+      bar.parentNode.insertBefore(back, bar);
+    }
     box.querySelectorAll('button').forEach(function (b) {
       var label = b.innerHTML;
       b.setAttribute('aria-pressed', 'false');
@@ -220,7 +294,8 @@
           model: MODELS[S.model],
           generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: L.voice } } } },
           systemInstruction: { parts: [{ text: L.system }] },
-          realtimeInputConfig: { automaticActivityDetection: { disabled: true } },   // we say when someone starts and stops talking
+          // tap mode: we say when someone starts and stops talking; hands-free Translate: Gemini hears the pauses itself
+          realtimeInputConfig: S.auto ? { automaticActivityDetection: { disabled: false, prefixPaddingMs: 200, silenceDurationMs: 700 } } : { automaticActivityDetection: { disabled: true } },
           inputAudioTranscription: {}, outputAudioTranscription: {},
           tools: S.mode === 'translate' ? [] : [{ functionDeclarations: [{ name: 'penpen_action',
             description: 'Record, change or delete something on the trip, or calculate money: log, edit or delete an expense or payment, split, settle up, undo, who owes who, totals.',
@@ -261,7 +336,13 @@
       if (S.inT.trim() && S.inT.indexOf('(The user just opened') < 0) S.turns.push(tIn = { who: 'me', t: S.inT.trim() });
       if (S.outT.trim()) S.turns.push(tOut = { who: 'pp', t: S.outT.trim() });
       // Translate: the local-language half also gets its script / English-letters twin (ありがとう + arigatou)
-      if (S.mode === 'translate' && NON_LATIN.test(S.lang)) twin(S.turnWho === 'them' ? tIn : tOut, S.lang);   // who spoke this turn (set when they tap to finish)
+      if (S.mode === 'translate') {
+        var mine = S.turnWho ? S.turnWho === 'me' : guessMine(tIn && tIn.t, tOut && tOut.t);   // hands-free: work out who spoke from the words
+        var entry = { me: mine, src: tIn ? tIn.t : '', out: tOut ? tOut.t : '' };
+        if (entry.src || entry.out) { S.log.push(entry); drawLog(); }
+        if (NON_LATIN.test(S.lang)) twin(mine ? tOut : tIn, S.lang, entry);
+        S.turnWho = null;
+      }
       S.inT = ''; S.outT = '';
       setTimeout(function () { if (S && !S.sources.length && !S.ptt) { S.el.classList.remove('speaking'); status(idle()); } }, 300);
     }
@@ -331,7 +412,7 @@
         var lvl = Math.sqrt(sum / n);
         if (ring && !S.el.classList.contains('speaking')) ring.style.setProperty('--lvl', String(1 + Math.min(lvl * 6, 0.35)));
         if (!S.ready || !S.ws || S.ws.readyState !== 1) return;
-        if (!S.ptt) return;   // tap to talk: only listen between the two taps
+        if (!S.ptt && !(S.auto && !S.paused && !S.sources.length && Date.now() > (S.quiet || 0))) return;   // tap to talk: only between the two taps; hands-free: not while penpen speaks (it would translate itself)
         var bytes = new Uint8Array(out.buffer), bin = '';
         for (var k = 0; k < bytes.length; k += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 0x8000));
         S.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(bin), mimeType: 'audio/pcm;rate=16000' } } }));
@@ -354,6 +435,7 @@
     src.onended = function () {
       if (!S) return;
       S.sources = S.sources.filter(function (x) { return x !== src; });
+      if (!S.sources.length) S.quiet = Date.now() + 350;   // let the room go quiet before listening again
       if (!S.sources.length && !S.ptt) { S.el.classList.remove('speaking'); status(idle()); }   // a cut-off reply ending doesn't hide "Listening"
     };
   }
@@ -373,7 +455,7 @@
     try { s.proc && s.proc.disconnect(); s.src && s.src.disconnect(); } catch (e) {}
     try { s.stream && s.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
     stopAudio(); try { s.ctx && s.ctx.close(); } catch (e) {}
-    s.el.remove(); S = null;
+    s.el.remove(); S = null; var bg = document.getElementById('pp-big'); if (bg) bg.remove();
     var log = document.getElementById('log');
     if (log && s.turns.length) {
       if (s.mode === 'translate') { var hd = document.createElement('div'); hd.className = 'msg pp'; hd.textContent = '🌐 Translation (' + myLang() + ' ⇄ ' + s.lang + ')'; log.appendChild(hd); }
