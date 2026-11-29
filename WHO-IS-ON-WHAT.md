@@ -15,15 +15,15 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
+- **Brad's Claude (thread):** v1-before-philippines save point. GitHub won't let Claude push the tag, so Brad makes it in the browser. Main at 7a5d829 is the rollback point.
+- **Brad's Claude (thread):** Bookings > Add number > Save with no number doesn't go back. Fix is PR #59 (written by Brad's Claude Code, checked on today's main), waiting on Brad's yes.
 - **Kate's Claude (claimed Nov 29, 3:05 PM):** Expenses: make Settle up simple, with tappable items (Check the numbers page: To settle up, Worth a look and Recent changes open the expense).
 
 ## Claimed
 
-- **Brad's Claude Code:** v1-before-philippines tag.
 - **Brad's Claude Code:** rename Today to Home.
 - **Brad's Claude Code:** "Good morning" header only on Home.
 - **Brad's Claude Code:** Bookings: rename Map to Directions, and Number to Contact info.
-- **Brad's Claude Code:** Bookings > Add number > Save with no number doesn't go back.
 
 ## Free to pick
 
