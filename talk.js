@@ -100,9 +100,25 @@
       else switchLang(l);
     };
   }
+  // speed: ask the server for the voice key while the mic starts (not one after the other), and use a key fetched
+  // ahead of time when the penpen screen opened, so Talk connects without waiting on the server at all
+  function liveArgs() { var me = myLang(); return [persona(), S.mode, S.mode === 'translate' && S.lang === 'English' ? me : S.lang]; }
+  var warm = null;   // a voice key fetched ahead: single use, and Google wants it used within 2 minutes, so it's kept 90 seconds
+  window.ppTalkWarm = function () {
+    if (S || !window.ppCall || !navigator.onLine || (warm && Date.now() - warm.at < 90000)) return;
+    var w = { at: Date.now(), who: persona(), p: window.ppCall('penpenLiveStart', [persona(), 'talk', '']) };
+    w.p.catch(function () { if (warm === w) warm = null; }); warm = w;
+  };
+  function takeWarm() {
+    var w = warm; warm = null;
+    return w && S.mode === 'talk' && !S.lang && w.who === persona() && Date.now() - w.at < 90000 ? w.p : null;
+  }
   function begin() {
     if (S.mode === 'translate') status('Connecting…');
-    startMic().then(connect).catch(function (e) {
+    var fresh = function () { return window.ppCall('penpenLiveStart', liveArgs()); }, w = takeWarm();
+    var pre = w ? w.catch(fresh) : fresh();   // the early key didn't come: ask again
+    pre.catch(function () {});   // a failure is shown by connect(), after the mic is on
+    startMic().then(function () { connect(pre); }).catch(function (e) {
       status(e && e.name === 'NotAllowedError' ? 'Allow the microphone for penpen, then try again.' : "Couldn't start — try again.");
     });
   }
@@ -181,11 +197,11 @@
   }
 
   /* ---------- connection ---------- */
-  function connect() {
+  function connect(pre) {
     if (!S) return;
     status('Connecting…');
-    var me = myLang(), sendLang = S.mode === 'translate' && S.lang === 'English' ? me : S.lang;
-    window.ppCall('penpenLiveStart', [persona(), S.mode, sendLang]).then(function (L) {
+    var me = myLang();
+    (pre || window.ppCall('penpenLiveStart', liveArgs())).then(function (L) {
       if (!S) return;
       if (S.mode === 'translate' && me !== 'English' && S.lang !== 'English' && L && L.system) L.system = L.system.replace(/\bEnglish\b/g, me);
       S.L = L;
