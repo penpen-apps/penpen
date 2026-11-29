@@ -62,6 +62,13 @@ function makeTrip(now = new Date()) {
     '<div class="muted small">+ gets money back · − owes</div></div>';
 
   const nicks = {};
+  const dot = 'data:image/svg+xml;base64,' + Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#9fd3e3"/><circle cx="300" cy="80" r="40" fill="#f4c46a"/><rect y="200" width="400" height="100" fill="#237566"/></svg>').toString('base64');
+  const diaryDays = { me: [], group: [
+    { title: 'Sat, Dec 5 · Cebu City', entries: [
+      { who: me, time: '3:05 PM', stamp: me + ' · 3:05 PM', text: 'We swam with turtles!\nThe water was so clear.', caption: 'Turtle hi', mine: true, photos: [dot, dot], videos: [] },
+      { who: 'Sam', time: '4:10 PM', stamp: 'Sam · 4:10 PM', text: 'Lechon was amazing', caption: '', mine: false, photos: [], videos: [] }] },
+    { title: 'Sun, Dec 6 · Bohol', entries: [
+      { who: me, time: '9:30 AM', stamp: me + ' · 9:30 AM', text: 'Chocolate Hills!', caption: '', mine: true, photos: [dot], videos: [{ url: 'https://drive.google.com/file/d/x/view', label: '▶ Play video · 0:12', thumb: dot }] }] }] };
   const fns = {
     penpenToday: () => ({
       setup: null,
@@ -85,6 +92,18 @@ function makeTrip(now = new Date()) {
     penpenSafety: () => ({ me, here: 'Cebu City', during: true, contacts, live: people.map((n) => ({ name: n, link: '', me: n === me })) }),
     penpenProfiles: () => ({ me, tripType: 'friends', people: profiles, url: '', trip: tripCard, myNicks: Object.assign({}, nicks) }),
     // what the signed-in traveler calls the others (server keeps them per person)
+    // the diary book: two days of pages; you (Alex) wrote some entries
+    penpenDiaryBook: (kind, page) => {
+      const days = diaryDays[kind === 'me' ? 'me' : 'group'];
+      const pg = days.length ? Math.max(0, Math.min(days.length - 1, page == null || page < 0 ? days.length - 1 : page)) : -1;
+      return { kind, me, page: pg, url: 'https://docs.google.com/document/d/fake/edit', days: days.map(d => ({ title: d.title, n: d.entries.length })),
+        day: pg < 0 ? null : JSON.parse(JSON.stringify(days[pg])) };
+    },
+    penpenDiaryEdit: (kind, title, stamp, text) => {
+      const days = diaryDays[kind === 'me' ? 'me' : 'group'], d = days.find(x => x.title === title), e = d && d.entries.find(x => x.stamp === stamp);
+      if (!e || !e.mine) throw new Error('You can only change your own entries.');
+      e.text = String(text || '').trim(); return fns.penpenDiaryBook(kind, days.indexOf(d));
+    },
     penpenSaveNicknames: (m) => { Object.keys(nicks).forEach(k => delete nicks[k]); Object.keys(m || {}).forEach(k => { if (m[k]) nicks[k] = String(m[k]); }); return fns.penpenProfiles(); },
     penpenFormData: () => ({ people, curs: ['PHP', 'USD'], defCur: 'PHP', cats: ['Accommodation', 'Activities & Tours', 'Transportation', 'Food & Drinks', 'Shopping & Other'], today: ymd(today), me }),
     penpenMoneyCats: () => ({ cats: { 'Accommodation': { PHP: 9000 }, 'Food & Drinks': { PHP: 4200 }, 'Transportation': { PHP: 3100 }, 'Activities & Tours': { PHP: 2100 } }, rate: 57.5 }),
