@@ -82,7 +82,7 @@
     document.body.appendChild(w);
     S = { el: w, turns: [], inT: '', outT: '', muted: false, model: 0, nextAt: 0, sources: [], mode: opts.mode || 'talk', lang: opts.lang || '', log: [] };
     if (S.mode === 'translate') {
-      S.auto = localStorage.getItem('pp_tr_auto') !== '0';   // hands-free unless they chose tap buttons
+      S.auto = false;   // Me / Them tap buttons (Kate: hands-free was confusing); the hands-free code stays for later
       w.classList.add('tr');
       var tl = document.createElement('div'); tl.className = 'tlog'; tl.setAttribute('aria-live', 'polite'); tl.setAttribute('aria-label', 'Conversation');
       w.insertBefore(tl, w.querySelector('.did'));
@@ -245,11 +245,6 @@
       box.innerHTML = '<button type="button" data-who="me">🙋 Me<small>tap · ' + short(myLang()) + '</small></button><button type="button" data-who="them">🧑 Them<small>tap · ' + them + '</small></button>';
     } else box.innerHTML = '<button type="button" class="solo" data-who="me">🎙️ Tap to talk<small>tap again when you\'re done</small></button>';
     bar.parentNode.insertBefore(box, bar);
-    if (S.mode === 'translate') {
-      var back = document.createElement('button'); back.type = 'button'; back.className = 'sw'; back.textContent = 'Use hands-free instead';
-      back.onclick = function () { localStorage.setItem('pp_tr_auto', '1'); S.auto = true; back.remove(); switchLang(S.lang, true); };
-      bar.parentNode.insertBefore(back, bar);
-    }
     box.querySelectorAll('button').forEach(function (b) {
       var label = b.innerHTML;
       b.setAttribute('aria-pressed', 'false');
