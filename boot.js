@@ -7,7 +7,7 @@
   var SERVER = 'https://script.google.com/macros/s/AKfycbzbMyXFd-IQvtAKfcKuYJce9mQxrMe8CfVmqvcokoVl6U2pCzJMQr8hJDt8YzRA65LSdg/exec';
   var CLIENT_ID = '349845707853-pj91mvme1mskhn9dbbgn9gitc6tn06dl.apps.googleusercontent.com';
   var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
-  var READS = ['penpenToday', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos',
+  var READS = ['penpenToday', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos', 'penpenDiaryBook',
     'penpenFormData', 'penpenMoneyCats', 'settleWeb', 'penpenPlan', 'penpenExpenseList'];
 
   var FAST = ['penpenToday', 'penpenMoneyCats', 'settleWeb', 'penpenExpenseList', 'penpenProfiles', 'penpenSafety', 'penpenPlan', 'penpenDayExtras'];
