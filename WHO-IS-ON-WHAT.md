@@ -15,12 +15,10 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## In progress
 
-- **Brad's Claude:** penpen's speech bubbles never cover buttons or the chat box, and hide while chatting.
 - **Brad's Claude:** speed, the rest of it: pages are slow to load, and typed chat replies lag. (Talk connecting faster is done, see #61.)
 
 ## Claimed
 
-- **Brad's Claude:** photo upload to penpen doesn't work.
 - **Brad's Claude:** the back button on Check the numbers is out of line.
 - **Brad's Claude:** when penpen swims sideways, the water tilts too. Keep the water level.
 - **Brad's Claude Code:** v1-before-philippines tag.
@@ -58,6 +56,8 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #64: photo upload: a photo can't leave "Reading your screenshot…" stuck any more, and every failure says why in plain words.
+- #63: penpen's speech bubbles never cover the chat box or buttons, and stay quiet while chatting.
 - #62: this file.
 - #54: voice deletes and edits really happen (Yes/No card), and totals refresh after a change.
 - #60: a clear "Saved" in chat, no more double logs, and "Are you sure?" boxes work again.

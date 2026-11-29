@@ -413,23 +413,42 @@
       var note = function (t) { var d = document.createElement('div'); d.className = 'msg pp'; d.textContent = t; if (log) { log.appendChild(d); log.scrollTop = log.scrollHeight; } return d; };
       var n = note('📷 Reading your screenshot…');
       shrink(f).then(function (url) { return window.ppCall('penpenReadBooking', [url]); }).then(function (r) {
-        if (!r || !r.text) { n.textContent = "I couldn't read that one. Try a clearer screenshot of the booking, or just type the details."; return; }
+        if (!r || !r.text) { n.textContent = "I couldn't find booking or receipt details in that photo. I can read screenshots of flights, ferries, hotels, tours and receipts. Try a clearer one, or just type the details."; return; }
         n.remove();
         say.value = r.text;                       // goes through the normal chat, so penpen asks Yes / No before saving
         var btn = form.querySelector('.send'); if (btn) btn.click(); else form.requestSubmit ? form.requestSubmit() : form.submit();
-      }, function (e) { n.textContent = /offline/i.test(e.message) ? "You're offline — send the photo when you're back online." : "Couldn't read the photo right now — try again in a moment."; });
+      }, function (e) { n.textContent = photoError(e); });
     };
+  }
+  // say what actually went wrong, in plain words, so the next failure tells us the cause
+  function photoError(e) {
+    var m = String((e && e.message) || e || '');
+    if (/offline/i.test(m)) return "You're offline. Send the photo when you're back online.";
+    if (e && e.weak) return "The signal is too weak, so the photo didn't get through. Try again with better signal or Wi-Fi.";
+    if (/badimage/.test(m)) return "I couldn't open that photo on this phone. Try a screenshot instead, or save it as a JPG or PNG first.";
+    if (/toobig/.test(m)) return 'That photo is too big for me. Try a screenshot of just the booking.';
+    if (/busy/.test(m)) return 'My photo reader is busy right now. Try again in a minute.';
+    if (/nokey/.test(m)) return "Photo reading isn't set up on the server yet, so this one is for Kate to fix.";
+    if (/can't change it|notallowed/i.test(m)) return m;
+    return "Couldn't read the photo (" + (m || 'no reason given') + '). Try again in a moment.';
   }
   function shrink(file) {
     return new Promise(function (ok, bad) {
       var img = new Image(), u = URL.createObjectURL(file);
+      // a photo the phone can't open or draw used to leave "Reading your screenshot…" up forever: always finish
+      var fail = function () { URL.revokeObjectURL(u); bad(new Error('badimage')); }, t = setTimeout(fail, 20000);
       img.onload = function () {
-        var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
-        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-        ok(c.toDataURL('image/jpeg', 0.85));
+        clearTimeout(t);
+        try {
+          var k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+          var url = c.toDataURL('image/jpeg', 0.85);
+          if (!/^data:image\/jpeg;base64,./.test(url)) throw new Error('badimage');
+          ok(url);
+        } catch (x) { fail(); }
       };
-      img.onerror = function () { bad(new Error('badimage')); };
+      img.onerror = function () { clearTimeout(t); fail(); };
       img.src = u;
     });
   }
