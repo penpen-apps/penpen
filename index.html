@@ -180,9 +180,9 @@ nav .pen{width:70px;height:70px;margin-top:-32px;border-radius:999px;background:
 .stop .m{font-size:13px;color:var(--muted)}
 .stop a{font-size:14px;font-weight:600;color:var(--accentText);min-height:32px;display:inline-flex;align-items:center}
 .tip{font-size:13px;color:var(--muted);line-height:1.45}
-.hero.mini{padding-bottom:4px}
-.hero.mini .bubble0,.hero.mini .wx,.hero.mini .mascot,.hero.mini .wave{display:none}
-.hero.mini .hi{font-size:20px}
+/* the greeting banner is for Home (and penpen's chat) only; other pages start right at their own title */
+.hero.mini{display:none}
+.hero.mini~main{padding-top:env(safe-area-inset-top)}
 /* safety */
 .sos{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border:none;border-radius:24px;background:#C62828;color:#fff;font-family:Fredoka,Nunito,sans-serif;font-size:26px;font-weight:500;margin-bottom:10px}
 .sosask{background:#FDECEA;color:#8E1B1B;border:3px solid #C62828;border-radius:20px;padding:14px;margin-bottom:10px;display:none;flex-direction:column;gap:10px}
