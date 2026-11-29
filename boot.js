@@ -335,7 +335,7 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   // the app opens from the saved copy; when a newer version has downloaded in the background, offer one tap to load it
   if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) {
-    if (!e.data || e.data.type !== 'pp-update' || document.querySelector('.pp-update')) return;
+    if (!e.data || e.data.type !== 'pp-update' || document.querySelector('.pp-update') || document.getElementById('pp-splash')) return;   // still on the opening screen: it reloads by itself
     var b = document.createElement('button'); b.type = 'button'; b.className = 'pp-ptoast pp-update';
     b.style.border = '0'; b.style.cursor = 'pointer';
     b.textContent = 'New version ready. Tap to refresh.';

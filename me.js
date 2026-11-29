@@ -25,7 +25,7 @@
     '#pp-me .edit input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:12px;font:17px ' + F + ';background:var(--bg);color:var(--ink)}' +
     '#pp-me .edit .btns{display:flex;gap:10px;margin-top:12px}#pp-me .edit .btns button{flex:1;min-height:50px;border-radius:14px;font:800 16px ' + F + ';cursor:pointer;border:1.5px solid var(--accent);background:none;color:var(--accentText)}' +
     '#pp-me .edit .btns .save{background:var(--accent);color:#fff;border-color:var(--accent)}#pp-me .edit .msg{text-align:center;color:var(--muted);font-size:14px;margin-top:8px;min-height:18px}' +
-    '#pp-me details.nick{margin-top:10px}#pp-me .nk{margin-top:0;border-radius:0;border-top:1px solid var(--line)}#pp-me .nk input{margin-bottom:12px}#pp-me .nk .hint{color:var(--muted);font-size:14px;margin:0 2px}' +
+    '#pp-me details.nick{margin-top:10px}#pp-me .nk{margin-top:0;border-radius:0;border-top:1px solid var(--line)}#pp-me .nk input{margin-bottom:12px}#pp-me .nk .hint{color:var(--muted);font-size:14px;margin:0 2px 10px;line-height:1.45}#pp-me .nk .hint b{color:var(--ink,#13324A)}' +
     '#pp-me h3{font:900 13px ' + F + ';letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}' +
     '#pp-me .rows{background:var(--card);border-radius:20px;overflow:hidden}' +
     '#pp-me details.grp{background:var(--card);border-radius:20px;margin-bottom:10px;overflow:hidden}#pp-me details.grp summary{display:flex;align-items:center;gap:12px;padding:15px 16px;cursor:pointer;list-style:none;font:800 16px ' + F + ';color:var(--ink)}#pp-me details.grp summary::-webkit-details-marker{display:none}' +
@@ -217,17 +217,17 @@
           '<b>' + esc(t.name) + '</b><small>' + (t.s ? fmtD(t.s) + (t.e ? ' – ' + fmtD(t.e) : '') + ', ' + t.s.getFullYear() : (t.where || '')) + when(t) + '</small></button>';
       }).join('') + '<button type="button" class="pol add" data-a="newtrip"><div class="ph"><span class="big">＋</span></div><b>New trip</b><small>start planning</small></button></div>';
   }
-  /* what YOU call the others ("my baby" → Brad), so penpen knows who a spoken expense is for. Only the speaker's own. */
+  /* My nicknames: what people call YOU ("Babylove Brad"), so when someone logs an expense by voice, penpen knows it's you.
+     Saved to the trip's Nicknames column; everyone sees them in Travel buddies. */
   function nickBlock(msg, open) {
     var r = null; try { r = JSON.parse(localStorage.getItem('pp_c_penpenProfiles:[]') || 'null'); } catch (e) {}
     if (!r || !r.me || !r.people) return '';
-    var mine = r.myNicks || {}, others = r.people.map(function (p) { return p.name; }).filter(function (n) { return n.toLowerCase() !== r.me.toLowerCase(); });
-    if (!others.length) return '';
-    return '<details class="grp nick"' + (open ? ' open' : '') + '><summary><i>🗣</i><span>What you call people <small>so penpen knows who “my baby” is</small></span><span class="chev">▾</span></summary>' +
-      '<div class="edit nk">' + others.map(function (n, i) {
-        return '<label for="pp-nk-' + i + '">' + esc(n) + '</label><input id="pp-nk-' + i + '" data-n="' + esc(n) + '" autocomplete="off" value="' + esc(mine[n] || '') + '" placeholder="e.g. my baby, babe">';
-      }).join('') +
-      '<p class="hint">Separate them with commas. These are just yours: when you say “my baby paid 300”, penpen knows you mean ' + esc(others[0]) + '.</p>' +
+    var mine = r.people.filter(function (p) { return p.isMe; })[0] || {};
+    return '<details class="grp nick"' + (open ? ' open' : '') + '><summary><i>🏷️</i><span>My nicknames <small>' + (mine.nicks ? esc(mine.nicks) : 'so penpen knows when someone means you') + '</small></span><span class="chev">▾</span></summary>' +
+      '<div class="edit nk"><p class="hint"><b>What do your travel buddies call you?</b> Add your nicknames, like “babe” or “Babylove ' + esc(r.me) + '”. ' +
+      'Then when someone logs an expense by talking or typing, like “I paid for babe’s lunch”, penpen knows it was for you.</p>' +
+      '<label for="pp-nk">Nicknames, separated by commas</label><input id="pp-nk" autocomplete="off" value="' + esc(mine.nicks || '') + '" placeholder="e.g. babe, Babylove ' + esc(r.me) + '">' +
+      '<p class="hint">Everyone on the trip can see these in Travel buddies.</p>' +
       '<div class="btns"><button type="button" class="save" data-a="nicks">Save</button></div><div class="msg" role="status">' + (msg || '') + '</div></div></details>';
   }
   /* ---- switching guide: "Are you sure?", then the new guide pops up big with confetti and says hello ---- */
@@ -347,13 +347,13 @@
       if (a === 'newtrip') { w.remove(); if (window.ppOpenTrips) window.ppOpenTrips(); return; }
       if (a === 'edit') return paint(true);
       if (a === 'nicks') {
-        var map = {}; [].slice.call(w.querySelectorAll('.nk input')).forEach(function (i) { map[i.dataset.n] = i.value.trim(); });
+        var nk = (w.querySelector('#pp-nk') || {}).value || '';
         b.disabled = true; b.textContent = 'Saving…';
         var nm = w.querySelector('.nk .msg'); if (nm) nm.textContent = '';
-        window.ppCall('penpenSaveNicknames', [map]).then(function (r) {
+        window.ppCall('penpenSaveProfile', [{ nicks: nk.trim() }]).then(function (r) {
           try { if (r && r.people) localStorage.setItem('pp_c_penpenProfiles:[]', JSON.stringify(r)); } catch (e) {}
           if (window.ppCrewStale) window.ppCrewStale();
-          nickMsg = 'Saved ✓ penpen will use these when you talk.'; paint(false); nickMsg = '';
+          nickMsg = 'Saved ✓ penpen will know these mean you.'; paint(false); nickMsg = '';
         }, function (er) {
           b.disabled = false; b.textContent = 'Save';
           if (nm) nm.textContent = (er && er.message) || 'Couldn\u2019t save. Check your connection and try again.';

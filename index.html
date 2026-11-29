@@ -181,8 +181,9 @@ nav .pen{width:70px;height:70px;margin-top:-32px;border-radius:999px;background:
 .stop .m{font-size:13px;color:var(--muted)}
 .stop a{font-size:14px;font-weight:600;color:var(--accentText);min-height:32px;display:inline-flex;align-items:center}
 .tip{font-size:13px;color:var(--muted);line-height:1.45}
-/* the greeting banner is for Home (and penpen's chat) only; other pages start right at their own title */
+/* the greeting banner is for Home only; other pages start right at their own title */
 .hero.mini{display:none}
+.pp-drop{padding:2px 0 10px}.pp-drop>.card{margin:0;box-shadow:none;border:1.5px solid var(--line)}
 .hero.mini~main{padding-top:env(safe-area-inset-top)}
 /* safety */
 .sos{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:72px;border:none;border-radius:24px;background:#C62828;color:#fff;font-family:Fredoka,Nunito,sans-serif;font-size:26px;font-weight:500;margin-bottom:10px}
@@ -401,6 +402,67 @@ body.pp-viewer #crew .pp-prof:not(.pp-mine) .row2,body.pp-viewer #crew .pp-prof:
 </style>
 </head>
 <body>
+<!-- opening screen (Kate, Nov 29): penpen strolls in with a suitcase while the app gets ready; also covers the moment a new version loads -->
+<style>
+#pp-splash{position:fixed;inset:0;z-index:2147483000;background:#F6EEDF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:Fredoka,Nunito,-apple-system,sans-serif;color:#13324A;transition:opacity .35s}
+#pp-splash.bye{opacity:0;pointer-events:none}
+#pp-splash .road{position:relative;width:300px;height:180px;overflow:hidden}
+#pp-splash .road:after{content:"";position:absolute;left:0;right:0;bottom:14px;border-bottom:3px dashed rgba(35,117,102,.35)}
+#pp-splash .walker{position:absolute;bottom:16px;left:-150px;width:150px;animation:ppWalkIn 1.6s cubic-bezier(.3,.7,.4,1) forwards}
+#pp-splash .bob{animation:ppBob .36s ease-in-out infinite alternate}
+#pp-splash .fl{transform-origin:46px 104px;animation:ppStep .36s ease-in-out infinite alternate}
+#pp-splash .fr{transform-origin:62px 104px;animation:ppStep .36s ease-in-out infinite alternate-reverse}
+#pp-splash .wheel{transform-origin:100px 108px;animation:ppRoll .5s linear infinite}
+#pp-splash h1{margin:0;font-weight:600;font-size:34px;letter-spacing:.5px}
+#pp-splash p{margin:0;font:700 15px Nunito,-apple-system,sans-serif;color:#4F6475;min-height:20px}
+@keyframes ppWalkIn{to{left:75px}}@keyframes ppBob{to{transform:translateY(-4px)}}@keyframes ppStep{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}@keyframes ppRoll{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#pp-splash .walker{animation:none;left:75px}#pp-splash .bob,#pp-splash .fl,#pp-splash .fr,#pp-splash .wheel{animation:none}}
+body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
+</style>
+<div id="pp-splash" role="status" aria-label="penpen is opening">
+  <div class="road"><svg class="walker" viewBox="0 0 120 120" aria-hidden="true">
+    <g class="wheel"><circle cx="100" cy="108" r="4" fill="#13324A"/></g>
+    <rect x="86" y="74" width="28" height="32" rx="6" fill="#E46F5A"/><rect x="86" y="86" width="28" height="4" fill="#F4C46A"/><path d="M93 74 V66 H107 V74" fill="none" stroke="#13324A" stroke-width="3" stroke-linecap="round"/>
+    <g class="bob">
+      <ellipse class="fl" cx="46" cy="106" rx="9" ry="4.5" fill="#F4A62A"/><ellipse class="fr" cx="62" cy="106" rx="9" ry="4.5" fill="#F4A62A"/>
+      <ellipse cx="52" cy="66" rx="30" ry="38" fill="#13324A"/><ellipse cx="58" cy="74" rx="19" ry="27" fill="#FFF8EE"/>
+      <path d="M74 62 q16 4 18 10" fill="none" stroke="#13324A" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="66" cy="52" r="5.5" fill="#13324A"/><circle cx="67.5" cy="50.5" r="1.8" fill="#fff"/>
+      <ellipse cx="62" cy="62" rx="5" ry="3" fill="#F2A4A0"/><path d="M78 54 L90 57 L78 61 Z" fill="#F4A62A"/>
+      <path d="M30 30 Q52 16 74 30 L80 32 L24 32 Z" fill="#F4C46A"/><rect x="34" y="27" width="36" height="4" rx="2" fill="#E46F5A"/>
+    </g>
+  </svg></div>
+  <h1>penpen</h1><p id="pp-splash-t">Packing your trip…</p>
+</div>
+<script>
+/* hide the opening screen once the app is ready (at least ~1.2s so penpen gets to walk in, at most 4s);
+   if a newer version arrives while it's up, reload straight into it, so nobody sees the old design first */
+(function () {
+  var t0 = Date.now(), el = document.getElementById('pp-splash'), done = false, ready = false, lines = ['Packing your trip…', 'Checking the map…', 'Finding your buddies…'], li = 0;
+  var tick = setInterval(function () { var p = document.getElementById('pp-splash-t'); if (p) p.textContent = lines[++li % lines.length]; }, 1100);
+  function bye() { if (done) return; done = true; clearInterval(tick); el.classList.add('bye'); setTimeout(function () { el.remove(); }, 400); }
+  function maybe() { if (ready && Date.now() - t0 >= 1200) bye(); else if (ready) setTimeout(bye, 1200 - (Date.now() - t0)); }
+  window.ppSplashReady = function () { ready = true; maybe(); };
+  // opened from the saved copy: ask GitHub once whether a newer penpen exists (one tiny file). If yes, keep this screen up,
+  // let the new version take over, and reload straight into it. No newer one, offline, or a slow phone (6s): open as it is.
+  var shown = function () { setTimeout(window.ppSplashReady, 0); };
+  var last = 0; try { last = +sessionStorage.getItem('pp_reloaded') || 0; } catch (x) {}
+  function fresh() { if (done || Date.now() - last < 15000) return; try { sessionStorage.setItem('pp_reloaded', String(Date.now())); } catch (x) {} location.reload(); }
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller && navigator.onLine) {
+    navigator.serviceWorker.addEventListener('controllerchange', fresh);
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) return shown();
+      return reg.update().then(function () {
+        if (!reg.installing && !reg.waiting) return shown();
+        var p = document.getElementById('pp-splash-t'); clearInterval(tick); if (p) p.textContent = 'Getting the newest penpen…';
+        if (reg.waiting) reg.waiting.postMessage({ type: 'pp-skip' });
+        setTimeout(shown, 6000);
+      });
+    }).catch(shown);
+  } else window.addEventListener('load', shown);
+  setTimeout(bye, 8000);
+})();
+</script>
 <div class="app">
   <header class="hero">
     <div class="top">
@@ -734,7 +796,7 @@ body.pp-viewer #crew .pp-prof:not(.pp-mine) .row2,body.pp-viewer #crew .pp-prof:
   function go(id) {
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (x) { var on = x.getAttribute('data-p') === id; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
     Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.classList.toggle('on', p.id === id); });
-    document.querySelector('.hero').classList.toggle('mini', id !== 'p-today' && id !== 'p-chat');
+    document.querySelector('.hero').classList.toggle('mini', id !== 'p-today');   // the greeting is for Home only (Kate: not on Talk to penpen)
     if (id === 'p-add' || id === 'p-audit' || id === 'p-rcpt') Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (x) { x.classList.toggle('on', x.getAttribute('data-p') === 'p-money'); });
     if (id === 'p-money' && moneyStale) loadMoney();
     if (id === 'p-add' && !formReady) loadForm();
@@ -1540,8 +1602,7 @@ body.pp-viewer #crew .pp-prof:not(.pp-mine) .row2,body.pp-viewer #crew .pp-prof:
   function renderCrew() {
     var box = $('crew'); if (!box || !PROFS) return;
     var ps = PROFS.people, h = '<div class="kick">YOUR TRAVEL BUDDIES</div>' + crewHuddle();
-    h += '<div class="card pp-list">' + ps.map(function (p, i) { return '<button type="button" class="pp-li" data-who="' + i + '" aria-expanded="' + (CREW_SEL === i) + '">' + avatar(p.avatar, 48, 'face') + '<span><b>' + esc(p.name) + (p.isMe ? ' \u00b7 you' : '') + '</b><small>' + esc(subLine(p.role, p.job) || (p.saved ? 'Traveler' : 'Hasn\u2019t made a penguin yet')) + '</small></span></button>'; }).join('') + '</div>';
-    if (CREW_SEL > -1 && ps[CREW_SEL]) h += profileCard(ps[CREW_SEL]);
+    h += '<div class="card pp-list">' + ps.map(function (p, i) { return '<button type="button" class="pp-li" data-who="' + i + '" aria-expanded="' + (CREW_SEL === i) + '">' + avatar(p.avatar, 48, 'face') + '<span><b>' + esc(p.name) + (p.isMe ? ' \u00b7 you' : '') + '</b><small>' + esc(subLine(p.role, p.job) || (p.saved ? 'Traveler' : 'Hasn\u2019t made a penguin yet')) + '</small></span></button>' + (CREW_SEL === i ? '<div class="pp-drop">' + profileCard(p) + '</div>' : ''); }).join('') + '</div>';   // details open right under the person (Kate, Nov 29)
     h += inviteCard() + addCard();
     var f0 = $('pp-add'), keep = f0 && f0.elements && f0.elements.email ? { name: f0.elements.name.value, email: f0.elements.email.value, role: f0.elements.role.value, busy: f0.querySelector('[type=submit]').disabled } : null;
     box.innerHTML = h;
@@ -1551,16 +1612,14 @@ body.pp-viewer #crew .pp-prof:not(.pp-mine) .row2,body.pp-viewer #crew .pp-prof:
   }
   var CREW_RO = false;
   window.ppCrewStale = function () { crewStale = true; };   // My profile saved something the buddies page shows
-  function nickLine(p) {   // what YOU call this person (from My profile → What you call people)
-    var n = PROFS && PROFS.myNicks && PROFS.myNicks[p.name];
-    return n ? '<br><b>You call ' + (p.isMe ? 'yourself' : 'them') + ':</b> ' + esc(n) : '';
+  function nickLine(p) {   // what people call them (My profile → My nicknames), so everyone knows who "babe" is
+    return p.nicks ? '<br><b>Nicknames:</b> ' + esc(p.nicks) : '';
   }
   function profileCard(p) {
     var h = '<div class="card pp-prof' + (p.isMe ? (CREW_RO ? ' pp-mine-ro' : ' pp-mine') : '') + '"><div class="pp-ph">' + avatar(p.avatar, 84, 'full', true) + '<div><div class="kick">' + (p.isMe ? 'YOUR PROFILE \u00b7 WHAT EVERYONE SEES' : 'WHAT EVERYONE SEES') + '</div><div class="fred pp-h2">' + esc(p.name) + '</div><div class="pp-sub">' + esc(subLine(p.role, p.job)) + '</div></div></div>';
     if (p.isMe && CREW_RO) {
-      var mn = PROFS && PROFS.myNicks ? Object.keys(PROFS.myNicks).map(function (k) { return esc(k) + ': ' + esc(PROFS.myNicks[k]); }).join('<br>') : '';
       h += '<p class="pp-line"><b>Phone:</b> ' + (p.phone ? esc(p.phone) : 'not added yet') + '<br><b>Flight:</b> ' + (p.flight ? esc(p.flight) : 'not added yet') +
-        (mn ? '<br><b>What you call people:</b><br>' + mn : '') + '</p><p class="pp-note">To change these, go to More \u203a My profile.</p>';
+        '<br><b>Nicknames:</b> ' + (p.nicks ? esc(p.nicks) : 'none yet') + '</p><p class="pp-note">To change these, go to More \u203a My profile.</p>';
     } else if (p.isMe) {
       h += '<label class="f" for="pf-fl">MY FLIGHT</label><input class="in" id="pf-fl" value="' + esc(p.flight) + '" placeholder="e.g. PR 103 \u00b7 Dec 2 \u00b7 seat 62C">'
         + '<label class="f" for="pf-ph">MY PHONE</label><input class="in" id="pf-ph" inputmode="tel" value="' + esc(p.phone) + '" placeholder="e.g. 0917 123 4567">'

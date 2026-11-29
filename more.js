@@ -85,7 +85,7 @@
     var OFF = '<em class="off">Works offline</em>';
     m.innerHTML = '<div class="top"><button class="back" type="button" aria-label="Back">‹</button><h2>More</h2></div><div class="wrap">' +
       [
-        ['me', '🐧', 'My profile', 'Phone · What you call people · My trips', ''],
+        ['me', '🐧', 'My profile', 'Phone · My nicknames · My trips', ''],
         ['crew', '👥', 'Travel buddies', 'Who’s on the trip · Invite', OFF],
         ['safety', '🛟', 'Safety', 'SOS · Nearby help · Emergency contacts', '<em class="off">SOS calls work offline</em>'],
         ['book', '🏨', 'Bookings', 'Hotels · Tours · Transport', OFF],
