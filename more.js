@@ -340,10 +340,21 @@
     if (o) { d.innerHTML = '<svg>' + o + '</svg>'; var e = d.querySelector('ellipse[rx="36"]'); if (e) return e.getAttribute('fill'); }
     var e2 = svg.querySelector('ellipse[rx="36"]'); return e2 ? e2.getAttribute('fill') : null;
   }
-  var popUntil = 0;
+  var popUntil = 0, FIELD = 'input,textarea,select,[contenteditable="true"]';
+  // penpen keeps quiet while you chat or type, so a bubble never sits on the chat box or the keyboard
+  function busy() { var c = document.getElementById('p-chat'), a = document.activeElement; return !!(c && c.classList.contains('on')) || !!(a && a.matches && a.matches(FIELD)); }
+  // true when anything you can tap or type in sits under the bubble
+  function coversControl(t) {
+    if (!document.elementsFromPoint) return false;
+    var r = t.getBoundingClientRect(), xs = [r.left + 4, r.left + r.width / 2, r.right - 4], ys = [r.top + 4, r.top + r.height / 2, r.bottom - 4];
+    return xs.some(function (x) { return ys.some(function (y) { return document.elementsFromPoint(x, y).some(function (e) { return e !== t && e.closest && !e.closest('#navpen') && !!e.closest('button,a[href],label,[role="button"],' + FIELD); }); }); });
+  }
+  function hush() { [].slice.call(document.querySelectorAll('#pp-navsay, .pp-tb')).forEach(function (x) { x.remove(); }); }
+  document.addEventListener('focusin', function (e) { if (e.target.matches && e.target.matches(FIELD)) hush(); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('nav button[data-p="p-chat"]')) hush(); }, true);
   function pop(text) {
     var b = document.getElementById('navpen'); if (!b) return;
-    if (Date.now() < popUntil) return;
+    if (Date.now() < popUntil || busy()) return;
     var hold = Math.max(3800, 1600 + text.length * 75) + (/^Fun fact/.test(text) ? 2500 : 0);
     popUntil = Date.now() + hold + 3000;
     var old = document.getElementById('pp-navsay'); if (old) old.remove();
@@ -351,6 +362,7 @@
     var r = b.getBoundingClientRect();
     t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left + r.width / 2 - t.offsetWidth / 2)) + 'px';
     t.style.top = (r.top - t.offsetHeight - 10) + 'px';
+    if (coversControl(t)) { t.remove(); popUntil = Date.now() + 3000; return; }
     setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 400); }, hold);
   }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
