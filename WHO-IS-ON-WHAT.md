@@ -19,16 +19,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
-- **Kate's Claude (claimed Nov 29, 11:58 PM), Kate's list from the evening:**
-  - Translate: Me / Them tap buttons are the default again (hands-free confused people).
-  - "Good evening, Kate" shouldn't show on the Talk to penpen screen.
-  - Travel buddies: tapping a person opens their details right under them.
-  - Expenses: choose which currency shows biggest.
-  - My profile: "My nicknames" (what people call you, for logging expenses by voice), shown in Travel buddies; "What you call people" goes.
-  - Opening the app: a cute penpen loading screen, and no flash of the old design after an update.
-  - Choose your guide: "Are you sure?", then the new guide pops up big and says hi.
-  - Location: ask once, not every time.
-  - Diary: full-screen book: cover, contents page with "Write a new entry" on top, blank page to write, flip back for older entries; group and just me.
 
 ## Free to pick
 
@@ -40,6 +30,12 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #107 (Kate's Claude, Nov 30, 12:15 AM): Diary as a full-screen book: cover first, contents page with Write / Talk on top, blank page to write, flip back; group and just me. Server version 29.
+- #106: Location: allow once (penpen remembers your yes; iPhone tip on the Privacy page).
+- #105: Choose your guide: "Are you sure?", then the new guide pops up with confetti and says hello.
+- #104: Opening screen with penpen walking in; a new version loads behind it (no flash of the old design). **Anyone touching sw.js or the top of index.html: keep the opening screen's update check and the activate clean-up.**
+- #103: My nicknames in My profile (Trip Details' Nicknames column), shown in Travel buddies. Server version 29.
+- #102: Greeting only on Home; buddy details under the person; Translate Me / Them by default; ⇄ to choose the big currency.
 - #99 (Kate's Claude, Nov 29, 11:27 PM): Translate like Google Translate's Live translate: hands-free by default (Gemini hears the pauses), both sides written down, tap one to show it big and flip it; tap buttons for noisy places. App only.
 - #98 (Kate's Claude, Nov 29, 11:27 PM): Diary as a book: cover opens, one page per day, flip back, edit your own entries, ＋ to write. Server version 28 (penpenDiaryBook, penpenDiaryEdit).
 - #95 (Kate's Claude, Nov 29, 11:12 PM): More: My profile on top, Start a new trip last. Travel buddies: your own name shows your details read-only (phone, flight, nicknames); everyone's card shows what you call them.
