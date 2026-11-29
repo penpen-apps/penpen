@@ -19,8 +19,6 @@ This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc
 
 ## Claimed
 
-- **Kate's Claude (claimed Nov 29, 11:20 PM):** Diary: a book you flip through (opening animation, one page per day), + for a new entry, edit your own entries, photo/video/talk to add.
-- **Kate's Claude (claimed Nov 29, 11:20 PM):** Translate: learn from Google Translate and Gemini.
 
 ## Free to pick
 
@@ -32,6 +30,8 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #99 (Kate's Claude, Nov 29, 11:27 PM): Translate like Google Translate's Live translate: hands-free by default (Gemini hears the pauses), both sides written down, tap one to show it big and flip it; tap buttons for noisy places. App only.
+- #98 (Kate's Claude, Nov 29, 11:27 PM): Diary as a book: cover opens, one page per day, flip back, edit your own entries, ＋ to write. Server version 28 (penpenDiaryBook, penpenDiaryEdit).
 - #95 (Kate's Claude, Nov 29, 11:12 PM): More: My profile on top, Start a new trip last. Travel buddies: your own name shows your details read-only (phone, flight, nicknames); everyone's card shows what you call them.
 - #94 (Kate's Claude, Nov 29, 7:00 PM): nicknames per person (My profile › What you call people). Server version 27.
 - #93 (Kate's Claude, Nov 29, 7:00 PM): Home shows one card plus Itinerary and Games buttons, no story days ahead.
