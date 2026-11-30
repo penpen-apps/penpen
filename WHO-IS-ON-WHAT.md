@@ -21,7 +21,6 @@ Nothing in progress right now.
 
 ## Claimed
 
-- **Brad's Claude Code, claimed Nov 30:** "Today" agrees on every page: your phone's clock before and after a trip, the trip's clock during it (Home date and greeting, Itinerary, Diary, calendar). App part only; the server part is a note for Kate.
 - Brad's Claude (Nov 29, 6:35 PM Pacific, one at a time): Diary dark buttons (this PR), then the "Add penpen to your phone" banner covering pages, then "Your trip starts Jan 11" for a Jan 10 trip.
 
 
@@ -35,6 +34,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #115 (Brad's Claude Code, Nov 30): "Today" agrees on every page. Before and after a trip every page uses your phone's clock; during the trip, the trip's clock (Home date and greeting, Itinerary Today, right-now card, Diary date, calendar). The server still sends trip-clock dates; the app corrects them until Kate changes the server (note in the doc). App only (place.js, index.html, polish.js).
 - #111 (Kate's Claude, Nov 30, 1:00 AM): Home without Prologue or itinerary, your own countdown, real penpen on the opening screen; Itinerary hold-and-drag stops; Total spent always fits; Diary opens on today's page with earlier days below, delete entries and videos, Doc note, ✕ closes the book; guides: tap to hear, then Make my guide; Read replies out loud fixed; tour covers diary, games, guides. Server version 30 (penpenMoveStops, penpenDiaryRemove).
 - #110: Talk starts in about 2 seconds (voice key fetched ahead, kept 9 minutes). Server version 30 (key lasts 10 minutes).
 - #107 (Kate's Claude, Nov 30, 12:15 AM): Diary as a full-screen book: cover first, contents page with Write / Talk on top, blank page to write, flip back; group and just me. Server version 29.
