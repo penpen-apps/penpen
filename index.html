@@ -1127,10 +1127,12 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
     var h = el('div', 'pp-todayh', 'Today'); h.appendChild(el('small', '', isNaN(d) ? P.today : d.toLocaleDateString('en-US', {weekday: 'long', month: 'short', day: 'numeric'})));
     box.appendChild(h);
     if (n) return;
-    if (first && P.today < first.day) {
-      box.appendChild(el('div', 'muted', 'Nothing on the plan today. Your trip starts ' + first.label + '.'));
-      var b = el('button', 'btn pp-todaybtn', 'See ' + first.short); b.type = 'button'; b.onclick = function () { showDay(first.day); }; box.appendChild(b);
-    } else if (last && P.today > last.day) box.appendChild(el('div', 'muted', 'Your trip\u2019s over. Tap a day above to look back.'));
+    // the trip's own dates (Brad, Nov 29, Date A), not the first and last days that have stops; stops only when the dates are blank
+    var start = P.start || (first && first.day), end = P.end || (last && last.day), sd = new Date(start + 'T12:00:00');
+    if (start && P.today < start) {
+      box.appendChild(el('div', 'muted', 'Nothing on the plan today. Your trip starts ' + (isNaN(sd) ? start : sd.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'})) + '.'));
+      if (first) { var b = el('button', 'btn pp-todaybtn', 'See ' + first.short); b.type = 'button'; b.onclick = function () { showDay(first.day); }; box.appendChild(b); }
+    } else if (end && P.today > end) box.appendChild(el('div', 'muted', 'Your trip\u2019s over. Tap a day above to look back.'));
     else box.appendChild(el('div', 'muted', 'Nothing planned today. Enjoy the free day, or tell penpen what you\u2019d like to do.'));
   }
   function stopMins(t) {   // "1:00 PM", "13:30", "9am" → minutes after midnight; null when there's no clear time
