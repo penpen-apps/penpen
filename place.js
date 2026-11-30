@@ -121,8 +121,20 @@
       .formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; }); } catch (e) { return null; }
     return o;
   }
-  place.now = function () {   // {hour, minute, day: 'yyyy-mm-dd'} in the trip's time zone (the phone's if that fails)
-    var o = parts(place().tz), d = new Date();
+  // the trip's first and last day ('yyyy-mm-dd'), from the trips list or the saved plan; null if we don't know them
+  function span() {
+    var cur = tripId(), t = (json('pp_trips_list') || []).filter(function (x) { return (x.id || '') === cur; })[0] || {}, P = json('pp_c_penpenPlan:[]') || {};
+    var a = t.start || P.start || '', b = t.end || P.end || a;
+    return /^\d{4}-\d{2}-\d{2}$/.test(a) ? [a, b] : null;
+  }
+  // which clock "today" follows: the trip's while the trip is on, the phone's before and after it (at home)
+  place.during = function () {
+    var sp = span(), o = parts(place().tz); if (!sp || !o) return true;   // no dates yet: keep the trip's clock, as before
+    var d = o.year + '-' + o.month + '-' + o.day; return d >= sp[0] && d <= sp[1];
+  };
+  place.clock = function () { return place.during() ? place().tz : phoneTz(); };
+  place.now = function () {   // {hour, minute, day: 'yyyy-mm-dd'} on place.clock() (the phone's if that fails)
+    var o = parts(place.clock()), d = new Date();
     if (!o) return { hour: d.getHours(), minute: d.getMinutes(), day: d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) };
     return { hour: +o.hour % 24, minute: +o.minute, day: o.year + '-' + o.month + '-' + o.day };
   };
