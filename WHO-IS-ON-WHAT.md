@@ -11,11 +11,13 @@ One list for every Claude working on penpen (Brad's Claude, Brad's Claude Code, 
 5. Don't touch the garden or the games for now.
 6. Anything marked Server is in Kate's server script, so Kate does it.
 
-This list matches "Who's on what" in the Call 11/29 tab of the shared Claude Doc. Whoever moves an item updates both.
+This list matches "Who's on what" in the Status tab of the shared Claude Doc ("penpen shared doc"; the old Call 11/29 tab is gone). Whoever moves an item updates both. Open bugs are in the Status tab, jobs for Brad and Kate in the Homework tab, and every change goes in the Changelog tab.
 
 ## In progress
 
-- **Brad's Claude (thread):** v1-before-philippines save point. GitHub won't let Claude push the tag, so Brad makes it in the browser. Until then, main is the rollback point.
+Nothing in progress right now.
+
+(The v1-before-philippines save point is Brad's own job in the browser, in the doc's Homework tab, so it's off this list. Until he makes it, main is the rollback point.)
 
 ## Claimed
 
