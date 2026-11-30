@@ -39,16 +39,27 @@
 
   /* ---------- add to home screen ---------- */
   function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone; }
+  // Brad, Nov 29 (Banner A): Home only, so it never covers the chat or other pages. It waits until you're on Home,
+  // hides itself after about 10 seconds or when you leave Home, and comes back next time until ✕ or Add.
   function installCard() {
     if (standalone() || localStorage.getItem('pp_inst_no') === '1') return;
+    var home = document.getElementById('p-today'); if (!home) return;
+    if (!home.classList.contains('on')) {   // not on Home yet: show it the next time Home opens
+      var wait = new MutationObserver(function () { if (home.classList.contains('on')) { wait.disconnect(); installCard(); } });
+      wait.observe(home, { attributes: true, attributeFilter: ['class'] }); return;
+    }
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
     var c = document.createElement('div'); c.id = 'pp-inst';
     c.innerHTML = '<div style="font-size:28px">📲</div><div class="g"><b>Add penpen to your phone</b>' +
       (ios ? 'Tap <b style="display:inline">Share</b> ⬆︎ then <b style="display:inline">Add to Home Screen</b>' : 'Opens like an app, works offline') +
       '</div>' + (ios ? '' : '<button class="add">Add</button>') + '<button class="x" aria-label="Not now">✕</button>';
     document.body.appendChild(c);
-    c.querySelector('.x').onclick = function () { localStorage.setItem('pp_inst_no', '1'); c.remove(); };
-    var a = c.querySelector('.add'); if (a) a.onclick = function () { if (window.ppInstall) window.ppInstall(); c.remove(); };
+    c.querySelector('.x').onclick = function () { localStorage.setItem('pp_inst_no', '1'); gone(); };
+    var a = c.querySelector('.add'); if (a) a.onclick = function () { if (window.ppInstall) window.ppInstall(); gone(); };
+    var gone = function () { leave.disconnect(); clearTimeout(t); c.remove(); };
+    var leave = new MutationObserver(function () { if (!home.classList.contains('on')) gone(); });
+    leave.observe(home, { attributes: true, attributeFilter: ['class'] });
+    var t = setTimeout(gone, 10000);
   }
 
 
