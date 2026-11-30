@@ -21,6 +21,7 @@ Nothing in progress right now.
 
 ## Claimed
 
+- **Brad's Claude Code, claimed Nov 30:** "Today" agrees on every page: your phone's clock before and after a trip, the trip's clock during it (Home date and greeting, Itinerary, Diary, calendar). App part only; the server part is a note for Kate.
 
 ## Free to pick
 
