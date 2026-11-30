@@ -127,7 +127,9 @@
       return '<span><i class="ppx-dot" style="background:' + (COL[c.name] || '#9AA7B4') + '"></i><em>' + esc(c.name) + '</em><b>' + Math.round(c.amt / tot * 100) + '%</b></span>';
     }).join('') + (cats.length > 3 ? '<span class="ppx-sub">+' + (cats.length - 3) + ' more</span>' : '');
     var mini = [];
-    if (D.notYet && !/^\D*0(\.0+)?$/.test(D.notYet)) mini.push('Not paid yet <b>' + esc(D.notYet) + '</b>');
+    // what's still to pay, as an amount ("+ ₱17,096 still to pay"); the Sheet sends it in notYet or notYetSub, the other may be a count ("3 entries")
+    var owe = [D.notYet, D.notYetSub].map(function (s) { return String(s || '').trim(); }).filter(function (s) { return /^[^\d\s]+\s?[\d,.]*[1-9][\d,.]*$/.test(s); })[0];
+    if (owe) mini.push('+ <b>' + esc(owe) + '</b> still to pay');
     if (D.hasPocket && D.pocket) mini.push('👛 Pocket left <b>' + esc(D.pocket) + '</b>');
     var items = D.items || [];
     box.innerHTML =
