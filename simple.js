@@ -57,9 +57,10 @@
       if (sc && sc.nextSibling) t.insertBefore(tiles, sc.nextSibling); else t.appendChild(tiles);
     }
     // total spent so far; tap for who owes who and the details
-    var T = null; try { T = JSON.parse(localStorage.getItem('pp_c_penpenToday:[]') || 'null'); } catch (e) {}
-    var g = T && T.budget && T.budget.group, spent = g ? Math.round(g.spent || 0) : null;
-    var html = '<button type="button" data-a="money"><span class="ic">💸</span>' + (spent !== null ? symHtml() + spent.toLocaleString('en-US') : 'Money') + '<small>' + (spent !== null ? 'spent so far · details ›' : 'tap to see') + '</small></button>' +
+    // same total as the Expenses page: use its saved list when it's from today, otherwise Home's own figure while a fresh list is fetched
+    var big = xTotal(), T = null; try { T = JSON.parse(localStorage.getItem('pp_c_penpenToday:[]') || 'null'); } catch (e) {}
+    var g = T && T.budget && T.budget.group, spent = big ? big : g ? symHtml() + Math.round(g.spent || 0).toLocaleString('en-US') : null;
+    var html = '<button type="button" data-a="money"><span class="ic">💸</span>' + (spent !== null ? spent : 'Money') + '<small>' + (spent !== null ? 'spent so far · details ›' : 'tap to see') + '</small></button>' +
       '<button type="button" data-a="diary"><span class="ic">📔</span>Diary<small>add a memory</small></button>';
     if (tiles.dataset.h !== html) { tiles.innerHTML = html; tiles.dataset.h = html; }
     tiles.onclick = function (e) {
@@ -107,6 +108,21 @@
   }
   // the trip's currency sign (¥, ₱, €…), for reading and writing amounts on screen
   function symRe() { return window.ppPlace().sym.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  // the Expenses page's own "Total spent" (the same text, whichever currency is shown big there), or '' when there's no fresh copy yet
+  var xAsk = 0;
+  function xTotal() {
+    var X = null; try { X = JSON.parse(localStorage.getItem('pp_c_penpenExpenseList:[]') || 'null'); } catch (e) {}
+    var fresh = X && X.total && window.ppFromToday && window.ppFromToday('penpenExpenseList') && !(window.ppDirty && window.ppDirty('penpenExpenseList'));
+    if (!fresh) {
+      if (window.ppCall && Date.now() - xAsk > 30000) {   // at most one quiet fetch every 30 seconds; Expenses then opens from it instantly too
+        xAsk = Date.now();
+        window.ppCall('penpenExpenseList', []).then(today, function () {});
+      }
+      return '';
+    }
+    var t = X.total; try { if (localStorage.getItem('pp_x_big') === 'home' && X.totalSub) t = X.totalSub; } catch (e) {}
+    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  }
   function symHtml() { return window.ppPlace().sym.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   var PAL = ['#237566', '#F4A62A', '#4A90C2', '#C8553D', '#8E7CC3', '#6BAF5C', '#E39BB6', '#7A8B99'];
   function compactCats(card) {

@@ -22,6 +22,7 @@
   // after a change (an expense deleted, a stop added) the saved copies are out of date: screens wait for fresh numbers instead of flashing old ones
   var dirty = {};
   window.ppFresh = function () { FAST.forEach(function (f) { dirty[f] = true; }); };
+  window.ppDirty = function (fn) { return !!dirty[fn]; };   // true until a fresh copy of that read comes back
 
   var TOKEN = get('pp_tok', null), ROLE = get('pp_role', ''), waiting = [], joinCode = new URLSearchParams(location.search).get('join');
   var SESS = localStorage.getItem('pp_sess') || '';   // 30-day penpen session after one Google sign-in
