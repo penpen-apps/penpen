@@ -21,6 +21,8 @@ Nothing in progress right now.
 
 ## Claimed
 
+- Brad's Claude (Nov 29, 6:35 PM Pacific, one at a time): Diary dark buttons (this PR), then the "Add penpen to your phone" banner covering pages, then "Your trip starts Jan 11" for a Jan 10 trip.
+
 
 ## Free to pick
 
