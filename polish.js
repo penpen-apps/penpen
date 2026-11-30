@@ -8,7 +8,7 @@
   function get(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function cache(fn) { var c = get('pp_c_' + fn + ':[]', null); return c && (c.data || c); }
-  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function today() { if (window.ppPlace) return window.ppPlace.now().day; var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function say(text) { try { if (window.speechSynthesis) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); } } catch (e) {} }
   function penSvg(size) {
     // the classic penpen has no ppLook drawing (svg() gives ''), so fall back to the front-facing penguin
@@ -437,7 +437,7 @@
     var p = $('#p-diary'); if (!p || p.dataset.ppd) return; var gal = $('#d-gal'), cam = $('#d-cam'), sv = $('#d-save'), ta = $('#d-text'); if (!gal || !sv || !ta) return;
     p.dataset.ppd = '1'; p.classList.add('pp-dia');
     var head = document.createElement('div'); head.id = 'pp-dhead';
-    var d = new Date(); head.innerHTML = '<div class="dh-d">' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + '</div><div class="dh-q">What made today special? ✍️</div>';
+    var d = new Date(); head.innerHTML = '<div class="dh-d">' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: window.ppPlace ? window.ppPlace.clock() : undefined }) + '</div><div class="dh-q">What made today special? ✍️</div>';
     ta.parentNode.insertBefore(head, ta); ta.placeholder = 'Dear diary… (or tap Talk and just say it)';
     var strip = document.createElement('div'); strip.id = 'pp-dstrip'; var prev = $('#d-prev'); (prev || sv).parentNode.insertBefore(strip, prev || sv);
     gal.multiple = true; $$('.phbtns label span', p).forEach(function (x) { if (/Gallery/.test(x.textContent)) x.textContent = '🖼 Photos'; });

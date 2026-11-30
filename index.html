@@ -867,7 +867,14 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
     return 'IN ' + (h ? h + ' H ' : '') + m + ' M';
   }
   function header(h) {
-    $('date').textContent = h.label; $('hi').textContent = h.hi; $('line').textContent = h.line;
+    var label = h.label || '', hi = h.hi || '';
+    if (window.ppPlace && !window.ppPlace.during()) {   // before or after the trip: the date and greeting follow your phone, not the trip's time zone
+      var nowD = new Date(), hr = nowD.getHours();
+      var cut = label.indexOf(' · ');   // keep the server's " · 41 days to go" part
+      label = nowD.toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric'}) + (cut >= 0 ? label.slice(cut) : '');
+      hi = hi.replace(/^(Still up|Good morning|Good afternoon|Good evening)/, hr < 5 ? 'Still up' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening');
+    }
+    $('date').textContent = label; $('hi').textContent = hi; $('line').textContent = h.line;
     if (h.weather) { $('wx').hidden = false; $('wxt').textContent = h.weather.place + (h.weather.temp !== undefined ? ' · ' + h.weather.temp + '° ' + h.weather.label : ''); }
     baseMood = h.mood || 'happy'; mood(baseMood);
     if (!$('chips').children.length) (h.chips || []).forEach(function (c) { var b = el('button', 'chip', c); b.type = 'button'; b.onclick = function () { send(c); }; $('chips').appendChild(b); });
@@ -983,9 +990,10 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
   }
   function loadPlan() {
     $('stops').innerHTML = '<div class="muted">Loading the plan…</div>';
-    google.script.run.withSuccessHandler(function (p) { P = p; planStale = false; needLeaflet(function () { renderDays(); showDay(DAY && P.days.some(function (d) { return d.day === DAY; }) ? DAY : P.open); }); })
+    google.script.run.withSuccessHandler(function (p) { P = planToday(p); planStale = false; needLeaflet(function () { renderDays(); showDay(DAY && P.days.some(function (d) { return d.day === DAY; }) ? DAY : P.open); }); })
       .withFailureHandler(function (e) { $('stops').textContent = '⚠️ ' + e.message; }).penpenPlan();
   }
+  function planToday(p) { if (p && p.today && window.ppPlace) p.today = window.ppPlace.now().day; return p; }   // the Itinerary's Today: same clock as every other page
   function renderDays() {
     var box = $('days'); box.innerHTML = '';
     var days = P.today ? [{day: P.today, short: 'Today', today: true}].concat(P.days) : P.days;   // the Today view comes first (after Whole trip, which me.js moves to the front)
@@ -1103,7 +1111,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
       for (var i = 1; i < ts.length; i++) if (ts[i] < ts[i - 1]) { moveToast('That stop has a time, so it stays in time order. Change its time to move it.'); return; }
       var anchor = d.order[d.order.length - 1].nextSibling; list.forEach(function (x) { box.insertBefore(x, anchor); });
       var order = list.map(function (x) { return +x.dataset.row; });
-      google.script.run.withSuccessHandler(function (r) { if (r && r.plan) { P = r.plan; keep('penpenPlan', r.plan); todayStale = true; showDay(DAY); } })
+      google.script.run.withSuccessHandler(function (r) { if (r && r.plan) { P = planToday(r.plan); keep('penpenPlan', r.plan); todayStale = true; showDay(DAY); } })
         .withFailureHandler(function (e) { moveToast('⚠️ ' + e.message); loadPlan(); }).penpenMoveStops(box.ppDay, order);
     }
     box.addEventListener('touchstart', down, { passive: true });
@@ -1133,7 +1141,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
     return h < 24 && mi < 60 ? h * 60 + mi : null;
   }
   function markNow(box, list) {
-    var now = window.ppPlace && window.ppPlace.now(); if (!now || now.day !== P.today) return;   // the trip's clock, not the phone's
+    var now = window.ppPlace && window.ppPlace.now(); if (!now || now.day !== P.today) return;   // the same clock as P.today
     var mins = now.hour * 60 + now.minute, rows = [].slice.call(box.querySelectorAll('.stop')), next = -1;
     list.forEach(function (s, i) { var t = stopMins(s.time); if (t === null || !rows[i]) return; if (t + 60 <= mins) rows[i].classList.add('done'); else if (next < 0 && t + 60 > mins) next = i; });
     if (next < 0) return;
@@ -1188,7 +1196,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
       'Add stop', function (f, fail, close) {
         var v = function (k) { return f.elements[k].value.trim(); }, day = v('date');
         google.script.run.withSuccessHandler(function (r) {
-          close(); P = r.plan; planStale = false; todayStale = true; keep('penpenPlan', r.plan);
+          close(); P = planToday(r.plan); planStale = false; todayStale = true; keep('penpenPlan', r.plan);
           needLeaflet(function () { renderDays(); showDay(P.days.some(function (d) { return d.day === day; }) ? day : P.open); });
           notice(r.msg || 'Added to the plan.');
         }).withFailureHandler(function (er) { fail(er.message); })
@@ -1731,7 +1739,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
   function paintNow(t) {
     var old = $('pp-now'); if (old) old.remove();
     if (!t || !t.timeline || !t.timeline.length) return;
-    var today = new Date().toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: window.ppPlace().tz});   // the trip's date, not the phone's
+    var today = new Date().toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: window.ppPlace.clock()});   // the trip's date during the trip, the phone's otherwise
     if (String(t.timelineDay || '') !== today) return;
     var now = window.ppPlace.now(), nm = now.hour * 60 + now.minute;
     var items = t.timeline.map(function (x) { return {x: x, m: minsOf(x.time)}; }).filter(function (o) { return o.m !== null; });
