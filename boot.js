@@ -5,6 +5,16 @@
    - install to home screen + offline app shell */
 (function () {
   var SERVER = 'https://script.google.com/macros/s/AKfycbzbMyXFd-IQvtAKfcKuYJce9mQxrMe8CfVmqvcokoVl6U2pCzJMQr8hJDt8YzRA65LSdg/exec';
+  /* Copy guard (Dec 1): penpen-waddle-7Q3x. If penpen loads anywhere but its real home,
+     tell the server which site it is on, so Kate and Brad can spot copies. */
+  var PP_MARK = 'penpen-waddle-7Q3x';
+  try {
+    var ppHomes = ['penpen-apps.github.io', 'localhost', '127.0.0.1', ''];
+    if (ppHomes.indexOf(location.hostname) === -1) {
+      new Image().src = SERVER + '?pp=copy&m=' + PP_MARK + '&h=' + encodeURIComponent(location.hostname) +
+        '&p=' + encodeURIComponent(location.pathname.slice(0, 100));
+    }
+  } catch (e) {}
   var CLIENT_ID = '349845707853-pj91mvme1mskhn9dbbgn9gitc6tn06dl.apps.googleusercontent.com';
   var BASE = location.origin + location.pathname.replace(/index\.html$/, '');
   var READS = ['penpenToday', 'penpenDayExtras', 'penpenSafety', 'penpenProfiles', 'penpenDiaryInfo', 'penpenDiaryVideos', 'penpenDiaryBook',
