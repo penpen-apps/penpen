@@ -34,7 +34,7 @@ function srvOut_(o) { return ContentService.createTextOutput(JSON.stringify(o)).
    Every trip is its own sheet. The original trip is the home sheet; new trips are copies of it,
    wiped clean, kept in the "penpen trips" folder. Each request names its trip; only trips on the
    list below can be opened, and the person must be on that trip's Members tab. */
-var PP_HOME = 'XXX_SHEET_ID';
+var PP_HOME = '18G3VsiWgZBsLceIXun9507UXe9prThqQHIe1iFufEro';
 var __PP_TRIP = '';
 var __PP_SS = null;   // the open trip's spreadsheet, opened once per request
 function ppK_(k) { return __PP_TRIP ? k + '@' + __PP_TRIP : k; }
@@ -411,7 +411,7 @@ function onOpen() {
     .addToUi();
 }
 
-var SHEET_ID = 'XXX_SHEET_ID';
+var SHEET_ID = '18G3VsiWgZBsLceIXun9507UXe9prThqQHIe1iFufEro';
 // On a trip other than the home one, always use that trip's sheet (never the sheet this script may be bound to).
 function ss_() {
   if (__PP_TRIP) return __PP_SS || (__PP_SS = SpreadsheetApp.openById(SHEET_ID));
@@ -1078,7 +1078,7 @@ function onEdit(e) {
  * Trip Tracker – Quick Add (type or talk) → Expenses → Dashboard
  * Everything about the trip (title, dates, travelers, fair shares, currencies) lives on the Trip Details tab.
  */
-var SSID = 'XXX_SHEET_ID';
+var SSID = '18G3VsiWgZBsLceIXun9507UXe9prThqQHIe1iFufEro';
 const QA = 'penpen', ITIN = 'Itinerary', EXP = 'Expenses', DASH = 'Dashboard', BOOK = 'Bookings', DET = 'Trip Details', OLDSET = 'Settings';
 const MAXP = 6;            // max travelers
 const FR = 3;              // first data row in Expenses
