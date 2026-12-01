@@ -199,7 +199,27 @@ function ppBlank_(ss, user, name, start, end, where, cc, tz) {
   try { applyDetails(ss); } catch (e) {}
 }
 
-function doGet() { return srvOut_({ ok: true, app: 'penpen server' }); }
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.pp === 'copy') { try { ppLogCopy_(p); } catch (err) {} return srvOut_({ ok: true }); }
+  return srvOut_({ ok: true, app: 'penpen server' });
+}
+
+/* Copy guard (Dec 1): penpen pings here when it loads on a site other than penpen-apps.github.io.
+   See the list in Apps Script > Project Settings > Script Properties > ppCopies (one entry per site, up to 50). */
+function ppLogCopy_(p) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return;
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var list = JSON.parse(props.getProperty('ppCopies') || '[]');
+    var host = String(p.h || '?').slice(0, 100), now = new Date().toISOString();
+    var row = list.filter(function (r) { return r.h === host; })[0];
+    if (row) { row.n++; row.last = now; row.p = String(p.p || '').slice(0, 100); }
+    else if (list.length < 50) list.push({ h: host, p: String(p.p || '').slice(0, 100), n: 1, first: now, last: now });
+    props.setProperty('ppCopies', JSON.stringify(list));
+  } finally { lock.releaseLock(); }
+}
 
 function doPost(e) {
   try {
