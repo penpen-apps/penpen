@@ -15,7 +15,7 @@ This list matches "Who's on what" in the Status tab of the shared Claude Doc ("p
 
 ## In progress
 
-Nothing in progress right now.
+- **Kate's Claude, claimed Dec 1 (Kate and Brad agreed):** Copy guard. A LICENSE file (all rights reserved), a copyright line and a hidden penpen mark in index.html, a "phone home" ping in boot.js that tells the server when penpen loads on any site other than penpen-apps.github.io, and the server side of it in Code.gs (Server, so Kate redeploys). No screens change. One PR.
 
 (The v1-before-philippines save point is Brad's own job in the browser, in the doc's Homework tab, so it's off this list. Until he makes it, main is the rollback point.)
 
