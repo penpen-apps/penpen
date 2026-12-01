@@ -15,7 +15,7 @@ This list matches "Who's on what" in the Status tab of the shared Claude Doc ("p
 
 ## In progress
 
-- **Kate's Claude, claimed Dec 1 (Kate and Brad agreed):** Copy guard. A LICENSE file (all rights reserved), a copyright line and a hidden penpen mark in index.html, a "phone home" ping in boot.js that tells the server when penpen loads on any site other than penpen-apps.github.io, and the server side of it in Code.gs (Server, so Kate redeploys). No screens change. One PR.
+Nothing in progress right now.
 
 (The v1-before-philippines save point is Brad's own job in the browser, in the doc's Homework tab, so it's off this list. Until he makes it, main is the rollback point.)
 
@@ -35,6 +35,7 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #123 (Kate's Claude, Dec 1): copy guard. LICENSE (all rights reserved), a copyright line and the hidden mark penpen-waddle-7Q3x in index.html, and a ping in boot.js when penpen loads on any site but penpen-apps.github.io. Server: doGet logs those pings to Script Properties > ppCopies; redeployed as version 33, same web address. No screens changed.
 - #118 (Brad's Claude, Nov 29, on Brad's Date A): Itinerary's Today uses the trip's own start and end dates, so a Jan 10 trip says it starts Jan 10, and a last day with no stops isn't called over. App only (index.html).
 - #117 (Brad's Claude, Nov 29, on Brad's Banner A): Add penpen to your phone shows on Home only and hides itself after about 10 seconds or when you leave Home. App only (ui.js).
 - #114 (Brad's Claude, Nov 29, on Brad's yes): Diary in dark mode: Talk, Camera, Photos and Video on today's page were navy on navy; now cream like the page. App only (diary.js).
