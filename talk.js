@@ -52,6 +52,27 @@
     '#pp-talk .langs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-bottom:12px;max-width:440px}#pp-talk .langs span{font-weight:800;opacity:.7;font-size:15px}' +
     '#pp-talk .langs button{border:1.5px solid #237566;background:rgba(255,255,255,.7);color:#13324A;border-radius:99px;padding:7px 13px;font:800 14px Nunito,-apple-system,sans-serif}#pp-talk .langs button.on{background:#237566;color:#fff}#pp-talk .langs button.me{background:#13324A;color:#fff;border-color:#13324A}#pp-talk .langs button.swap{width:38px;height:38px;padding:0;font-size:18px;transition:transform .3s}#pp-talk .langs button.swap.spin{transform:rotate(180deg)}#pp-talk .ptt.swapped{flex-direction:row-reverse}' +
     '#pp-talk .ptt button.solo{min-height:120px;font-size:21px}#pp-talk .ptt button.on{background:#C8553D;color:#fff;transform:scale(.97)}#pp-talk .ptt small{display:block;font-weight:700;font-size:13px;opacity:.75;margin-top:4px}' +
+    /* Kate, Dec 5: Talk works like Claude's voice mode. It listens the moment it opens, answers when you pause,
+       and stops when you talk over it. The big penpen acts it out: a hop and a hello, leaning in while you talk,
+       looking up while he thinks, bobbing while he talks, and at the till while he saves an expense. */
+    '#pp-talk .pen{transform-origin:50% 92%;transition:transform .25s}' +
+    '#pp-talk.st-hello .pen{animation:ppHop .9s cubic-bezier(.3,1.5,.5,1) 2}' +
+    '@keyframes ppHop{0%,100%{transform:translateY(0) scale(1,1)}20%{transform:translateY(2px) scale(1.06,.92)}50%{transform:translateY(-22px) scale(.95,1.06) rotate(-5deg)}75%{transform:translateY(0) scale(1.04,.96) rotate(3deg)}}' +
+    '#pp-talk .wave{position:absolute;left:64%;top:18%;font-size:40px;opacity:0;transform-origin:70% 90%;pointer-events:none}#pp-talk.st-hello .wave{animation:ppWave 1.8s ease-in-out}' +
+    '@keyframes ppWave{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1) rotate(0)}30%{transform:rotate(22deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(22deg)}75%{opacity:1;transform:rotate(-8deg)}100%{opacity:0;transform:rotate(0)}}' +
+    '#pp-talk.st-listen .pen{animation:ppLean 2.4s ease-in-out infinite}' +
+    '@keyframes ppLean{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-3px)}}' +
+    '#pp-talk.st-heard .pen{transform:rotate(-7deg) scale(1.04)}' +
+    '#pp-talk.st-think .pen{animation:ppThink 1.2s ease-in-out infinite}' +
+    '@keyframes ppThink{0%,100%{transform:rotate(-6deg) translateY(-4px)}50%{transform:rotate(6deg) translateY(-4px)}}' +
+    '#pp-talk .dots{position:absolute;top:-6px;left:50%;transform:translateX(-50%);display:none;gap:6px;background:#fff;border-radius:99px;padding:8px 12px;box-shadow:0 4px 12px rgba(0,0,0,.1)}#pp-talk.st-think .dots{display:flex}' +
+    '#pp-talk .dots i{width:8px;height:8px;border-radius:50%;background:#237566;animation:ppDot 1s infinite}#pp-talk .dots i:nth-child(2){animation-delay:.15s}#pp-talk .dots i:nth-child(3){animation-delay:.3s}' +
+    '@keyframes ppDot{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}' +
+    '#pp-talk .tillin{position:absolute;inset:-8px;display:none;place-items:center}#pp-talk .tillin .ppc{background:none;box-shadow:none;padding:0}#pp-talk .tillin .ppc svg{width:230px}#pp-talk .tillin .ppc p{display:none}' +
+    '#pp-talk.st-till .tillin{display:grid}#pp-talk.st-till .pen,#pp-talk.st-till .ring{visibility:hidden}' +
+    '#pp-talk .tools{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}#pp-talk .tools button{min-height:48px;border-radius:99px;border:0;padding:0 18px;font:800 15px Nunito,-apple-system,sans-serif;background:rgba(255,255,255,.85);color:#13324A;box-shadow:0 2px 8px rgba(0,0,0,.08)}#pp-talk .tools button.on{background:#13324A;color:#fff}' +
+    '#pp-talk .tools .tap{background:none;box-shadow:none;color:#237566;text-decoration:underline;min-height:40px}' +
+    '@media (prefers-reduced-motion:reduce){#pp-talk .pen,#pp-talk .wave,#pp-talk .dots i{animation:none!important}}' +
     '@media (max-height:720px){#pp-talk{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(18px + env(safe-area-inset-bottom))}#pp-talk .orb{width:170px;height:170px}#pp-talk .pen{width:118px;height:118px}#pp-talk .cap{font-size:17px}}';
   var PEN = '<svg class="pen" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="30" ry="5" fill="#000" opacity=".08"/><path d="M60 14c-26 0-40 22-40 50 0 26 16 44 40 44s40-18 40-44c0-28-14-50-40-50z" fill="#2E3A4A"/><ellipse cx="60" cy="76" rx="25" ry="28" fill="#FFF8EE"/><circle cx="48.5" cy="50" r="13" fill="#FFF8EE"/><circle cx="71.5" cy="50" r="13" fill="#FFF8EE"/><circle cx="48.5" cy="51" r="5.2" fill="#1E1E1E"/><circle cx="71.5" cy="51" r="5.2" fill="#1E1E1E"/><circle cx="50.3" cy="49" r="1.8" fill="#fff"/><circle cx="73.3" cy="49" r="1.8" fill="#fff"/><path d="M54 60q6 7 12 0q-6 4-12 0z" fill="#F4A62A"/><ellipse cx="40" cy="62" rx="5" ry="3" fill="#F7A9A0" opacity=".6"/><ellipse cx="80" cy="62" rx="5" ry="3" fill="#F7A9A0" opacity=".6"/><ellipse cx="48" cy="106" rx="9" ry="4" fill="#F4A62A"/><ellipse cx="72" cy="106" rx="9" ry="4" fill="#F4A62A"/></svg>';
 
@@ -76,11 +97,14 @@
     if (!document.getElementById('pp-talk-css')) { var st = document.createElement('style'); st.id = 'pp-talk-css'; st.textContent = css; document.head.appendChild(st); }
     var w = document.createElement('div'); w.id = 'pp-talk'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', 'Talking with penpen');
     w.innerHTML = '<div class="st" id="pp-t-st">Connecting…</div>' +
-      '<div class="orb"><div class="ring"></div><div class="ring b"></div>' + myPenguin() + '</div>' +
+      '<div class="orb"><div class="ring"></div><div class="ring b"></div>' + myPenguin() + '<span class="wave" aria-hidden="true">👋</span><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div><div class="tillin"></div></div>' +
       '<div class="cap" id="pp-t-cap"></div><div class="did" role="status"></div>' +
       '<div class="bar"><button class="end" id="pp-t-end" aria-label="End">✕</button></div>';
     document.body.appendChild(w);
     S = { el: w, turns: [], inT: '', outT: '', muted: false, model: Math.min(+localStorage.getItem('pp_live_m') || 0, MODELS.length - 1), nextAt: 0, sources: [], mode: opts.mode || 'talk', lang: opts.lang || '', log: [] };
+    if (S.mode === 'talk') S.auto = localStorage.getItem('pp_talk_tap') !== '1';   // hands-free unless they chose tap to talk
+    // tap the big penpen while he talks: he stops and listens
+    w.querySelector('.orb').addEventListener('click', function () { if (S && S.sources.length) cutIn(); });
     if (S.mode === 'translate') {
       S.auto = false;   // Me / Them tap buttons (Kate: hands-free was confusing); the hands-free code stays for later
       w.classList.add('tr');
@@ -208,7 +232,20 @@
 
 
   /* ---------- tap to talk: tap once to start, tap again when done (Talk has one button, Translate has Me / Them) ---------- */
-  function idle() { return S && S.mode === 'translate' ? (S.auto ? (S.paused ? '⏸ Paused' : '🎧 Listening… just talk') : '') : '🎙️ Tap the button and talk'; }
+  function idle() {
+    if (S && S.mode === 'talk' && S.auto) { look('listen'); return S.muted ? '🔇 Mic off · tap Unmute' : '🎧 I\u2019m listening… just talk'; }
+    return S && S.mode === 'translate' ? (S.auto ? (S.paused ? '⏸ Paused' : '🎧 Listening… just talk') : '') : '🎙️ Tap the button and talk';
+  }
+  // which act the big penpen is doing: hello, listen, heard, think, till (talking is the old .speaking bob)
+  function look(k) {
+    if (!S) return;
+    ['st-hello', 'st-listen', 'st-heard', 'st-think', 'st-till'].forEach(function (c) { if (c !== 'st-' + k) S.el.classList.remove(c); });
+    if (k) S.el.classList.add('st-' + k);
+  }
+  function cutIn() {   // you talked over penpen (or tapped him): he stops at once and listens
+    if (!S) return;
+    stopAudio(); S.el.classList.remove('speaking'); S.quiet = 0; S.outT = ''; status(idle());
+  }
   // change language without leaving: reconnect with the new language
   function switchLang(l, force) {
     if (!S || !l) return;
@@ -235,8 +272,20 @@
     return row;
   }
   function showPtt() {
-    if (S.el.querySelector('.ptt')) return;
+    if (S.el.querySelector('.ptt') || S.el.querySelector('.tools')) return;
     var bar = S.el.querySelector('.bar');
+    if (S.mode === 'talk' && S.auto) {
+      var tl = document.createElement('div'); tl.className = 'tools';
+      tl.innerHTML = '<button type="button" data-mute="1" aria-pressed="false">🔇 Mute</button><button type="button" data-type="1">⌨️ Type instead</button><button type="button" class="tap" data-tap="1">Noisy here? Tap to talk</button>';
+      bar.parentNode.insertBefore(tl, bar);
+      tl.onclick = function (e) {
+        var b = e.target.closest('button'); if (!b || !S) return;
+        if (b.dataset.mute) { S.muted = !S.muted; b.classList.toggle('on', S.muted); b.setAttribute('aria-pressed', String(S.muted)); b.textContent = S.muted ? '🎙️ Unmute' : '🔇 Mute'; if (!S.sources.length) status(idle()); return; }
+        if (b.dataset.type) { close(); var s = document.getElementById('say'); if (s) setTimeout(function () { s.focus(); }, 200); return; }
+        if (b.dataset.tap) { localStorage.setItem('pp_talk_tap', '1'); S.auto = false; tl.remove(); look(''); var old = S.ws; S.ws = null; S.ready = false; try { old && old.close(); } catch (x) {} connect(); }
+      };
+      return;
+    }
     var box = document.createElement('div'); box.className = 'ptt';
     if (S.mode === 'translate' && S.auto) {
       bar.parentNode.insertBefore(langRow(), bar);
@@ -333,20 +382,24 @@
       try { localStorage.setItem('pp_live_m', String(S.model)); } catch (e) {}
       showPtt(); status(idle());
       if (S.mode === 'translate') return;
-      // let penpen open with a short hello
+      // let penpen open with a short hello (he hops and waves)
+      if (S.auto) { look('hello'); setTimeout(function () { if (S && S.el.classList.contains('st-hello')) look(S.sources.length ? '' : 'listen'); }, 1900); }
       S.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(The user just opened voice chat. Greet them in a few words.)' }] }], turnComplete: true } }));
       return;
     }
     if (j.toolCall) return doTools(j.toolCall.functionCalls || []);
     var sc = j.serverContent; if (!sc) return;
     if (sc.interrupted) { stopAudio(); S.el.classList.remove('speaking'); }
-    if (sc.inputTranscription && sc.inputTranscription.text) { S.inT += sc.inputTranscription.text; caption(S.inT); }
+    if (sc.inputTranscription && sc.inputTranscription.text) {
+      S.inT += sc.inputTranscription.text; caption(S.inT);
+      if (S.auto && S.mode === 'talk' && !S.sources.length) { look('heard'); clearTimeout(S.thinkT); S.thinkT = setTimeout(function () { if (S && !S.sources.length && !S.el.classList.contains('st-till')) { look('think'); status('💭 Thinking…'); } }, 900); }
+    }
     if (S.ptt) return;   // listening: what's left of a reply that was cut off never plays
     if (sc.modelTurn && S.tReady && !S.tHello) {   // how long Talk took, kept on the phone for checking: key, ready, first sound (ms)
       S.tHello = Date.now() - S.t0;
       try { localStorage.setItem('pp_talk_ms', JSON.stringify({ key: S.tKey, ready: S.tReady, hello: S.tHello, warm: !!S.warmUsed, at: new Date().toISOString() })); } catch (e) {}
     }
-    if (sc.modelTurn) sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && p.inlineData.data) play(p.inlineData.data, p.inlineData.mimeType); });
+    if (sc.modelTurn) { clearTimeout(S.thinkT); if (!S.el.classList.contains('st-till') && !S.el.classList.contains('st-hello')) look(''); sc.modelTurn.parts.forEach(function (p) { if (p.inlineData && p.inlineData.data) play(p.inlineData.data, p.inlineData.mimeType); }); }
     if (sc.outputTranscription && sc.outputTranscription.text) { S.outT += sc.outputTranscription.text; caption(S.outT); }
     if (sc.turnComplete) {
       var tIn = null, tOut = null;
@@ -402,7 +455,9 @@
     var till = null, reqs = calls.map(function (c) { return String((c.args && c.args.request) || ''); }).join(' ');
     if (window.ppCashier && /\d/.test(reqs) && !(S && S.ask)) {
       till = window.ppCashier.make('Ringing it up…'); till.classList.add('pp-t-till');
-      var st = document.getElementById('pp-t-st'); if (st && st.parentNode) st.parentNode.insertBefore(till, st.nextSibling);
+      var tin = S && S.el.querySelector('.tillin');
+      if (tin) { clearTimeout(S.thinkT); tin.innerHTML = ''; tin.appendChild(till); look('till'); status('🧾 Ringing it up…'); }   // the big penpen goes to the till
+      else { var st = document.getElementById('pp-t-st'); if (st && st.parentNode) st.parentNode.insertBefore(till, st.nextSibling); }
     }
     Promise.all(calls.map(function (c) {
       var req = String((c.args && c.args.request) || '').trim().slice(0, 500);
@@ -418,7 +473,7 @@
       }, function (e) { return reply('That did not work: ' + e.message); });
     })).then(function (responses) {
       if (S && S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
-      if (till) window.ppCashier.ding(till).then(function () { till.remove(); });
+      if (till) window.ppCashier.ding(till).then(function () { till.remove(); if (S && S.el.classList.contains('st-till')) { look(''); if (!S.sources.length) status(idle()); } });
     });
   }
 
@@ -436,10 +491,21 @@
         var lvl = Math.sqrt(sum / n);
         if (ring && !S.el.classList.contains('speaking')) ring.style.setProperty('--lvl', String(1 + Math.min(lvl * 6, 0.35)));
         if (!S.ready || !S.ws || S.ws.readyState !== 1) return;
-        if (!S.ptt && !(S.auto && !S.paused && !S.sources.length && Date.now() > (S.quiet || 0))) return;   // tap to talk: only between the two taps; hands-free: not while penpen speaks (it would translate itself)
-        var bytes = new Uint8Array(out.buffer), bin = '';
-        for (var k = 0; k < bytes.length; k += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 0x8000));
-        S.ws.send(JSON.stringify({ realtimeInput: { audio: { data: btoa(bin), mimeType: 'audio/pcm;rate=16000' } } }));
+        var pcm = function () { var bytes = new Uint8Array(out.buffer), b = ''; for (var k = 0; k < bytes.length; k += 0x8000) b += String.fromCharCode.apply(null, bytes.subarray(k, k + 0x8000)); return btoa(b); };
+        if (S.mode === 'talk' && S.auto && !S.muted && S.sources.length) {
+          // talking over penpen: a clearly louder voice than his echo for about a quarter second cuts him off (like Claude's voice mode)
+          S.loud = lvl > 0.09 ? (S.loud || 0) + 1 : 0;
+          S.pre = (S.pre || []).concat(pcm()).slice(-4);   // keep the start of what they said, so the first words aren't lost
+          if (S.loud >= 3) {
+            S.loud = 0; cutIn();
+            S.pre.forEach(function (d) { S.ws.send(JSON.stringify({ realtimeInput: { audio: { data: d, mimeType: 'audio/pcm;rate=16000' } } })); });
+            S.pre = [];
+          }
+          return;
+        }
+        if (S.muted && S.mode === 'talk') return;
+        if (!S.ptt && !(S.auto && !S.paused && !S.sources.length && Date.now() > (S.quiet || 0))) return;   // tap to talk: only between the two taps; hands-free: not while penpen speaks (it would hear itself)
+        S.ws.send(JSON.stringify({ realtimeInput: { audio: { data: pcm(), mimeType: 'audio/pcm;rate=16000' } } }));
       };
       var mute = ctx.createGain(); mute.gain.value = 0;
       src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
@@ -455,7 +521,7 @@
     for (var i = 0; i < n; i++) { var v = (bin.charCodeAt(2 * i + 1) << 8) | bin.charCodeAt(2 * i); if (v & 0x8000) v -= 0x10000; ch[i] = v / 32768; }
     var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
     var at = Math.max(ctx.currentTime + 0.02, S.nextAt); src.start(at); S.nextAt = at + buf.duration;
-    S.sources.push(src); S.el.classList.add('speaking'); status(S.mode === 'translate' ? '🔊 Translation' : '🔊 penpen is talking… tap to cut in');
+    S.sources.push(src); S.el.classList.add('speaking'); status(S.mode === 'translate' ? '🔊 Translation' : S.auto ? '🔊 Talk or tap me to cut in' : '🔊 penpen is talking… tap to cut in');
     src.onended = function () {
       if (!S) return;
       S.sources = S.sources.filter(function (x) { return x !== src; });
@@ -503,6 +569,13 @@
       e.stopImmediatePropagation(); e.preventDefault(); open();
     }, true);
     addChip();
+    // Kate, Dec 5: tapping the middle penpen starts talking right away (Talk opens over the penpen screen, so the chat is
+    // underneath when you close it). Only a real tap: other parts of the app press this button to open the typing screen.
+    var nb = document.getElementById('navpen');
+    if (nb) nb.addEventListener('click', function (e) {
+      if (!e.isTrusted || !navigator.onLine || !window.WebSocket || !navigator.mediaDevices || localStorage.getItem('pp_mid_talk') === '0') return;
+      setTimeout(function () { if (window.ppTalk) window.ppTalk(); }, 0);
+    });
   }
   // a 🌐 Translate chip at the front of the quick-ask chips
   function addChip() {
