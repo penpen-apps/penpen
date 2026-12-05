@@ -1,5 +1,5 @@
 // penpen offline cache: keeps the app shell so it opens without internet.
-const V = 'penpen-v63';
+const V = 'penpen-v64';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'place.js', 'boot.js', 'voice.js', 'talk.js', 'ui.js', 'simple.js', 'expenses.js', 'pull.js', 'diary.js', 'story.js', 'me.js', 'guides.js', 'more.js', 'polish.js', 'games.js', 'play.js', 'cashier.js', 'icon.svg', 'icon-192.png'];
 // nice to have offline, but a new version mustn't fail to install (and be downloaded again on every open) because one of these was slow
 const EXTRA = ['audio/guides/bubbly.m4a', 'audio/guides/sweet.m4a', 'audio/guides/hyper.m4a', 'audio/guides/buddy.m4a', 'audio/guides/goofydad.m4a', 'audio/guides/trailer.m4a', 'audio/guides/surfer.m4a', 'audio/guides/grandma.m4a',
