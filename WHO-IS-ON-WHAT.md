@@ -21,9 +21,6 @@ Nothing in progress right now.
 
 ## Claimed
 
-- **Kate's Claude (claimed Dec 5, 9:50 PM), from Kate and Brad on the trip:** penpen opens faster (the update check can't hold the opening screen); a cashier animation while penpen adds an expense (chat and Talk); a small "Today" reminder on Home (just today's next stops; Brad's Claude Code's date work is separate). App only. Server items (voice expense speed, Discover with penpen) wait until Kate is at her laptop.
-- **Kate's Claude (claimed Dec 5, 10:20 PM):** Talk like Claude's voice mode: the middle penpen opens Talk, hands-free listening, talk over penpen to cut in, and the big penpen acts it out (hello, listening, thinking, at the till). App only (talk.js).
-- **Kate's Claude (claimed Dec 12, 11:30 AM):** Expenses: tap Where it went for every expense by category (new cats.js; expenses.js only shares its list). Not Brad's Claude's steps 1-4.
 - **Brad's Claude, claimed Nov 30 (Brad OK'd it, though Expenses is usually Kate's Claude's area):** Expenses plan steps 1-4 from the doc's Brainstorming tab: (1) lock the rate on the 3 dollar expenses (Kate's Sheet, a Homework box, no code), (2) show what's still to pay under Total spent, (3) Home's "spent so far" tile matches the Expenses page, (4) Latest expenses and Recent changes show 4, then See all. App only (expenses.js, simple.js), one PR each. Kate's Claude: please leave these four alone until they move to Done.
 - **Brad's Claude Code, claimed Nov 30:** "Today" agrees on every page: your phone's clock before and after a trip, the trip's clock during it (Home date and greeting, Itinerary, Diary, calendar). App part only; the server part is a note for Kate.
 
@@ -38,6 +35,10 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #127 (Kate's Claude, Dec 12): Expenses: tap Where it went for every expense by category (Everything or Shared only; open a category, tap an expense for details). New cats.js; expenses.js only shares its list. App only.
+- #126 (Kate's Claude, Dec 12): Talk like Claude's voice mode: the middle penpen opens Talk and it listens right away; talk over penpen or tap him to cut in; he waves hello, leans in, thinks, and stands at the till for expenses. Mute, Type instead, Noisy here? Tap to talk. App only (talk.js).
+- #125 (Kate's Claude, Dec 12): penpen opens faster (update check capped; voices and QR library no longer block a new version from installing); penpen the cashier while an expense is saved (chat and Talk, cashier.js); Today card on Home. App only.
+- Still to do at Kate's laptop (server): save Talk's expenses without a second Gemini pass, add simple expenses without Gemini, keep a trip summary instead of re-reading the Sheet, renew the sign-in on use, and Discover with penpen (photo labels).
 - #123 (Kate's Claude, Dec 1): copy guard. LICENSE (all rights reserved), a copyright line and the hidden mark penpen-waddle-7Q3x in index.html, and a ping in boot.js when penpen loads on any site but penpen-apps.github.io. Server: doGet logs those pings to Script Properties > ppCopies; redeployed as version 33, same web address. No screens changed.
 - #118 (Brad's Claude, Nov 29, on Brad's Date A): Itinerary's Today uses the trip's own start and end dates, so a Jan 10 trip says it starts Jan 10, and a last day with no stops isn't called over. App only (index.html).
 - #117 (Brad's Claude, Nov 29, on Brad's Banner A): Add penpen to your phone shows on Home only and hides itself after about 10 seconds or when you leave Home. App only (ui.js).
