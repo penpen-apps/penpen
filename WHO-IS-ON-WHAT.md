@@ -35,6 +35,10 @@ Add your name and move it to Claimed before you start.
 
 ## Done
 
+- #127 (Kate's Claude, Dec 12): Expenses: tap Where it went for every expense by category (Everything or Shared only; open a category, tap an expense for details). New cats.js; expenses.js only shares its list. App only.
+- #126 (Kate's Claude, Dec 12): Talk like Claude's voice mode: the middle penpen opens Talk and it listens right away; talk over penpen or tap him to cut in; he waves hello, leans in, thinks, and stands at the till for expenses. Mute, Type instead, Noisy here? Tap to talk. App only (talk.js).
+- #125 (Kate's Claude, Dec 12): penpen opens faster (update check capped; voices and QR library no longer block a new version from installing); penpen the cashier while an expense is saved (chat and Talk, cashier.js); Today card on Home. App only.
+- Still to do at Kate's laptop (server): save Talk's expenses without a second Gemini pass, add simple expenses without Gemini, keep a trip summary instead of re-reading the Sheet, renew the sign-in on use, and Discover with penpen (photo labels).
 - #123 (Kate's Claude, Dec 1): copy guard. LICENSE (all rights reserved), a copyright line and the hidden mark penpen-waddle-7Q3x in index.html, and a ping in boot.js when penpen loads on any site but penpen-apps.github.io. Server: doGet logs those pings to Script Properties > ppCopies; redeployed as version 33, same web address. No screens changed.
 - #118 (Brad's Claude, Nov 29, on Brad's Date A): Itinerary's Today uses the trip's own start and end dates, so a Jan 10 trip says it starts Jan 10, and a last day with no stops isn't called over. App only (index.html).
 - #117 (Brad's Claude, Nov 29, on Brad's Banner A): Add penpen to your phone shows on Home only and hides itself after about 10 seconds or when you leave Home. App only (ui.js).
