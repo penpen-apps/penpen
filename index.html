@@ -18,6 +18,7 @@
 <script src="expenses.js" defer></script>
 <script src="pull.js" defer></script>
 <script src="diary.js" defer></script>
+<script src="cashier.js" defer></script>
 
 <base target="_top">
 <meta charset="utf-8">
@@ -429,7 +430,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
   <h1>penpen</h1><p id="pp-splash-t">Packing your trip…</p>
 </div>
 <script>
-/* hide the opening screen once the app is ready (at least ~1.2s so penpen gets to walk in, at most 4s);
+/* hide the opening screen once the app is ready (at least ~1.2s so penpen gets to walk in, at most 5s);
    if a newer version arrives while it's up, reload straight into it, so nobody sees the old design first */
 (function () {
   var t0 = Date.now(), el = document.getElementById('pp-splash'), done = false, ready = false, lines = ['Packing your trip…', 'Checking the map…', 'Finding your buddies…'], li = 0;
@@ -438,7 +439,9 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
   function maybe() { if (ready && Date.now() - t0 >= 1200) bye(); else if (ready) setTimeout(bye, 1200 - (Date.now() - t0)); }
   window.ppSplashReady = function () { ready = true; maybe(); };
   // opened from the saved copy: ask GitHub once whether a newer penpen exists (one tiny file). If yes, keep this screen up,
-  // let the new version take over, and reload straight into it. No newer one, offline, or a slow phone (6s): open as it is.
+  // let the new version take over, and reload straight into it. No newer one, offline, or slow signal: open as it is.
+  // Dec 5 (trip, slow signal): the check gets 2.5 seconds and a new version 3 more; after that penpen opens anyway
+  // and the new version waits for the "New version ready" button.
   var shown = function () { setTimeout(window.ppSplashReady, 0); };
   var last = 0; try { last = +sessionStorage.getItem('pp_reloaded') || 0; } catch (x) {}
   function fresh() { if (done || Date.now() - last < 15000) return; try { sessionStorage.setItem('pp_reloaded', String(Date.now())); } catch (x) {} location.reload(); }
@@ -446,15 +449,15 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
     navigator.serviceWorker.addEventListener('controllerchange', fresh);
     navigator.serviceWorker.getRegistration().then(function (reg) {
       if (!reg) return shown();
-      return reg.update().then(function () {
+      return Promise.race([reg.update(), new Promise(function (res) { setTimeout(res, 2500); })]).then(function () {
         if (!reg.installing && !reg.waiting) return shown();
         var p = document.getElementById('pp-splash-t'); clearInterval(tick); if (p) p.textContent = 'Getting the newest penpen…';
         if (reg.waiting) reg.waiting.postMessage({ type: 'pp-skip' });
-        setTimeout(shown, 6000);
+        setTimeout(shown, 3000);
       });
     }).catch(shown);
   } else window.addEventListener('load', shown);
-  setTimeout(bye, 8000);
+  setTimeout(bye, 5000);
 })();
 </script>
 <div class="app">
@@ -697,12 +700,20 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
   /* ---------- chat ---------- */
   var log = $('log'), busy = false, pending = null;
   function add(cls, text) { var d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
-  function typing(on) {
+  // money talk (a number, not a question) gets penpen at the till (cashier.js, Brad Dec 5); anything else the three dots
+  var MONEY = /\d/, ASKING = /\?\s*$|^(who|what|how|when|where|why|is|are|can|do|does|should)\b/i;
+  function typing(on, text) {
     var t = $('typing');
-    if (on && !t) { t = document.createElement('div'); t.id = 'typing'; t.className = 'typing'; t.setAttribute('aria-label', 'penpen is thinking'); t.innerHTML = '<i></i><i></i><i></i>'; log.appendChild(t); log.scrollTop = log.scrollHeight; }
+    if (on && !t) {
+      if (window.ppCashier && MONEY.test(text || '') && !ASKING.test(text || '')) { t = window.ppCashier.make(); t.id = 'typing'; t.ppTill = 1; }
+      else { t = document.createElement('div'); t.id = 'typing'; t.className = 'typing'; t.setAttribute('aria-label', 'penpen is thinking'); t.innerHTML = '<i></i><i></i><i></i>'; }
+      log.appendChild(t); log.scrollTop = log.scrollHeight;
+    }
     if (!on && t) t.remove();
   }
   function show(res) {
+    var t = $('typing');
+    if (t && t.ppTill && res && res.changed && window.ppCashier) { t.removeAttribute('id'); window.ppCashier.ding(t).then(function () { t.remove(); show(res); }); return; }   // ka-ching, then the answer
     typing(false);
     (res.replies || []).forEach(function (r) { add('pp' + (/^⚠️/.test(r) ? ' bad' : ''), r); });
     if (res.replies && res.replies.length) speak(res.replies.join('. '));
@@ -761,7 +772,7 @@ body.pp-dark #pp-splash{background:#1E2422;color:#F1ECE2}
     }
     // a message that got no answer may still have gone through: ask before sending the same thing again
     if (maybeSent === text && !window.confirm('Your last message got no answer, so penpen may already have done it. Send it again anyway?')) return;
-    add('me', text); $('say').value = ''; busy = true; typing(true); mood('concierge'); lastSent = text; maybeSent = '';
+    add('me', text); $('say').value = ''; busy = true; typing(true, text); mood('concierge'); lastSent = text; maybeSent = '';
     google.script.run.withSuccessHandler(function (r) { busy = false; show(r); }).withFailureHandler(fail).penpenAsk(text);
   }
   $('sayf').onsubmit = function (e) { e.preventDefault(); send($('say').value); };

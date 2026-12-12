@@ -51,6 +51,11 @@
     '#pp-story .t{font:800 16px/1.3 Nunito,-apple-system,sans-serif;color:var(--ink);margin-top:2px}#pp-story .s{font-size:13.5px;color:var(--muted);margin-top:2px}' +
     '#pp-story .done{opacity:.55}#pp-story .now .rail b{background:#237566;color:#fff}#pp-story .now .k{color:#237566}' +
     '#pp-story .go2{display:flex;gap:10px}#pp-story .go2 .all{flex:1;min-width:0}' +
+    '#pp-story-today{display:block;width:100%;text-align:left;border:0;cursor:pointer;margin:12px 0 4px;padding:14px 16px 12px;border-radius:22px;background:var(--card);box-shadow:0 6px 18px rgba(19,50,74,.08);color:var(--ink);font:inherit}' +
+    '#pp-story-today .hd{display:flex;justify-content:space-between;align-items:baseline;font:900 16px Nunito,-apple-system,sans-serif;margin-bottom:6px}#pp-story-today .hd i{font-style:normal;font-size:13px;color:#237566}' +
+    '#pp-story-today ul{list-style:none;margin:0;padding:0}#pp-story-today li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-weight:700;font-size:15px}#pp-story-today li:first-child{border-top:0}' +
+    '#pp-story-today .tm{flex:0 0 64px;color:var(--muted);font-size:13px;font-weight:800}#pp-story-today .wh{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#pp-story-today li.pa{opacity:.45}#pp-story-today li.nx .wh{color:#13324A}#pp-story-today li b{background:#237566;color:#fff;border-radius:99px;padding:2px 9px;font-size:12px}#pp-story-today .mr{margin:6px 0 0;font-size:13px;font-weight:800;color:#237566}' +
     '#pp-story .all{display:block;width:100%;margin-top:2px;min-height:52px;border:0;border-radius:16px;background:var(--chip);color:var(--ink);font:800 15px Nunito,-apple-system,sans-serif;cursor:pointer}' +
     /* bell */
     '#pp-bell{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:var(--card,#fff);box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:21px;margin-left:6px;cursor:pointer;padding:0}' +
@@ -156,6 +161,21 @@
   }
 
   /* ---------- Today ---------- */
+  function hm(t) { var m = String(t || '').match(/(\d{1,2}):(\d{2})\s*([ap])?/i); return m ? (m[3] ? (+m[1] % 12) + (/p/i.test(m[3]) ? 12 : 0) : +m[1]) * 60 + +m[2] : -1; }
+  function todayCard(I) {
+    var td = ymd(new Date()), d = I.days.filter(function (x) { return x.day === td; })[0];
+    if (!d || !d.stops.length) return '';
+    var now = new Date(), nm = now.getHours() * 60 + now.getMinutes(), next = -1;
+    d.stops.forEach(function (s, i) { var m = hm(s.time); if (next < 0 && (m < 0 ? false : m >= nm - 30)) next = i; });
+    if (next < 0) next = d.stops.findIndex(function (s) { return hm(s.time) < 0; });   // nothing timed left: the first untimed stop
+    var rows = d.stops.slice(0, 5).map(function (s, i) {
+      var m = hm(s.time), past = m >= 0 && m < nm - 30 && (next < 0 || i < next);
+      return '<li class="' + (i === next ? 'nx' : past ? 'pa' : '') + '"><span class="tm">' + esc(s.time || '·') + '</span><span class="wh">' + esc(clean(s.what)) + '</span>' + (i === next ? '<b>Next</b>' : '') + '</li>';
+    }).join('');
+    if (next < 0) rows += '<li class="end"><span class="tm">🌙</span><span class="wh">That\u2019s everything for today</span></li>';
+    var more = d.stops.length > 5 ? '<p class="mr">+ ' + (d.stops.length - 5) + ' more in the Itinerary ›</p>' : '';
+    return '<div class="hd"><span>📅 Today · ' + esc(d.label) + '</span><i>Itinerary ›</i></div><ul>' + rows + '</ul>' + more;
+  }
   function paint() {
     var t = document.getElementById('today'), sc = document.getElementById('pp-scene');
     if (!t || !sc) {
@@ -183,6 +203,10 @@
     var kind = (cached('penpenProfiles') || {}).tripType, WAIT = { couple: '💑 Couple trip · invite your partner', family: '👨‍👩‍👧 Family trip · invite your family', friends: '🐧 Friends trip · invite your friends' };
     var o = others(I), crew = !o.length ? (WAIT[kind] || '🧳 Solo trip · just you & penpen') : o.length === 1 ? '👫 You & ' + esc(o[0]) + ' · travel buddies' : '🐧 ' + (o.length + 1) + ' travel buddies';
     put(t, 'pp-story-crew', 'div', crew, sc);
+    // Brad, Dec 5: a small "Today" reminder on Home, just today's stops with the next one marked. Tap it for the Itinerary.
+    var tc = todayCard(I), tcOld = document.getElementById('pp-story-today');
+    if (tc) { var tce = put(t, 'pp-story-today', 'button', tc, document.getElementById('pp-story-crew')); tce.type = 'button'; tce.setAttribute('aria-label', 'Today\u2019s plan. Opens the Itinerary'); tce.onclick = function () { nav('Plan'); }; }
+    else if (tcOld) tcOld.remove();
     // penpen's line now pops up over his head when you tap him (me.js)
     var old = document.getElementById('pp-story-say'); if (old) old.remove();
     window.ppCheer = function () { var d = document.createElement('div'); d.innerHTML = cheer(info()); return d.textContent; };

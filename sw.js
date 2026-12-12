@@ -1,10 +1,13 @@
 // penpen offline cache: keeps the app shell so it opens without internet.
-const V = 'penpen-v62';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'place.js', 'boot.js', 'voice.js', 'talk.js', 'ui.js', 'simple.js', 'expenses.js', 'pull.js', 'diary.js', 'story.js', 'me.js', 'guides.js', 'more.js', 'polish.js', 'games.js', 'play.js', 'icon.svg', 'icon-192.png',
-  'audio/guides/bubbly.m4a', 'audio/guides/sweet.m4a', 'audio/guides/hyper.m4a', 'audio/guides/buddy.m4a', 'audio/guides/goofydad.m4a', 'audio/guides/trailer.m4a', 'audio/guides/surfer.m4a', 'audio/guides/grandma.m4a',
+const V = 'penpen-v63';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'place.js', 'boot.js', 'voice.js', 'talk.js', 'ui.js', 'simple.js', 'expenses.js', 'pull.js', 'diary.js', 'story.js', 'me.js', 'guides.js', 'more.js', 'polish.js', 'games.js', 'play.js', 'cashier.js', 'icon.svg', 'icon-192.png'];
+// nice to have offline, but a new version mustn't fail to install (and be downloaded again on every open) because one of these was slow
+const EXTRA = ['audio/guides/bubbly.m4a', 'audio/guides/sweet.m4a', 'audio/guides/hyper.m4a', 'audio/guides/buddy.m4a', 'audio/guides/goofydad.m4a', 'audio/guides/trailer.m4a', 'audio/guides/surfer.m4a', 'audio/guides/grandma.m4a',
   'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'];
 self.addEventListener('message', e => { if (e.data && e.data.type === 'pp-skip') self.skipWaiting(); });
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))
+  .then(() => Promise.all(EXTRA.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))))
+  .then(() => self.skipWaiting())); });
 // throw away older saved copies, or caches.match() keeps finding the oldest one and phones never see updates
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('penpen-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())

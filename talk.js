@@ -398,6 +398,12 @@
   }
   function doTools(calls) {
     status('On it…');
+    // an expense: penpen rings it up at the till while the server works, then ka-ching (cashier.js, Brad Dec 5)
+    var till = null, reqs = calls.map(function (c) { return String((c.args && c.args.request) || ''); }).join(' ');
+    if (window.ppCashier && /\d/.test(reqs) && !(S && S.ask)) {
+      till = window.ppCashier.make('Ringing it up…'); till.classList.add('pp-t-till');
+      var st = document.getElementById('pp-t-st'); if (st && st.parentNode) st.parentNode.insertBefore(till, st.nextSibling);
+    }
     Promise.all(calls.map(function (c) {
       var req = String((c.args && c.args.request) || '').trim().slice(0, 500);
       var reply = function (t) { return { id: c.id, name: c.name, response: { result: t } }; };
@@ -412,6 +418,7 @@
       }, function (e) { return reply('That did not work: ' + e.message); });
     })).then(function (responses) {
       if (S && S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } }));
+      if (till) window.ppCashier.ding(till).then(function () { till.remove(); });
     });
   }
 
