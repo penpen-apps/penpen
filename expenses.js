@@ -450,5 +450,6 @@
     if (t.dataset.row) openRow(+t.dataset.row); else if (t.dataset.what) openWhat(t.dataset.what);
   });
 
-  window.ppExpenses = { reload: load, open: openRow };
+  // cats.js (Where it went, by category) reads the same list and opens the same details sheet
+  window.ppExpenses = { reload: load, open: openRow, data: function () { return D; }, sheet: function (it) { sheet(it, 'view'); }, ICON: ICON, COL: COL };
 })();
